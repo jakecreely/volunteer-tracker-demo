@@ -85,13 +85,17 @@ export default function BirthdayCard(props) {
             </TableContainer>
             :
             <Box paddingTop={2}>
-            <UpcomingEmpty message="No Upcoming Birthdays" />
+              <UpcomingEmpty message="No Upcoming Birthdays" />
             </Box>
           )
-          :
-          <Box p={2}>
-          <LoadingTableSkeleton />
-          </Box>
+          : upcomingBirthdaysError ?
+            <Box paddingTop={2}>
+              Error loading birthdays. Please try again later.
+            </Box>
+            :
+            <Box paddingTop={2}>
+              <LoadingTableSkeleton />
+            </Box>
         }
       </React.Fragment>
     );
