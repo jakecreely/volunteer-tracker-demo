@@ -8,8 +8,9 @@ const Award = require('../models/Award')
 const Document = require('../models/Document');
 const volunteerController = require('../controllers/volunteerController');
 const { HttpStatusCode } = require('axios');
+const { requiredScopes } = require('express-oauth2-jwt-bearer');
 
-router.get('/', async (req, res) => {
+router.get('/', requiredScopes('read:volunteers'), async (req, res) => {
     try {
         let volunteers = await volunteerController.findAll()
         res.status(HttpStatusCode.Ok).send(volunteers)
@@ -18,7 +19,7 @@ router.get('/', async (req, res) => {
     }
 })
 
-router.get('/outstanding-documents', async (req, res) => {
+router.get('/outstanding-documents', requiredScopes('view:outstanding-documents') ,async (req, res) => {
     try {
         let volunteersWithDocuments = await volunteerController.findOutstandingDocuments()
         res.status(HttpStatusCode.Ok).send(volunteersWithDocuments)
@@ -33,7 +34,7 @@ router.get('/outstanding-documents', async (req, res) => {
 
 // //
 // TODO: Add response to client with all updated volunteers
-router.put('/training', async (req, res) => {
+router.put('/training', requiredScopes('refresh:training'), async (req, res) => {
     try {
         const updatedVolunteers = await volunteerController.updateOverdueTraining()
         res.status(HttpStatusCode.Ok).send(updatedVolunteers)
@@ -43,7 +44,7 @@ router.put('/training', async (req, res) => {
 })
 
 //TODO: Add validation for the request body
-router.post('/', async (req, res) => {
+router.post('/', requiredScopes('write:volunteer'), async (req, res) => {
     try {
         const tempVolunteer = new Volunteer(req.body)
         let savedVolunteer = await tempVolunteer.save()
@@ -59,7 +60,7 @@ router.post('/', async (req, res) => {
     }
 })
 
-router.get('/birthdays/upcoming/:daysThreshold', async (req, res) => {
+router.get('/birthdays/upcoming/:daysThreshold', requiredScopes('view:upcoming-birthdays'), async (req, res) => {
     try {
         const daysThreshold = req.params.daysThreshold
         let upcomingBirthdays = await volunteerController.findUpcomingBirthdays(daysThreshold)
@@ -73,7 +74,7 @@ router.get('/birthdays/upcoming/:daysThreshold', async (req, res) => {
     }
 })
 
-router.get('/:id', async (req, res) => {
+router.get('/:id', requiredScopes('read:volunteer'), async (req, res) => {
     try {
         const id = req.params.id
         const volunteer = await Volunteer.findOne({ _id: id })
@@ -91,7 +92,7 @@ router.get('/:id', async (req, res) => {
 })
 
 
-router.put('/:id', async (req, res) => {
+router.put('/:id', requiredScopes('write:volunteer'), async (req, res) => {
     try {
         const id = req.params.id
         const foundVolunteer = await Volunteer.findOne({ _id: id })
@@ -111,7 +112,7 @@ router.put('/:id', async (req, res) => {
     }
 })
 
-router.delete('/:id', async (req, res) => {
+router.delete('/:id', requiredScopes('delete:volunteer'), async (req, res) => {
     try {
         const id = req.params.id
         let volunteer = await Volunteer.findOneAndDelete({ _id: id })
@@ -130,7 +131,7 @@ router.delete('/:id', async (req, res) => {
 
 // Instead of getting date cutoffs, we can just get the difference between the current date and the date of the training
 // if the difference is greater than the length of the training, then the training is expired
-router.get('/training/upcoming/:daysThreshold?', async (req, res) => {
+router.get('/training/upcoming/:daysThreshold?', requiredScopes('view:upcoming-training	'), async (req, res) => {
     try {
         const daysThreshold = req.params.daysThreshold === undefined ? 0 : req.params.daysThreshold
         const result = await volunteerController.findUpcomingTraining(daysThreshold)
@@ -145,7 +146,7 @@ router.get('/training/upcoming/:daysThreshold?', async (req, res) => {
 })
 
 // Add the cutoff dates to the volunteer object
-router.get('/awards/upcoming/:daysThreshold?', async (req, res) => {
+router.get('/awards/upcoming/:daysThreshold?', requiredScopes('view:upcoming-awards'), async (req, res) => {
     try {  
         let daysThreshold = req.params.daysThreshold === undefined ? 0 : req.params.daysThreshold
         const result = await volunteerController.findUpcomingAwards(daysThreshold)
@@ -159,7 +160,7 @@ router.get('/awards/upcoming/:daysThreshold?', async (req, res) => {
     }
 })
 
-router.put('/awards/update', async (req, res) => {
+router.put('/awards/update', requiredScopes('refresh:awards'), async (req, res) => {
     try {
         let awards = await Award.find()
         let updatedVolunteers = await Volunteer.updateUpcomingAwards(awards)
@@ -170,7 +171,7 @@ router.put('/awards/update', async (req, res) => {
 })
 
 // Verify days and id are valid
-router.get('/:id/awards/upcoming/:days?', async (req, res) => {
+router.get('/:id/awards/upcoming/:days?', requiredScopes('view:upcoming-awards'), async (req, res) => {
     try {
         const id = req.params.id
         const days = req.params['days'] === undefined ? 0 : req.params['days']
@@ -188,7 +189,7 @@ router.get('/:id/awards/upcoming/:days?', async (req, res) => {
 })
 
 
-router.get('/:id/training/upcoming/:days?', async (req, res) => {
+router.get('/:id/training/upcoming/:days?', requiredScopes('view:upcoming-training'), async (req, res) => {
     try {
         const id = req.params.id
         const days = req.params['days'] === undefined ? 0 : req.params['days']

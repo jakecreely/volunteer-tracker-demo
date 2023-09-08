@@ -3,9 +3,10 @@ const router = express.Router();
 const mongoose = require('mongoose')
 const Training = require('../models/Training');
 const { HttpStatusCode } = require('axios');
+const { requiredScopes } = require('express-oauth2-jwt-bearer');
 
 
-router.get('/', async (req, res) => {
+router.get('/', requiredScopes('read:training'), async (req, res) => {
     try {
         let training = await Training.find({}).sort({ renewalFrequency: 1 })
         res.status(HttpStatusCode.Ok).send(training)
@@ -14,7 +15,7 @@ router.get('/', async (req, res) => {
     }
 })
 
-router.post('/', async (req, res) => {
+router.post('/', requiredScopes('write:training'), async (req, res) => {
     try {
         const excludedArr = req.body.excludedRoles ? req.body.excludedRoles : []
         const tempTraining = new Training({
@@ -34,7 +35,7 @@ router.post('/', async (req, res) => {
 
 })
 
-router.get('/:id', async (req, res) => {
+router.get('/:id', requiredScopes('read:training'), async (req, res) => {
     try {
         let training = await Training.findOne({ _id: req.params['id'] })
         if (!training) {
@@ -50,7 +51,7 @@ router.get('/:id', async (req, res) => {
     }
 })
 
-router.put('/:id', async (req, res) => {
+router.put('/:id', requiredScopes('write:training'), async (req, res) => {
     try {
         await Training.findOneAndUpdate({ _id: req.params['id'] }, req.body)
         let updatedTraining = await Training.findOne({ _id: req.params['id'] })
@@ -68,7 +69,7 @@ router.put('/:id', async (req, res) => {
     }
 })
 
-router.delete('/:id', async (req, res) => {
+router.delete('/:id', requiredScopes('delete:training'), async (req, res) => {
     try {
         let deletedTraining = await Training.findOneAndDelete({ _id: req.params['id'] })
         if (!deletedTraining) {

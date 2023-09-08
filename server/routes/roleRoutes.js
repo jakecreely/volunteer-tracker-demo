@@ -3,8 +3,9 @@ const router = express.Router();
 const mongoose = require('mongoose')
 const Role = require('../models/Role');
 const { HttpStatusCode } = require('axios');
+const { requiredScopes } = require('express-oauth2-jwt-bearer');
 
-router.get('/', async (req, res) => {
+router.get('/', requiredScopes('read:roles'), async (req, res) => {
     try {
         let roles = await Role.find({}).sort({ name: 1 })
         res.status(HttpStatusCode.Ok).send(roles)
@@ -13,7 +14,7 @@ router.get('/', async (req, res) => {
     }
 })
 
-router.post('/', async (req, res) => {
+router.post('/', requiredScopes('write:roles'), async (req, res) => {
     try {
         const tempRole = new Role({
             name: req.body.name,
@@ -29,7 +30,7 @@ router.post('/', async (req, res) => {
     }
 })
 
-router.get('/:id', async (req, res) => {
+router.get('/:id', requiredScopes('read:roles'), async (req, res) => {
     try {
         let role = await Role.findOne({ _id: req.params['id'] })
         if (!role) {
@@ -45,7 +46,7 @@ router.get('/:id', async (req, res) => {
     }
 })
 
-router.put('/:id', async (req, res) => {
+router.put('/:id', requiredScopes('write:roles'), async (req, res) => {
     try {
         await Role.findOneAndUpdate({ _id: req.params['id'] }, req.body)
         let updatedRole = await Role.findOne({ _id: req.params['id'] })
@@ -63,7 +64,7 @@ router.put('/:id', async (req, res) => {
     }
 })
 
-router.delete('/:id', async (req, res) => {
+router.delete('/:id', requiredScopes('delete:roles'), async (req, res) => {
     try {
         let deletedRole = await Role.findOneAndDelete({ _id: req.params['id'] })
         if (!deletedRole) {

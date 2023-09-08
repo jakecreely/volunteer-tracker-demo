@@ -3,8 +3,9 @@ const router = express.Router();
 const mongoose = require('mongoose')
 const Award = require('../models/Award');
 const { HttpStatusCode } = require('axios');
+const { requiredScopes } = require('express-oauth2-jwt-bearer');
 
-router.get('/', async (req, res) => {
+router.get('/', requiredScopes('read:awards'), async (req, res) => {
     try {
         const awards = await Award.find({}).sort({ requiredServiceLength: 1 })
         res.status(HttpStatusCode.Ok).send(awards)
@@ -13,7 +14,7 @@ router.get('/', async (req, res) => {
     }
 })
 
-router.post('/', async (req, res) => {
+router.post('/', requiredScopes('write:awards'), async (req, res) => {
     try {
         const tempAward = new Award({
             name: req.body.name,
@@ -32,7 +33,7 @@ router.post('/', async (req, res) => {
     }
 })
 
-router.get('/:id', async (req, res) => {
+router.get('/:id', requiredScopes('read:awards'), async (req, res) => {
     try {
         const award = await Award.findOne({ _id: req.params['id'] })
         if (!award) {
@@ -48,7 +49,7 @@ router.get('/:id', async (req, res) => {
     }
 })
 
-router.put('/:id', async (req, res) => {
+router.put('/:id', requiredScopes('write:awards'), async (req, res) => {
     try {
         await Award.findOneAndUpdate({ _id: req.params['id'] }, req.body)
         const updatedAward = await Award.findOne({ _id: req.params['id'] })
@@ -66,7 +67,7 @@ router.put('/:id', async (req, res) => {
     }
 })
 
-router.delete('/:id', async (req, res) => {
+router.delete('/:id', requiredScopes('delete:awards'), async (req, res) => {
     try {
         const deletedAward = await Award.findOneAndDelete({ _id: req.params['id'] })
         if (!deletedAward) {
@@ -82,7 +83,7 @@ router.delete('/:id', async (req, res) => {
     }
 })
 
-router.get('/auto-fill/:startDate&:breakDuration', async (req, res) => {
+router.get('/auto-fill/:startDate&:breakDuration', requiredScopes('generate:award-autofill'), async (req, res) => {
     try {
         let startDate = req.params.startDate
         let breakDuration = req.params.breakDuration
