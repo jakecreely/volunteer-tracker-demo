@@ -112,7 +112,7 @@ function DashboardContent(props) {
             noWrap
             sx={{ flexGrow: 1 }}
           >
-            Volunteer Management System
+            Matthew's House Dashboard
           </Typography>
           {isAuthenticated ? <LogoutButton /> : <LoginButton />}
         </Toolbar>
