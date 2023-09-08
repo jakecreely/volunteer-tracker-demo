@@ -1,12 +1,17 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Routes, Route, Navigate } from "react-router-dom";
 import Dashboard from './pages/dashboard/Dashboard'
 import { NotFoundPage } from './pages/NotFoundPage';
+import { Card, Grid, LinearProgress } from '@mui/material';
+import LoginButton from './pages/login/LoginButton';
+import { useAuth0 } from '@auth0/auth0-react';
 
 export function Application() {
 
+  const { getAccessTokenSilently } = useAuth0();
   const [birthdayLength, setBirthdayLength] = useState(31)
   const [filterTime, setFilterTime] = useState(30)
+  const { isAuthenticated, isLoading } = useAuth0();
 
   // This is the function that is called when the user changes the number of days to show in the birthday list
   const handleBirthdaySubmit = (e) => {
@@ -17,6 +22,16 @@ export function Application() {
     setFilterTime(0)
   }
 
+  useEffect(() => {
+    const getAccessToken = async () => {
+      const accessToken = await getAccessTokenSilently();
+      window.localStorage.setItem('access_token', accessToken)
+    }
+    getAccessToken()
+    // now every time your token changes you'll have axios aware of that and using that header field
+  }, [getAccessTokenSilently]);
+
+  if (isAuthenticated) {
     return (
       <Routes>
         <Route path="/" element={<Navigate to={'/dashboard/overview'} />} />
@@ -33,11 +48,38 @@ export function Application() {
               resetFilter={(e) => resetFilter(e)}
             />}
         />
-        <Route 
-          path="*" 
+        <Route
+          path="*"
           element={
-            <NotFoundPage />} 
+            <NotFoundPage />}
         />
       </Routes>
     )
+  } else if (isLoading) {
+    return (
+      <Grid container justifyContent={'center'} p={5} >
+        <Card>
+          <Grid xs={12} item p={2}>
+            <img src="/MH-Text-Logo.png" alt="Matthew's House Logo" />
+          </Grid>
+          <Grid xs={12} item p={2}>
+            <LinearProgress />
+          </Grid>
+        </Card>
+      </Grid>
+    )
+  } else {
+    return (
+      <Grid container justifyContent={'center'} p={5}>
+        <Card>
+          <Grid item xs={12} p={2}>
+            <img src="/MH-Text-Logo.png" alt="Matthew's House Logo" />
+          </Grid>
+          <Grid item textAlign={'center'} xs={12} p={2}>
+            <LoginButton />
+          </Grid>
+        </Card>
+      </Grid>
+    )
+  }
 }

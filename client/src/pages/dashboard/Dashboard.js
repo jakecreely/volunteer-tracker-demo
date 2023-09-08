@@ -24,6 +24,9 @@ import { VolunteerProfile } from '../profile/VolunteerProfile';
 import { CreateVolunteerForm } from '../create-volunteer/CreateVolunteerForm';
 import { Copyright } from '../../components/Copyright';
 import { RoleContainer } from './roles/RoleContainer';
+import LogoutButton from '../login/LogoutButton';
+import LoginButton from '../login/LoginButton';
+import { useAuth0 } from '@auth0/auth0-react';
 
 const drawerWidth = 200;
 
@@ -72,6 +75,9 @@ const Drawer = styled(MuiDrawer, { shouldForwardProp: (prop) => prop !== 'open' 
 );
 
 function DashboardContent(props) {
+
+  const { isAuthenticated } = useAuth0();
+
   const [open, setOpen] = React.useState(true);
   const toggleDrawer = () => {
     setOpen(!open);
@@ -108,6 +114,7 @@ function DashboardContent(props) {
           >
             Volunteer Management System
           </Typography>
+          {isAuthenticated ? <LogoutButton /> : <LoginButton />}
         </Toolbar>
       </AppBar>
       <Drawer variant="permanent" open={open}>

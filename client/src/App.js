@@ -1,6 +1,7 @@
-import {Application} from './Application'
-import {BrowserRouter} from 'react-router-dom'
+import { Application } from './Application'
+import { BrowserRouter } from 'react-router-dom'
 import { createTheme, ThemeProvider } from '@mui/material/styles'
+import { Auth0ProviderWithHistory } from './auth/auth0-provider-with-history';
 
 function App() {
 
@@ -21,9 +22,11 @@ function App() {
 
   return (
     <BrowserRouter>
+      <Auth0ProviderWithHistory>
         <ThemeProvider theme={theme}>
-        <Application />
+          <Application />
         </ThemeProvider>
+      </Auth0ProviderWithHistory>
     </BrowserRouter>
   );
 }

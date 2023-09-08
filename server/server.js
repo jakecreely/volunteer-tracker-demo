@@ -20,6 +20,7 @@ const rewardRoutes = require('./routes/awardRoutes')
 const roleRoutes = require('./routes/roleRoutes')
 const documentRoutes = require('./routes/documentRoutes');
 const { default: axios } = require("axios");
+const { auth } = require("express-oauth2-jwt-bearer");
 const env = process.env.NODE_ENV || 'development';
 if (env !== 'production') { // This was being loaded twice in hosting, the second time would be undefined
   dotenv.config({ path: `./.env.${env}` });
@@ -30,9 +31,15 @@ const setupServer = () => {
   return new Promise((resolve, reject) => {
     const app = express();
 
+
     app.use(cors());
     app.use(express.json());
     app.use(express.urlencoded({ extended: true }));
+
+    app.use(auth({
+      issuerBaseURL: `https://${process.env.AUTH0_DOMAIN}`,
+      audience: process.env.AUTH0_AUDIENCE,
+    }));
 
     if (process.env.NODE_ENV === 'production') {
       const limiter = rateLimit({

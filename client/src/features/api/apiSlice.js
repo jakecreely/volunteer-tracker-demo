@@ -10,6 +10,7 @@ export const apiSlice = createApi({
                 // If we have a token set in state, let's assume that we should be passing it.
                 if (token) {
                   headers.set('authorization', `Bearer ${token}`)
+                  console.log('Token set in state, passing to API.')
                 }
                 return headers
               }, 

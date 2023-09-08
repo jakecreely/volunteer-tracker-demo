@@ -1,9 +1,6 @@
 import { useState, useEffect } from 'react'
 import { Box, TextField, Checkbox, Button, Select, MenuItem, FormControl, FormControlLabel, FormGroup, FormLabel, Container } from '@mui/material'
 
-import { useAuth0 } from "@auth0/auth0-react";
-import AuthenticationAlert from '../../../components/alerts/AuthenticationAlert';
-
 export function VolunteerForm(props) {
 
     const [volunteer, setVolunteer] = useState(
