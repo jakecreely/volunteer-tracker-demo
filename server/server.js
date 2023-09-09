@@ -41,16 +41,6 @@ const setupServer = () => {
       audience: process.env.AUTH0_AUDIENCE,
     }));
 
-    if (process.env.NODE_ENV === 'production') {
-      const limiter = rateLimit({
-        windowMs: 15 * 60 * 1000,
-        max: 200,
-        standardHeaders: true,
-        legacyHeaders: false
-      });
-      app.use(limiter)
-    }
-
     connection = app.listen(process.env.PORT || 8080, () =>
       console.log(`Server running on port ${process.env.PORT}!`),
     );
