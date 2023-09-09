@@ -131,7 +131,7 @@ router.delete('/:id', requiredScopes('delete:volunteer'), async (req, res) => {
 
 // Instead of getting date cutoffs, we can just get the difference between the current date and the date of the training
 // if the difference is greater than the length of the training, then the training is expired
-router.get('/training/upcoming/:daysThreshold?', requiredScopes('view:upcoming-training	'), async (req, res) => {
+router.get('/training/upcoming/:daysThreshold?', requiredScopes('view:upcoming-training'), async (req, res) => {
     try {
         const daysThreshold = req.params.daysThreshold === undefined ? 0 : req.params.daysThreshold
         const result = await volunteerController.findUpcomingTraining(daysThreshold)
