@@ -27,6 +27,7 @@ import { RoleContainer } from './roles/RoleContainer';
 import LogoutButton from '../login/LogoutButton';
 import LoginButton from '../login/LoginButton';
 import { useAuth0 } from '@auth0/auth0-react';
+import { SettingsContainer } from './settings/SettingsContainer';
 
 const drawerWidth = 200;
 
@@ -173,6 +174,7 @@ function DashboardContent(props) {
             <Route path="/documents/*" element={<DocumentContainer />} />
             <Route path="/roles/*" element={<RoleContainer />} />
             <Route path="/create-volunteer" element={<CreateVolunteerForm setUpdate={props.setUpdate} fetchedAwards={props.awards} fetchedTraining={props.training} fetchedRoles={props.roles} />} />
+            <Route path="/settings" element={<SettingsContainer />} />
           </Routes>
         </Box>
         <Box

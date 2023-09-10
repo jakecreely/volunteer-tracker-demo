@@ -87,6 +87,14 @@ export const apiSlice = createApi({
             }),
             invalidatesTags: ['Volunteer']
         }),
+        importVolunteers: builder.mutation({
+            query: (csvFile) => ({
+                url: '/volunteers/import',
+                method: 'POST',
+                body: csvFile
+            }),
+            invalidatesTags: ['Volunteer']
+        }),
         // Award Endpoints
         getAwards: builder.query({
             query: () => '/awards',
@@ -239,6 +247,7 @@ export const {
     useAddVolunteerMutation,
     useUpdateVolunteerMutation,
     useDeleteVolunteerMutation,
+    useImportVolunteersMutation,
 
     // Award Endpoints
     useGetAwardsQuery,

@@ -5,6 +5,7 @@ const createHttpError = require('http-errors');
 const Training = require('../models/Training');
 const Document = require('../models/Document');
 const Award = require('../models/Award');
+const Role = require('../models/Role');
 
 const volunteerController = {};
 
@@ -245,6 +246,247 @@ volunteerController.updateOverdueTraining = async function () {
         return results
     } catch (err) {
         throw err
+    }
+}
+
+volunteerController.importVolunteers = async function (csvFile) {
+    try {
+        // Change to Promise all
+        const results = await Promise.all(csvFile.map(async (volunteer) => {
+            return await this.createVolunteerFromData(volunteer)
+        }))
+
+        return results
+    } catch (err) {
+        throw err
+    }
+}
+
+// Throw errors if certain fields are missing
+volunteerController.createVolunteerFromData = async function (volunteer) {
+    const startOfAwardsIndex = 9
+    const endOfAwardsIndex = 29 // The start of the last award for that volunteer
+    // Start of each award is 4 indexes after the start of the previous award
+    // 'Acheived Date' is on the start of each award
+    // 'Given Date' is 3 index after the start of each award
+    // Other 2 indexes are ignored (Days created, award created)
+
+    const referenceCheckOneIndex = 4
+    const referenceCheckTwoIndex = 5
+    const photoConsentIndex = 6
+    const inductionIndex = 7
+
+    const foodHygieneIndex = 33
+    const naloxoneIndex = 34
+    const safegaurdingTrainingIndex = 35
+    const firstAidTrainingIndex = 36
+
+    let errors = []
+
+    try {
+        let newVolunteer = {}
+        if (volunteer[0] === '') {
+            errors.push('Name is missing')
+        }
+        newVolunteer.name = volunteer[0]
+
+        if (volunteer[1] === '') {
+            errors.push('Start Date is missing')
+        } else if (!moment(volunteer[1], 'DD-MM-YYYY').isValid()) {
+            errors.push(`${volunteer[1]} is an invalid start date. Check it is in the format DD/MM/YYYY`)
+        } else {
+            newVolunteer.startDate = volunteer[1]
+        }
+
+        const breakDuration = parseInt(volunteer[2])
+        if (isNaN(breakDuration)) {
+            errors.push('Break duration is missing or is not a number')
+        } else if (breakDuration < 0) {
+            errors.push(`Break duration must be greater than or equal to 0. Was given ${breakDuration}`)
+        } else {
+            newVolunteer.breakDuration = breakDuration
+        }
+
+        const foundRole = await Role.findOne({ name: volunteer[3] })
+        if (volunteer[3] === '') {
+            errors.push('Role is missing')
+        } else if (!foundRole) {
+            errors.push(`${volunteer[3]} is not a valid role`)
+        } else {
+            newVolunteer.role = [{
+                roleId: foundRole._id,
+                name: foundRole.name
+            }]
+        }
+
+        newVolunteer.documents = []
+
+        const referenceCheckOneDoc = await Document.findOne({ name: 'Reference Check One' })
+        const referenceCheckTwoDoc = await Document.findOne({ name: 'Reference Check One' })
+        const photoConsentDoc = await Document.findOne({ name: 'Photo Consent' })
+        const inductionDoc = await Document.findOne({ name: 'Photo Consent' })
+
+        if (!referenceCheckOneDoc) {
+            // throw http error instead
+            errors.push('Reference Check One Document Not Found')
+        } else {
+            const referenceCheckOneProvided = volunteer[referenceCheckOneIndex].toLowerCase() === 'y'
+            if (referenceCheckOneProvided) {
+                newVolunteer.documents.push({
+                    documentId: referenceCheckOneDoc._id,
+                    name: referenceCheckOneDoc.name,
+                    isProvided: true
+                })
+            } else {
+                errors.push('Reference Check One is missing')
+            }
+        }
+
+        if (!referenceCheckTwoDoc) {
+            // throw http error instead
+            errors.push('Reference Check Two Document Not Found')
+        } else {
+            const referenceCheckTwoProvided = volunteer[referenceCheckTwoIndex].toLowerCase() === 'y'
+            if (referenceCheckTwoProvided) {
+                newVolunteer.documents.push({
+                    documentId: referenceCheckTwoDoc._id,
+                    name: referenceCheckTwoDoc.name,
+                    isProvided: true
+                })
+            }
+        }
+
+        if (!photoConsentDoc) {
+            // throw http error instead
+            errors.push('Photo Consent Document Not Found')
+        } else {
+            const photoConsentProvided = volunteer[photoConsentIndex].toLowerCase() === 'y'
+            if (photoConsentProvided) {
+                newVolunteer.documents.push({
+                    documentId: photoConsentDoc._id,
+                    name: photoConsentDoc.name,
+                    isProvided: true
+                })
+            }
+        }
+
+        if (!inductionDoc) {
+            // throw http error instead
+            errors.push('Induction Document Not Found')
+        } else {
+            const inductionProvided = volunteer[inductionIndex].toLowerCase() === 'y'
+            if (inductionProvided) {
+                newVolunteer.documents.push({
+                    documentId: inductionDoc._id,
+                    name: inductionDoc.name,
+                    isProvided: true
+                })
+            }
+        }
+
+        const formattedBirthday = formatDate(volunteer[8])
+        if (formattedBirthday === null) {
+            errors.push('Birthday is missing/invalid')
+        } else {
+            const birthday = moment.utc(formattedBirthday, 'DD MMMM YYYY').startOf('day')
+            newVolunteer.birthday = birthday.toISOString()
+        }
+
+        //Awards
+        newVolunteer.awards = []
+
+        const fetchedAwards = await Award.find({}).sort({ requiredServiceLength: 1 }).exec()
+        let currentAwardIndex = 0
+        for (let i = startOfAwardsIndex; i <= endOfAwardsIndex; i += 4) {
+            const award = fetchedAwards[currentAwardIndex]
+            const achievedDate = volunteer[i]
+            const isGiven = volunteer[i + 3].toLowerCase() === 'y'
+            if (achievedDate === '') {
+                errors.push(`Achieved Date for ${award.name} is missing`)
+            }
+            if (isGiven) {
+                newVolunteer.awards.push({
+                    awardId: award._id,
+                    name: award.name,
+                    achievedDate: achievedDate,
+                    givenDate: achievedDate,
+                    isGiven: isGiven
+                })
+            }
+            currentAwardIndex++
+        }
+
+        // Training
+        newVolunteer.training = []
+
+        const foodHygieneDoc = await Training.findOne({ name: 'Food Hygiene' })
+        if (volunteer[foodHygieneIndex] === '') {
+            errors.push('Food Hygiene Training Date is missing')
+        } else {
+            newVolunteer.training.push({
+                trainingId: foodHygieneDoc._id,
+                name: foodHygieneDoc.name,
+                completedOn: volunteer[foodHygieneIndex],
+                needsRetraining: false
+            })
+        }
+
+        const naloxoneDoc = await Training.findOne({ name: 'Naloxone' })
+        if (volunteer[naloxoneIndex] === '') {
+            errors.push('Naloxone Training Date is missing')
+        } else {
+            newVolunteer.training.push({
+                trainingId: naloxoneDoc._id,
+                name: naloxoneDoc.name,
+                completedOn: volunteer[naloxoneIndex],
+                needsRetraining: false
+            })
+        }
+
+        const safegaurdingTrainingDoc = await Training.findOne({ name: 'Safeguarding and Values' })
+        if (volunteer[safegaurdingTrainingIndex] === '') {
+            errors.push('Safeguarding Training Date is missing')
+        } else {
+            newVolunteer.training.push({
+                trainingId: safegaurdingTrainingDoc._id,
+                name: safegaurdingTrainingDoc.name,
+                completedOn: volunteer[safegaurdingTrainingIndex],
+                needsRetraining: false
+            })
+        }
+
+        const firstAidTrainingDoc = await Training.findOne({ name: 'First Aid' })
+        if (volunteer[firstAidTrainingIndex] === '') {
+            errors.push('First Aid Training Date is missing')
+        } else {
+            newVolunteer.training.push({
+                trainingId: firstAidTrainingDoc._id,
+                name: firstAidTrainingDoc.name,
+                completedOn: volunteer[firstAidTrainingIndex],
+                needsRetraining: false
+            })
+        }
+
+        return {
+            volunteer: newVolunteer,
+            errors: errors
+        }
+
+    } catch (err) {
+        throw err
+    }
+}
+
+function formatDate(dateString) {
+    const regex = /(\d{1,2})(?:st|nd|rd|th)?\s(\w+)|(\w+)\s(\d{1,2})(?:st|nd|rd|th)?/; // Updated regex pattern
+    const match = dateString.match(regex);
+
+    if (match) {
+        const day = match[1] || match[4];
+        const month = match[2] || match[3];
+        return `${day} ${month} 2023`;
+    } else {
+        return null; // Handle invalid date formats
     }
 }
 

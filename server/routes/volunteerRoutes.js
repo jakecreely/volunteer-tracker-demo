@@ -9,6 +9,10 @@ const Document = require('../models/Document');
 const volunteerController = require('../controllers/volunteerController');
 const { HttpStatusCode } = require('axios');
 const { requiredScopes } = require('express-oauth2-jwt-bearer');
+const { parse } = require('csv-parse/sync');
+const multer = require('multer')
+const upload = multer({ dest: 'uploads/' })
+const fs = require('fs');
 
 router.get('/', requiredScopes('read:volunteers'), async (req, res) => {
     try {
@@ -19,7 +23,7 @@ router.get('/', requiredScopes('read:volunteers'), async (req, res) => {
     }
 })
 
-router.get('/outstanding-documents', requiredScopes('view:outstanding-documents') ,async (req, res) => {
+router.get('/outstanding-documents', requiredScopes('view:outstanding-documents'), async (req, res) => {
     try {
         let volunteersWithDocuments = await volunteerController.findOutstandingDocuments()
         res.status(HttpStatusCode.Ok).send(volunteersWithDocuments)
@@ -29,6 +33,82 @@ router.get('/outstanding-documents', requiredScopes('view:outstanding-documents'
         } else {
             res.status(HttpStatusCode.InternalServerError).send(err.message)
         }
+    }
+})
+
+router.post('/import', upload.single('file'), requiredScopes('write:volunteer'), async (req, res) => {
+    try {
+        console.log(req.file)
+        // Initialize the parser
+        const records = parse(fs.readFileSync(req.file.path), {
+            skip_empty_lines: true
+        });
+
+        // Check header is in the correct format
+        const actualHeaders = records[0]
+        const expectedHeaders = [
+            'Volunteers Name',
+            'Start Date',
+            'Time Out / Break',
+            'Role',
+            'Reference check 1',
+            'Reference check 2',
+            'Photo Consent',
+            'Induction',
+            'Birthday Updated To Do',
+            '6th Month Mug',
+            'Days remaining',
+            'Award created',
+            'Award Given',
+            '12th Month T-shirt',
+            'Days remaining',
+            'Award Created',
+            'Award Given',
+            '2 year hoodie',
+            'Days remaining',
+            'Award Created',
+            'Award Given',
+            '3 year gift',
+            'Days remaining',
+            'Award Created',
+            'Award Given',
+            '4 year gift',
+            'Days remaining',
+            'Award Created',
+            'Award Given',
+            '5 year gift',
+            'Days remaining',
+            'Award Created',
+            'Award Given',
+            'Food Hygiene Lvl 2 date',
+            'Naloxone Training',
+            'Safeguarding Training',
+            'First Aid Training',
+            'Other training',
+            'Supervision 1',
+            'Supervision 2',
+            'Extra Information'
+        ];
+
+        const isValidHeaders = expectedHeaders.every(expectedHeader =>
+            actualHeaders.some(actualHeader =>
+                actualHeader.toLowerCase() === expectedHeader.toLowerCase()
+            )
+        );
+
+        if (!isValidHeaders) {
+            throw new Error('CSV headers do not match the expected format.');
+        }
+
+        // Remove the header row
+        records.shift()
+
+        const results = await volunteerController.importVolunteers(records)
+        console.log(results)
+
+        res.status(HttpStatusCode.Ok).send(results)
+    } catch (err) {
+        res.status(HttpStatusCode.InternalServerError).send(err.message)
     }
 })
 
@@ -147,7 +227,7 @@ router.get('/training/upcoming/:daysThreshold?', requiredScopes('view:upcoming-t
 
 // Add the cutoff dates to the volunteer object
 router.get('/awards/upcoming/:daysThreshold?', requiredScopes('view:upcoming-awards'), async (req, res) => {
-    try {  
+    try {
         let daysThreshold = req.params.daysThreshold === undefined ? 0 : req.params.daysThreshold
         const result = await volunteerController.findUpcomingAwards(daysThreshold)
         res.status(HttpStatusCode.Ok).send(result)
