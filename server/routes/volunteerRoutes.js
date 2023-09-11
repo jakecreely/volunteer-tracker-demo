@@ -38,7 +38,6 @@ router.get('/outstanding-documents', requiredScopes('view:outstanding-documents'
 
 router.post('/import', upload.single('file'), requiredScopes('write:volunteer'), async (req, res) => {
     try {
-        console.log(req.file)
         // Initialize the parser
         const records = parse(fs.readFileSync(req.file.path), {
             skip_empty_lines: true
@@ -108,7 +107,11 @@ router.post('/import', upload.single('file'), requiredScopes('write:volunteer'),
 
         res.status(HttpStatusCode.Ok).send(results)
     } catch (err) {
-        res.status(HttpStatusCode.InternalServerError).send(err.message)
+        if (err.status && err.message) {
+            res.status(err.status).send(err.message)
+        } else {
+            res.status(HttpStatusCode.InternalServerError).send(err.message)
+        }
     }
 })
 

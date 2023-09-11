@@ -286,16 +286,21 @@ volunteerController.createVolunteerFromData = async function (volunteer) {
     try {
         let newVolunteer = {}
         if (volunteer[0] === '') {
-            errors.push('Name is missing')
+            throw createHttpError(400, 'Name is missing, cannot create volunteer')
+        } else {
+            const foundVolunteer = await Volunteer.findOne({ name: volunteer[0] })
+            if (foundVolunteer) {
+                errors.push(`${volunteer[0]} already exists. Cannot create duplicate volunteer`)
+            }
         }
-        newVolunteer.name = volunteer[0]
 
         if (volunteer[1] === '') {
             errors.push('Start Date is missing')
         } else if (!moment(volunteer[1], 'DD-MM-YYYY').isValid()) {
             errors.push(`${volunteer[1]} is an invalid start date. Check it is in the format DD/MM/YYYY`)
         } else {
-            newVolunteer.startDate = volunteer[1]
+            const startDate = moment.utc(volunteer[1], 'DD-MM-YYYY').startOf('day')
+            newVolunteer.startDate = startDate.toISOString()
         }
 
         const breakDuration = parseInt(volunteer[2])
@@ -327,8 +332,7 @@ volunteerController.createVolunteerFromData = async function (volunteer) {
         const inductionDoc = await Document.findOne({ name: 'Photo Consent' })
 
         if (!referenceCheckOneDoc) {
-            // throw http error instead
-            errors.push('Reference Check One Document Not Found')
+            throw createHttpError(404, 'Reference Check One Document Not Found')
         } else {
             const referenceCheckOneProvided = volunteer[referenceCheckOneIndex].toLowerCase() === 'y'
             if (referenceCheckOneProvided) {
@@ -337,14 +341,11 @@ volunteerController.createVolunteerFromData = async function (volunteer) {
                     name: referenceCheckOneDoc.name,
                     isProvided: true
                 })
-            } else {
-                errors.push('Reference Check One is missing')
             }
         }
 
         if (!referenceCheckTwoDoc) {
-            // throw http error instead
-            errors.push('Reference Check Two Document Not Found')
+            throw createHttpError(404, 'Reference Check Two Document Not Found')
         } else {
             const referenceCheckTwoProvided = volunteer[referenceCheckTwoIndex].toLowerCase() === 'y'
             if (referenceCheckTwoProvided) {
@@ -357,8 +358,7 @@ volunteerController.createVolunteerFromData = async function (volunteer) {
         }
 
         if (!photoConsentDoc) {
-            // throw http error instead
-            errors.push('Photo Consent Document Not Found')
+            throw createHttpError(404, 'Photo Consent Document Not Found')
         } else {
             const photoConsentProvided = volunteer[photoConsentIndex].toLowerCase() === 'y'
             if (photoConsentProvided) {
@@ -371,8 +371,7 @@ volunteerController.createVolunteerFromData = async function (volunteer) {
         }
 
         if (!inductionDoc) {
-            // throw http error instead
-            errors.push('Induction Document Not Found')
+            throw createHttpError(404, 'Induction Document Not Found')
         } else {
             const inductionProvided = volunteer[inductionIndex].toLowerCase() === 'y'
             if (inductionProvided) {
@@ -385,8 +384,10 @@ volunteerController.createVolunteerFromData = async function (volunteer) {
         }
 
         const formattedBirthday = formatDate(volunteer[8])
-        if (formattedBirthday === null) {
-            errors.push('Birthday is missing/invalid')
+        if (volunteer[8] === '') {
+            errors.push('Birthday is missing')
+        } else if (formattedBirthday === null) {
+            errors.push(`${volunteer[8]} is an invalid birthday. Check it is in the format: Day Month`)
         } else {
             const birthday = moment.utc(formattedBirthday, 'DD MMMM YYYY').startOf('day')
             newVolunteer.birthday = birthday.toISOString()
@@ -396,6 +397,11 @@ volunteerController.createVolunteerFromData = async function (volunteer) {
         newVolunteer.awards = []
 
         const fetchedAwards = await Award.find({}).sort({ requiredServiceLength: 1 }).exec()
+        if (fetchedAwards.length === 0) {
+            throw createHttpError(404, 'No Awards Found')
+        }
+
+        // Adds awards that are achieved before today and adjusts based on if they have been given
         let currentAwardIndex = 0
         for (let i = startOfAwardsIndex; i <= endOfAwardsIndex; i += 4) {
             const award = fetchedAwards[currentAwardIndex]
@@ -403,15 +409,31 @@ volunteerController.createVolunteerFromData = async function (volunteer) {
             const isGiven = volunteer[i + 3].toLowerCase() === 'y'
             if (achievedDate === '') {
                 errors.push(`Achieved Date for ${award.name} is missing`)
-            }
-            if (isGiven) {
-                newVolunteer.awards.push({
-                    awardId: award._id,
-                    name: award.name,
-                    achievedDate: achievedDate,
-                    givenDate: achievedDate,
-                    isGiven: isGiven
-                })
+            } else {
+                if (!moment(achievedDate, 'DD-MM-YYYY').isValid()) {
+                    errors.push(`${achievedDate} is an invalid achieved date. Check it is in the format DD/MM/YYYY`)
+                } else if (moment(achievedDate, 'DD-MM-YYYY').isBefore(moment().startOf('day'))) {
+                    // dates are provided into the future so need to only include the ones before today
+                    const formattedAchievedDate = moment.utc(volunteer[i], 'DD-MM-YYYY').startOf('day')
+                    if (isGiven) {
+                        newVolunteer.awards.push({
+                            awardId: award._id,
+                            name: award.name,
+                            achievedDate: formattedAchievedDate,
+                            givenDate: formattedAchievedDate,
+                            isGiven: true
+                        })
+                    } else {
+                        errors.push(`${award.name} has been achieved but has not been given`)
+                        newVolunteer.awards.push({
+                            awardId: award._id,
+                            name: award.name,
+                            achievedDate: formattedAchievedDate,
+                            givenDate: null,
+                            isGiven: false
+                        })  
+                    }
+                }
             }
             currentAwardIndex++
         }
@@ -420,51 +442,75 @@ volunteerController.createVolunteerFromData = async function (volunteer) {
         newVolunteer.training = []
 
         const foodHygieneDoc = await Training.findOne({ name: 'Food Hygiene' })
-        if (volunteer[foodHygieneIndex] === '') {
-            errors.push('Food Hygiene Training Date is missing')
+        if (!foodHygieneDoc) {
+            throw createHttpError(404, 'Food Hygiene Training Document Not Found')
         } else {
-            newVolunteer.training.push({
-                trainingId: foodHygieneDoc._id,
-                name: foodHygieneDoc.name,
-                completedOn: volunteer[foodHygieneIndex],
-                needsRetraining: false
-            })
+            if (volunteer[foodHygieneIndex] !== '') {
+                if (!moment(volunteer[foodHygieneIndex], 'DD-MM-YYYY').isValid()) {
+                    errors.push(`(Food Hygiene) ${volunteer[foodHygieneIndex]} is an invalid training date. Check it is in the format DD/MM/YYYY`)
+                } else {
+                    newVolunteer.training.push({
+                        trainingId: foodHygieneDoc._id,
+                        name: foodHygieneDoc.name,
+                        completedOn: volunteer[foodHygieneIndex],
+                        needsRetraining: false
+                    })
+                }
+            }
         }
 
         const naloxoneDoc = await Training.findOne({ name: 'Naloxone' })
-        if (volunteer[naloxoneIndex] === '') {
-            errors.push('Naloxone Training Date is missing')
+        if (!naloxoneDoc) {
+            throw createHttpError(404, 'Naloxone Training Document Not Found')
         } else {
-            newVolunteer.training.push({
-                trainingId: naloxoneDoc._id,
-                name: naloxoneDoc.name,
-                completedOn: volunteer[naloxoneIndex],
-                needsRetraining: false
-            })
+            if (volunteer[naloxoneIndex] !== '') {
+                if (!moment(volunteer[naloxoneIndex], 'DD-MM-YYYY').isValid()) {
+                    errors.push(`(Naloxone) ${volunteer[naloxoneIndex]} is an invalid training date. Check it is in the format DD/MM/YYYY`)
+                } else {
+                    newVolunteer.training.push({
+                        trainingId: naloxoneDoc._id,
+                        name: naloxoneDoc.name,
+                        completedOn: volunteer[naloxoneIndex],
+                        needsRetraining: false
+                    })
+                }
+            }
         }
 
         const safegaurdingTrainingDoc = await Training.findOne({ name: 'Safeguarding and Values' })
-        if (volunteer[safegaurdingTrainingIndex] === '') {
-            errors.push('Safeguarding Training Date is missing')
+        if (!safegaurdingTrainingDoc) {
+            throw createHttpError(404, 'Safeguarding Training Document Not Found')
         } else {
-            newVolunteer.training.push({
-                trainingId: safegaurdingTrainingDoc._id,
-                name: safegaurdingTrainingDoc.name,
-                completedOn: volunteer[safegaurdingTrainingIndex],
-                needsRetraining: false
-            })
+            if (volunteer[safegaurdingTrainingIndex] !== '') {
+                if (!moment(volunteer[safegaurdingTrainingIndex], 'DD-MM-YYYY').isValid()) {
+                    errors.push(`(Safeguarding) ${volunteer[safegaurdingTrainingIndex]} is an invalid training date. Check it is in the format DD/MM/YYYY`)
+                } else {
+                    newVolunteer.training.push({
+                        trainingId: safegaurdingTrainingDoc._id,
+                        name: safegaurdingTrainingDoc.name,
+                        completedOn: volunteer[safegaurdingTrainingIndex],
+                        needsRetraining: false
+                    })
+                }
+            }
         }
 
         const firstAidTrainingDoc = await Training.findOne({ name: 'First Aid' })
-        if (volunteer[firstAidTrainingIndex] === '') {
-            errors.push('First Aid Training Date is missing')
+        if (!firstAidTrainingDoc) {
+            throw createHttpError(404, 'First Aid Training Document Not Found')
         } else {
-            newVolunteer.training.push({
-                trainingId: firstAidTrainingDoc._id,
-                name: firstAidTrainingDoc.name,
-                completedOn: volunteer[firstAidTrainingIndex],
-                needsRetraining: false
-            })
+            if (volunteer[firstAidTrainingIndex] !== '') {
+                if (!moment(volunteer[firstAidTrainingIndex], 'DD-MM-YYYY').isValid()) {
+                    errors.push(`(First Aid) ${volunteer[firstAidTrainingIndex]} is an invalid training date. Check it is in the format DD/MM/YYYY`)
+                } else {
+                    newVolunteer.training.push({
+                        trainingId: firstAidTrainingDoc._id,
+                        name: firstAidTrainingDoc.name,
+                        completedOn: volunteer[firstAidTrainingIndex],
+                        needsRetraining: false
+                    })
+                }
+            }
         }
 
         return {
@@ -484,7 +530,8 @@ function formatDate(dateString) {
     if (match) {
         const day = match[1] || match[4];
         const month = match[2] || match[3];
-        return `${day} ${month} 2023`;
+        const currentYear = moment().year();
+        return `${day} ${month} ${currentYear}`;
     } else {
         return null; // Handle invalid date formats
     }
