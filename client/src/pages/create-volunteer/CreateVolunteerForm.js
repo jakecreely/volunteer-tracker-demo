@@ -4,7 +4,7 @@ import { Button, Container, Box, FormControl, Card, Grid, CardContent, Snackbar,
 import { CreateCard } from "./CreateCard"
 import { CreateDetailCard } from "./CreateDetailCard"
 import { useAddVolunteerMutation, useGetAwardsQuery, useGetDocumentsQuery, useGetRolesQuery, useGetTrainingQuery } from "../../features/api/apiSlice"
-import { ProfileSkeleton} from '../profile/ProfileSkeleton'
+import { ProfileSkeleton} from '../Profile/ProfileSkeleton'
 
 export function CreateVolunteerForm(props) {
 

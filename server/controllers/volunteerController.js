@@ -251,12 +251,29 @@ volunteerController.updateOverdueTraining = async function () {
 
 volunteerController.importVolunteers = async function (csvFile) {
     try {
-        // Change to Promise all
-        const results = await Promise.all(csvFile.map(async (volunteer) => {
+        const volunteersFromData = await Promise.all(csvFile.map(async (volunteer) => {
             return await this.createVolunteerFromData(volunteer)
         }))
 
-        return results
+        // If there are no errors in any of the volunteers, save all the volunteers
+        const volunteersWithErrors = volunteersFromData.filter(volunteer => volunteer.errors.length > 0)
+        if (volunteersWithErrors.length === 0) {
+            // Save all volunteers
+            return {
+                volunteersFromData,
+                canImport: true
+            }
+        } else {
+            return {
+                volunteersFromData,
+                canImport: false
+            }
+        }
+
+        // If there are errors, do not save any of the volunteers. Pass the errors + volunteers back to the client\
+        // Client will then display the errors and ask the user to make the changes and confirm if they want to save the volunteers
+        // If they do, the client will send the volunteers back to the server to be saved
+
     } catch (err) {
         throw err
     }
@@ -292,7 +309,10 @@ volunteerController.createVolunteerFromData = async function (volunteer) {
             if (foundVolunteer) {
                 errors.push(`${volunteer[0]} already exists. Cannot create duplicate volunteer`)
             }
+            newVolunteer.name = volunteer[0]
         }
+        
+        newVolunteer.isArchived = false
 
         if (volunteer[1] === '') {
             errors.push('Start Date is missing')
@@ -312,13 +332,14 @@ volunteerController.createVolunteerFromData = async function (volunteer) {
             newVolunteer.breakDuration = breakDuration
         }
 
+        newVolunteer.roles = []
         const foundRole = await Role.findOne({ name: volunteer[3] })
         if (volunteer[3] === '') {
             errors.push('Role is missing')
         } else if (!foundRole) {
             errors.push(`${volunteer[3]} is not a valid role`)
         } else {
-            newVolunteer.role = [{
+            newVolunteer.roles = [{
                 roleId: foundRole._id,
                 name: foundRole.name
             }]
@@ -452,7 +473,7 @@ volunteerController.createVolunteerFromData = async function (volunteer) {
                     newVolunteer.training.push({
                         trainingId: foodHygieneDoc._id,
                         name: foodHygieneDoc.name,
-                        completedOn: volunteer[foodHygieneIndex],
+                        completedOn: moment.utc(volunteer[foodHygieneIndex], 'DD-MM-YYYY').startOf('day'),
                         needsRetraining: false
                     })
                 }
@@ -470,7 +491,7 @@ volunteerController.createVolunteerFromData = async function (volunteer) {
                     newVolunteer.training.push({
                         trainingId: naloxoneDoc._id,
                         name: naloxoneDoc.name,
-                        completedOn: volunteer[naloxoneIndex],
+                        completedOn: moment.utc(volunteer[naloxoneIndex], 'DD-MM-YYYY').startOf('day'),
                         needsRetraining: false
                     })
                 }
@@ -488,7 +509,7 @@ volunteerController.createVolunteerFromData = async function (volunteer) {
                     newVolunteer.training.push({
                         trainingId: safegaurdingTrainingDoc._id,
                         name: safegaurdingTrainingDoc.name,
-                        completedOn: volunteer[safegaurdingTrainingIndex],
+                        completedOn: moment.utc(volunteer[safegaurdingTrainingIndex], 'DD-MM-YYYY').startOf('day'),
                         needsRetraining: false
                     })
                 }
@@ -506,7 +527,7 @@ volunteerController.createVolunteerFromData = async function (volunteer) {
                     newVolunteer.training.push({
                         trainingId: firstAidTrainingDoc._id,
                         name: firstAidTrainingDoc.name,
-                        completedOn: volunteer[firstAidTrainingIndex],
+                        completedOn: moment.utc(volunteer[firstAidTrainingIndex], 'DD-MM-YYYY').startOf('day'),
                         needsRetraining: false
                     })
                 }

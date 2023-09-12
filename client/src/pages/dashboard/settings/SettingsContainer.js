@@ -1,6 +1,7 @@
-import { Box, Button } from "@mui/material";
-import { useState } from "react";
+import { Box, Button, Modal } from "@mui/material";
+import { useEffect, useState } from "react";
 import { useImportVolunteersMutation } from "../../../features/api/apiSlice";
+import { VolunteerProfile } from "../../Profile/VolunteerProfile";
 
 export function SettingsContainer() {
 
@@ -30,6 +31,26 @@ export function SettingsContainer() {
         console.log(file)
         importVolunteers(formData)
     }
+
+    const handleUpdate = (e) => {
+        e.preventDefault()
+        // Try and save the volunteers
+        console.log("Handling Update")
+    }
+
+    useEffect(() => {
+        if (importSuccess) {
+            console.log("Import Success")
+            console.log(importedVolunteers)
+        }
+    }, [importSuccess])
+
+    useEffect(() => {
+        if (importError) {
+            console.log("Import Error")
+            console.log(importedVolunteers)
+        }
+    }, [importError])
 
     return (
         <Box p={2}>
@@ -64,7 +85,56 @@ export function SettingsContainer() {
                 </Button>
             </div>
             }
-            {importSuccess && <p>Import Successful</p>}
+            {importSuccess && <FailedImport handleSubmit={(e) => handleUpdate(e)} data={importedVolunteers} />}
         </Box>
     )
+}
+
+export function FailedImport(props) {
+    const [modalOpen, setModalOpen] = useState(false)
+
+    if (!props.data) return null
+    const { data } = props
+
+    if (data.canImport) {
+        return (
+            <Box>
+                <p>Import Successful!</p>
+            </Box>
+        )
+    } else {
+        console.log(data)
+        const failedVolunteers = data.volunteersFromData.filter(elem => elem.errors.length > 0)
+        
+        const style = {
+            position:'absolute',
+            overflow:'scroll',
+            height:'100%',
+            display:'block',
+            bgcolor: 'background.paper'
+          }
+        
+        return (
+            <Box>
+                <p>Import Failed For {failedVolunteers.length} volunteers!</p>
+                <Button onClick={(e) => setModalOpen(true)}>View</Button>
+                {
+                    <Modal
+                        open={modalOpen}
+                        onClose={() => setModalOpen(false)}
+                        style={style}
+                    >
+                        <Box p={10}>
+                            <Button onClick={() => setModalOpen(false)}>Close</Button>
+                                <VolunteerProfile
+                                    isEditing={true}
+                                    passedVolunteer={failedVolunteers[0].volunteer}
+                                    handleSubmit={props.handleSubmit}
+                                />
+                        </Box>
+                    </Modal>
+                }
+            </Box>
+        )
+    }
 }

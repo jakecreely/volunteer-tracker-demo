@@ -2,9 +2,9 @@ import { Select, MenuItem, FormControlLabel, Checkbox, TextField, FormLabel, For
 import { Box } from '@mui/system';
 import React from 'react';
 import { useGetAwardsQuery, useGetDocumentsQuery, useGetRolesQuery, useGetTrainingQuery } from '../../features/api/apiSlice';
-import { AwardCard } from './containers/AwardCard';
-import { TrainingCard } from './containers/TrainingCard';
-import { DocumentCard } from './containers/DocumentCard';
+import { AwardCard } from './DetailCards/AwardDetailCard'
+import { TrainingCard } from './DetailCards/TrainingDetailCard';
+import { DocumentCard } from './DetailCards/DocumentDetailCard';
 
 export function ProfileDetailCard(props) {
 
