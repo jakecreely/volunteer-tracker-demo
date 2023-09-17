@@ -26,7 +26,9 @@ export function VolunteerProfile(props) {
         isLoading: volunteerLoading,
         isSuccess: volunteerSuccess,
         error: volunteerError
-    } = useGetVolunteerByIdQuery(passedVolunteer ? null : id)
+    } = useGetVolunteerByIdQuery(id, {
+        skip: passedVolunteer
+    })
 
     const {
         data: fetchedAwards,
@@ -267,6 +269,9 @@ export function VolunteerProfile(props) {
             })
         })
         setFormVolunteer(prev => ({ ...prev, roles: tempRoleArr }))
+        if (props.handleRoleChange) {
+            props.handleRoleChange(e, selectedRoles)
+        }
     }
 
     const handleDocumentChange = (e) => {
@@ -319,23 +324,28 @@ export function VolunteerProfile(props) {
         return tempVolunteer
     }
 
-    function handleAwardChange(e) {
+    function handleAwardChange(e, selectedIndex) {
         let data = JSON.parse(JSON.stringify(formVolunteer.awards));
+        let selectedAward = null
         if (e.target.name === "isGiven") {
             data.map(elem => {
                 if (elem.name === e.target.id) {
-                    console.log(elem)
                     elem.isGiven = e.target.checked
+                    selectedAward = elem
                 }
             })
         } else {
             data.map(elem => {
                 if (elem.name === e.target.id) {
                     elem[e.target.name] = e.target.value
+                    selectedAward = elem
                 }
             })
         }
         setFormVolunteer(prev => ({ ...prev, awards: data }))
+        if (props.handleAwardChange) {
+            props.handleAwardChange(e, selectedAward)
+        }
     }
 
     function handleSelectedAwardChange(e) {
@@ -352,7 +362,7 @@ export function VolunteerProfile(props) {
     } else if (volunteerSuccess || passedVolunteer) {
         return (
             <Container maxWidth="md">
-                <Box component="form" sx={{ m: 2 }} onSubmit={passedVolunteer ? props.handleSubmit : (e) => handleSubmit(e)}>
+                <Box component="form" sx={{ m: 2 }} onSubmit={passedVolunteer ? (e) => props.handleSubmit(e, formVolunteer, props.selectedIndex) : (e) => handleSubmit(e)}>
                     <Card>
                         <CardContent>
                             {isEditing ?
@@ -363,7 +373,7 @@ export function VolunteerProfile(props) {
                                         selectedAwards={selectedAwards}
                                         selectedTraining={selectedTraining}
                                         handleSelectedAwardChange={(e) => handleSelectedAwardChange(e)}
-                                        handleAwardChange={(index, e) => handleAwardChange(index, e)}
+                                        handleAwardChange={(e) => handleAwardChange(e)}
                                         handleChange={(e) => handleChange(e)}
                                         handleTrainingChange={(index, e) => handleTrainingChange(index, e)}
                                         handleSelectedTrainingChange={(e) => handleSelectedTrainingChange(e)}
@@ -376,7 +386,7 @@ export function VolunteerProfile(props) {
                                             <Button variant="contained" type="submit">Save</Button>
                                         </Grid>
                                         <Grid item>
-                                            <Button variant="outlined" type="button" color="error" onClick={() => handleEditChange(false)}>Cancel</Button>
+                                            {<Button variant="outlined" type="button" color="error" onClick={passedVolunteer ? () => props.handleCancel() : () => handleEditChange(false)}>Cancel</Button>}
                                         </Grid>
                                     </Grid>
                                 </FormControl>

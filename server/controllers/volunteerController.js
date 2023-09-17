@@ -307,7 +307,11 @@ volunteerController.createVolunteerFromData = async function (volunteer) {
         } else {
             const foundVolunteer = await Volunteer.findOne({ name: volunteer[0] })
             if (foundVolunteer) {
-                errors.push(`${volunteer[0]} already exists. Cannot create duplicate volunteer`)
+                errors.push({
+                message: `${volunteer[0]} already exists. Cannot create duplicate volunteer`,
+                type: 'duplicateVolunteer',
+                field: volunteer[0]
+            })
             }
             newVolunteer.name = volunteer[0]
         }
@@ -315,9 +319,17 @@ volunteerController.createVolunteerFromData = async function (volunteer) {
         newVolunteer.isArchived = false
 
         if (volunteer[1] === '') {
-            errors.push('Start Date is missing')
+            errors.push({
+                message: 'Start Date is missing',
+                type: 'startDate',
+                field: 'startDate'
+            })
         } else if (!moment(volunteer[1], 'DD-MM-YYYY').isValid()) {
-            errors.push(`${volunteer[1]} is an invalid start date. Check it is in the format DD/MM/YYYY`)
+            errors.push({
+                message: `${volunteer[1]} is an invalid start date. Check it is in the format DD/MM/YYYY`,
+                type: 'dateFormat',
+                field: 'startDate'
+            })
         } else {
             const startDate = moment.utc(volunteer[1], 'DD-MM-YYYY').startOf('day')
             newVolunteer.startDate = startDate.toISOString()
@@ -325,9 +337,17 @@ volunteerController.createVolunteerFromData = async function (volunteer) {
 
         const breakDuration = parseInt(volunteer[2])
         if (isNaN(breakDuration)) {
-            errors.push('Break duration is missing or is not a number')
+            errors.push({
+                message: 'Break duration is missing or is not a number',
+                type: 'breakDuration',
+                field: 'breakDuration'
+            })
         } else if (breakDuration < 0) {
-            errors.push(`Break duration must be greater than or equal to 0. Was given ${breakDuration}`)
+            errors.push({
+                message: `Break duration must be greater than or equal to 0. Was given ${breakDuration}`,
+                type: 'breakDuration',
+                field: 'breakDuration'
+            })
         } else {
             newVolunteer.breakDuration = breakDuration
         }
@@ -337,7 +357,11 @@ volunteerController.createVolunteerFromData = async function (volunteer) {
         if (volunteer[3] === '') {
             errors.push('Role is missing')
         } else if (!foundRole) {
-            errors.push(`${volunteer[3]} is not a valid role`)
+            errors.push({
+                message: `${volunteer[3]} is not a valid role`,
+                type: 'invalidRole',
+                field: volunteer[3]
+            })
         } else {
             newVolunteer.roles = [{
                 roleId: foundRole._id,
@@ -408,7 +432,11 @@ volunteerController.createVolunteerFromData = async function (volunteer) {
         if (volunteer[8] === '') {
             errors.push('Birthday is missing')
         } else if (formattedBirthday === null) {
-            errors.push(`${volunteer[8]} is an invalid birthday. Check it is in the format: Day Month`)
+            errors.push({
+                message: `${volunteer[8]} is an invalid birthday. Check it is in the format: Day Month`,
+                type: 'dateFormat',
+                field: 'birthday'
+            })
         } else {
             const birthday = moment.utc(formattedBirthday, 'DD MMMM YYYY').startOf('day')
             newVolunteer.birthday = birthday.toISOString()
@@ -432,7 +460,11 @@ volunteerController.createVolunteerFromData = async function (volunteer) {
                 errors.push(`Achieved Date for ${award.name} is missing`)
             } else {
                 if (!moment(achievedDate, 'DD-MM-YYYY').isValid()) {
-                    errors.push(`${achievedDate} is an invalid achieved date. Check it is in the format DD/MM/YYYY`)
+                    errors.push({
+                        message: `${achievedDate} is an invalid achieved date. Check it is in the format DD/MM/YYYY`,
+                        type: 'dateFormat',
+                        field: award.name
+                    })
                 } else if (moment(achievedDate, 'DD-MM-YYYY').isBefore(moment().startOf('day'))) {
                     // dates are provided into the future so need to only include the ones before today
                     const formattedAchievedDate = moment.utc(volunteer[i], 'DD-MM-YYYY').startOf('day')
@@ -445,7 +477,11 @@ volunteerController.createVolunteerFromData = async function (volunteer) {
                             isGiven: true
                         })
                     } else {
-                        errors.push(`${award.name} has been achieved but has not been given`)
+                        errors.push({
+                            message: `${award.name} has been achieved but has not been given`,
+                            type: 'notGiven',
+                            field: award.name
+                        })
                         newVolunteer.awards.push({
                             awardId: award._id,
                             name: award.name,
@@ -468,7 +504,11 @@ volunteerController.createVolunteerFromData = async function (volunteer) {
         } else {
             if (volunteer[foodHygieneIndex] !== '') {
                 if (!moment(volunteer[foodHygieneIndex], 'DD-MM-YYYY').isValid()) {
-                    errors.push(`(Food Hygiene) ${volunteer[foodHygieneIndex]} is an invalid training date. Check it is in the format DD/MM/YYYY`)
+                    errors.push({
+                        message: `(Food Hygiene) ${volunteer[foodHygieneIndex]} is an invalid training date. Check it is in the format DD/MM/YYYY`,
+                        type: 'dateFormat',
+                        field: 'foodHygieneTraining'
+                        })
                 } else {
                     newVolunteer.training.push({
                         trainingId: foodHygieneDoc._id,
@@ -486,7 +526,11 @@ volunteerController.createVolunteerFromData = async function (volunteer) {
         } else {
             if (volunteer[naloxoneIndex] !== '') {
                 if (!moment(volunteer[naloxoneIndex], 'DD-MM-YYYY').isValid()) {
-                    errors.push(`(Naloxone) ${volunteer[naloxoneIndex]} is an invalid training date. Check it is in the format DD/MM/YYYY`)
+                    errors.push({
+                        message: `(Naloxone) ${volunteer[naloxoneIndex]} is an invalid training date. Check it is in the format DD/MM/YYYY`,
+                        type: 'dateFormat',
+                        field: 'naloxoneTraining'
+                    })
                 } else {
                     newVolunteer.training.push({
                         trainingId: naloxoneDoc._id,
@@ -504,7 +548,11 @@ volunteerController.createVolunteerFromData = async function (volunteer) {
         } else {
             if (volunteer[safegaurdingTrainingIndex] !== '') {
                 if (!moment(volunteer[safegaurdingTrainingIndex], 'DD-MM-YYYY').isValid()) {
-                    errors.push(`(Safeguarding) ${volunteer[safegaurdingTrainingIndex]} is an invalid training date. Check it is in the format DD/MM/YYYY`)
+                    errors.push({
+                    message: `(Safeguarding) ${volunteer[safegaurdingTrainingIndex]} is an invalid training date. Check it is in the format DD/MM/YYYY`,
+                    type: 'dateFormat',
+                    field: 'safeguardingTraining'
+                    })
                 } else {
                     newVolunteer.training.push({
                         trainingId: safegaurdingTrainingDoc._id,
@@ -522,7 +570,11 @@ volunteerController.createVolunteerFromData = async function (volunteer) {
         } else {
             if (volunteer[firstAidTrainingIndex] !== '') {
                 if (!moment(volunteer[firstAidTrainingIndex], 'DD-MM-YYYY').isValid()) {
-                    errors.push(`(First Aid) ${volunteer[firstAidTrainingIndex]} is an invalid training date. Check it is in the format DD/MM/YYYY`)
+                    errors.push({
+                        message: `(First Aid) ${volunteer[firstAidTrainingIndex]} is an invalid training date. Check it is in the format DD/MM/YYYY`,
+                        type: 'dateFormat',
+                        field: 'firstAidTraining'
+                    })
                 } else {
                     newVolunteer.training.push({
                         trainingId: firstAidTrainingDoc._id,
