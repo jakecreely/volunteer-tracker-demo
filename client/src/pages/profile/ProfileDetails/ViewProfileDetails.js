@@ -7,7 +7,7 @@ import { TrainingCard } from '../detailCards/TrainingDetailCard';
 import { DocumentCard } from '../detailCards/DocumentDetailCard';
 const moment = require('moment')
 
-export function ViewProfileDetails(props) {
+export default function ViewProfileDetails(props) {
 
     const {
         data: fetchedAwards,
