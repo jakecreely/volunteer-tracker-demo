@@ -128,9 +128,6 @@ export function EditProfileDetails(props) {
                             size="small"
                             displayEmpty
                             renderValue={(selected) => {
-                                if (selected.length === 0) {
-                                    return <em key={0}>{"No Roles"}</em>;
-                                } else {
                                     return <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
                                         {selected.map((value, index) => {
                                             if (index === selected.length - 1) {
@@ -144,7 +141,6 @@ export function EditProfileDetails(props) {
                                             }
                                         })}
                                     </Box>
-                                }
                             }}
                         >
                             {fetchedRolesSuccess && fetchedRoles.map((role) => {
@@ -218,9 +214,6 @@ export function EditProfileDetails(props) {
                             fullWidth
                             displayEmpty
                             renderValue={(selected) => {
-                                if (selected.length === 0) {
-                                    return <em key={0}>{"No Awards"}</em>;
-                                } else {
                                     return <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
                                         {selected.map((value, index) => {
                                             if (index === selected.length - 1) {
@@ -234,7 +227,6 @@ export function EditProfileDetails(props) {
                                             }
                                         })}
                                     </Box>
-                                }
                             }}
                         >
                             {fetchedAwardsSuccess && fetchedAwards.map(award => {
@@ -269,9 +261,6 @@ export function EditProfileDetails(props) {
                             label="Training"
                             displayEmpty
                             renderValue={(selected) => {
-                                if (selected.length === 0) {
-                                    return <em key={0}>{"No Training"}</em>;
-                                } else {
                                     return <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
                                         {selected.map((value, index) => {
                                             if (index === selected.length - 1) {
@@ -285,7 +274,6 @@ export function EditProfileDetails(props) {
                                             }
                                         })}
                                     </Box>
-                                }
                             }}
                         >
                             {fetchedTrainingSuccess && fetchedTraining.map((training) => {

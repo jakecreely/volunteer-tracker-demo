@@ -44,6 +44,21 @@ export function SettingsContainer() {
                 })
             })
 
+            // added skipped if errors contain duplicate volunteer
+            data.volunteersFromData.forEach((elem) => {
+                elem.errors.forEach((error) => {
+                    if (error.type === 'duplicateVolunteer') {
+                        elem.skipped = true
+                    }
+                })
+            })
+
+            // sort based on amount of errors - most first - least last
+            data.volunteersFromData.sort((a, b) => {
+                return b.errors.length - a.errors.length
+            })
+
+
             setEditedVolunteers(data)
         }
     }, [importSuccess])
@@ -60,13 +75,23 @@ export function SettingsContainer() {
         //let errors = JSON.parse(JSON.stringify(editedVolunteers.volunteersFromData[passedIndex].errors))
 
         editedVolunteers.volunteersFromData[selectedIndex].errors.forEach((elem, index) => {
-            if (elem.type === 'notGiven' && elem.field === selectedAward.name) {
-                if (selectedAward.isGiven && selectedAward.givenDate !== null) {
-                    data.volunteersFromData[selectedIndex].errors[index].fixed = true
-                    setEditedVolunteers(data)
-                } else if (data.volunteersFromData[selectedIndex].errors[index].fixed) {
-                    data.volunteersFromData[selectedIndex].errors[index].fixed = false
-                    setEditedVolunteers(data)
+            if (elem.field === selectedAward.name) {
+                if (elem.type === 'notGiven') {
+                    if (selectedAward.isGiven && selectedAward.givenDate !== null) {
+                        data.volunteersFromData[selectedIndex].errors[index].fixed = true
+                        setEditedVolunteers(data)
+                    } else if (data.volunteersFromData[selectedIndex].errors[index].fixed) {
+                        data.volunteersFromData[selectedIndex].errors[index].fixed = false
+                        setEditedVolunteers(data)
+                    }
+                } else if (elem.type === 'missingValue' || elem.type === 'formatError') {
+                    if (selectedAward.achievedDate !== null && selectedAward.achievedDate !== "") {
+                        data.volunteersFromData[selectedIndex].errors[index].fixed = true
+                        setEditedVolunteers(data)
+                    } else {
+                        data.volunteersFromData[selectedIndex].errors[index].fixed = false
+                        setEditedVolunteers(data)
+                    }
                 }
             }
         })
@@ -97,6 +122,26 @@ export function SettingsContainer() {
         console.log("Handling Role Change")
     }
 
+    const handleTrainingChange = (e, chosenTraining, selectedTraining) => {
+        console.log("Handling Training Change in Settings Container")
+        let data = JSON.parse(JSON.stringify(editedVolunteers))
+        data.volunteersFromData[selectedIndex].errors.forEach((elem, index) => {
+            console.log(chosenTraining)
+            console.log(selectedTraining)
+            if (elem.type === 'formatError' && elem.field === chosenTraining.name) {
+                console.log(chosenTraining.completedOn === "")
+                if (chosenTraining.completedOn !== null && chosenTraining.completedOn !== "") {
+                    data.volunteersFromData[selectedIndex].errors[index].fixed = true
+                    setEditedVolunteers(data)
+                } else if (chosenTraining.completedOn === "") {
+                    console.log('Setting error to not fixed')
+                    data.volunteersFromData[selectedIndex].errors[index].fixed = false
+                    setEditedVolunteers(data)
+                }
+            }
+        })
+    }
+
     const handleSubmit = (e) => {
         e.preventDefault()
         // upload file to server
@@ -106,13 +151,47 @@ export function SettingsContainer() {
         importVolunteers(formData)
     }
 
+    const handleChange = (e) => {
+        e.preventDefault()
+
+        let data = JSON.parse(JSON.stringify(editedVolunteers))
+        const errorIndex = data.volunteersFromData[selectedIndex].errors.findIndex((elem) => { return elem.field === e.target.id })
+
+        if (errorIndex !== -1) {
+            const error = data.volunteersFromData[selectedIndex].errors[errorIndex]
+            if (error.field === 'breakDuration') {
+                if (parseInt(e.target.value) >= 0) {
+                    console.log("Breakduration is above 0")
+                    data.volunteersFromData[selectedIndex].errors[errorIndex].fixed = true
+                    setEditedVolunteers(data)
+                } else {
+                    console.log("Breakduration is below 0")
+                    data.volunteersFromData[selectedIndex].errors[errorIndex].fixed = false
+                    setEditedVolunteers(data)
+                }
+            } else {
+                if (e.target.value !== "" && e.target.value !== null) {
+                    data.volunteersFromData[selectedIndex].errors[errorIndex].fixed = true
+                    setEditedVolunteers(data)
+                } else {
+                    data.volunteersFromData[selectedIndex].errors[errorIndex].fixed = false
+                    setEditedVolunteers(data)
+                }
+            }
+        }
+
+        // e.target.id = error.field
+        // e.target.value needs to be filled
+        console.log(e.target.value)
+    }
+
     const handleSaveAll = (e) => {
         e.preventDefault()
 
         // Save all volunteers
         editedVolunteers.volunteersFromData.forEach((elem, index) => {
             const allErrorsFixed = elem.errors.every((elem) => { return elem.fixed === true })
-            if (allErrorsFixed) {
+            if (allErrorsFixed && !elem.skipped) {
                 createVolunteer(elem.volunteer)
                     .unwrap()
                     .then((payload) => {
@@ -161,6 +240,13 @@ export function SettingsContainer() {
         handleModalClose()
     }
 
+    const handleSkipVolunteer = (index) => {
+        // set all errors for selected volunteer to false
+        let data = JSON.parse(JSON.stringify(editedVolunteers))
+        data.volunteersFromData[index].skipped = !data.volunteersFromData[index].skipped
+        setEditedVolunteers(data)
+    }
+
     const handleIgnore = (errorIndex) => {
         console.log("Handling Ignore")
         console.log("Error Index: " + errorIndex)
@@ -171,28 +257,14 @@ export function SettingsContainer() {
 
     const handleModalClose = () => {
         // set all errors for selected volunteer to false
-        let data = JSON.parse(JSON.stringify(editedVolunteers))
-        data.volunteersFromData[selectedIndex].errors.forEach((elem) => {
-            elem.fixed = false
-        })
+        // let data = JSON.parse(JSON.stringify(editedVolunteers))
+        // data.volunteersFromData[selectedIndex].errors.forEach((elem) => {
+        //     elem.fixed = false
+        // })
         console.log("Bug: If I save and then reopen and click cancel the errors are set to not fixed but the info is still saved")
-        setEditedVolunteers(data)
+        //setEditedVolunteers(data)
         setModalOpen(false)
     }
-
-    useEffect(() => {
-        if (importSuccess) {
-            console.log("Import Success")
-            console.log(importedVolunteers)
-        }
-    }, [importSuccess])
-
-    useEffect(() => {
-        if (importError) {
-            console.log("Import Error")
-            console.log(importedVolunteers)
-        }
-    }, [importError])
 
     return (
         <Box p={3}>
@@ -221,7 +293,7 @@ export function SettingsContainer() {
                         <Grid item>
                             <p>{file.name} Uploaded Successfully</p>
                         </Grid>
-                        <Grid item>
+                        {!importSuccess && <Grid item>
                             <Grid container spacing={3}>
                                 <Grid item>
                                     <Button
@@ -242,15 +314,15 @@ export function SettingsContainer() {
                                     </Button>
                                 </Grid>
                             </Grid>
-                        </Grid>
+                        </Grid>}
                     </Grid>
                     }
                     {isImporting && <Box p={3}><LinearProgress /></Box>}
-                    {editedVolunteers && <Box>
+                    {editedVolunteers && <Box sx={{ overflow: 'hidden' }}>
                         <p>
                             Import Failed For {editedVolunteers.volunteersFromData.filter(elem => elem.errors.length > 0).length} out of {editedVolunteers.volunteersFromData.length} volunteers! No volunteer have been saved. You will need to fix each volunteer errors before you can save.
                         </p>
-                        <TableContainer component={Paper}>
+                        <TableContainer component={Paper} sx={{ maxHeight: 600 }}>
                             <Table size="small" aria-label="simple table">
                                 <TableHead>
                                     <TableRow>
@@ -263,88 +335,111 @@ export function SettingsContainer() {
                                 <TableBody>
                                     {
                                         editedVolunteers.volunteersFromData.map((elem, index) => {
-                                            const allErrorsFixed = elem.errors.every((elem) => { return elem.fixed === true })
-                                            const errorsFixed = elem.errors.filter((elem) => { return elem.fixed === true })
-                                                return <TableRow key={elem.volunteer.name}>
+                                            if (elem.errors.length === 0) {
+                                                return <TableRow key={elem.volunteer.name} sx={elem.skipped ? { backgroundColor: '#f5f5f5' } : {}}>
                                                     <TableCell>{elem.volunteer.name}</TableCell>
-                                                    <TableCell>{errorsFixed.length} out of {elem.errors.length} errors fixed</TableCell>
                                                     <TableCell>
-                                                        <Button onClick={(e) => {
-                                                            setSelectedVolunteer(elem)
-                                                            setSelectedIndex(index)
-                                                            setModalOpen(true)
-                                                        }}>Fix Errors</Button>
+                                                        <Alert severity="success">No Errors</Alert>
                                                     </TableCell>
                                                     <TableCell>
-                                                        <Button onClick={(e) => {
-                                                            console.log("Skipping Volunteer")
-                                                        }}>Skip Volunteer</Button>
-                                                    </TableCell>
-                                                </TableRow>
-                                        })
-                                    }
-                                    {/* {
-                                        // Add row for volunteers with no errors
-                                        editedVolunteers.volunteersFromData.map((elem, index) => {
-                                            const allErrorsFixed = elem.errors.every((elem) => { return elem.fixed === true })
-                                            const errorsFixed = elem.errors.filter((elem) => { return elem.fixed === true })
-                                            if (allErrorsFixed) {
-                                                return <TableRow key={elem.volunteer.name}>
-                                                    <TableCell>{elem.volunteer.name}</TableCell>
-                                                    <TableCell>No Errors</TableCell>
-                                                    <TableCell>
-                                                        <Button onClick={(e) => {
+                                                        <Button variant="outlined" onClick={(e) => {
                                                             setSelectedVolunteer(elem)
                                                             setSelectedIndex(index)
                                                             setModalOpen(true)
                                                         }}>View Volunteer</Button>
                                                     </TableCell>
                                                     <TableCell>
-                                                        <Button onClick={(e) => {
-                                                            console.log("Skipping Volunteer")
-                                                        }}>Skip Volunteer</Button>
+                                                        <Button variant="outlined" onClick={() => handleSkipVolunteer(index)}>
+                                                            {elem.skipped ? "Keep Volunteer" : "Skip Volunteer"}
+                                                        </Button>
                                                     </TableCell>
                                                 </TableRow>
                                             }
+
+                                            const allErrorsFixed = elem.errors.every((elem) => { return elem.fixed === true })
+                                            const errorIsDuplicateVolunteer = elem.errors.some((elem) => { return elem.type === 'duplicateVolunteer' })
+                                            if (errorIsDuplicateVolunteer) {
+                                                return <TableRow key={elem.volunteer.name} sx={elem.skipped ? { backgroundColor: '#f5f5f5' } : {}}>
+                                                    <TableCell>{elem.volunteer.name}</TableCell>
+                                                    <TableCell>
+                                                        <Alert severity="warning">Duplicate of a volunteer already added</Alert>
+                                                    </TableCell>
+                                                    <TableCell>
+                                                    </TableCell>
+                                                    <TableCell>
+
+                                                    </TableCell>
+                                                </TableRow>
+                                            }
+
+                                            const errorsFixed = elem.errors.filter((elem) => { return elem.fixed === true })
+                                            return <TableRow key={elem.volunteer.name} sx={elem.skipped ? { backgroundColor: '#f5f5f5' } : {}}>
+                                                <TableCell>{elem.volunteer.name}</TableCell>
+                                                <TableCell>
+                                                    <Alert severity={allErrorsFixed ? "success" : "warning"}>
+                                                        {errorsFixed.length} Out Of {elem.errors.length} Errors Fixed
+                                                    </Alert>
+                                                </TableCell>
+                                                <TableCell>
+                                                    <Button variant="outlined" onClick={(e) => {
+                                                        setSelectedVolunteer(elem)
+                                                        setSelectedIndex(index)
+                                                        setModalOpen(true)
+                                                    }}>Fix Errors</Button>
+                                                </TableCell>
+                                                <TableCell>
+                                                    <Button variant="outlined" onClick={() => handleSkipVolunteer(index)}>
+                                                        {elem.skipped ? "Keep Volunteer" : "Skip Volunteer"}
+                                                    </Button>
+                                                </TableCell>
+                                            </TableRow>
                                         })
-                                    } */}
+                                    } 
                                 </TableBody>
                             </Table>
                         </TableContainer>
                         <Box pt={3}>
+                            {createError && <Box>
+                                <Alert severity="error">
+                                    <AlertTitle>Saving Error</AlertTitle>
+                                    There was an error saving the volunteers
+                                </Alert>
+                            </Box>}
+                            {
+                                createSuccess && <Box>
+                                    <Alert severity="success">
+                                        <AlertTitle>Success</AlertTitle>
+                                        All Volunteers Saved Successfully
+                                    </Alert>
+                                </Box>
+                            }
                             {
                                 editedVolunteers.volunteersFromData.every((elem) => {
-                                    return elem.errors.every((elem) => { return elem.fixed === true })
+                                    return elem.errors.every((elem) => { return elem.fixed === true }) || elem.skipped
                                 }) ?
-                                    <Button variant="contained" component="label" onClick={(e) => handleSaveAll(e)}>
-                                        Save All Volunteers
+                                    <Button variant="contained" component="label" pt={3} onClick={(e) => handleSaveAll(e)}>
+                                        Create Selected Volunteers
                                     </Button> :
-                                    <Button variant="contained" component="label" disabled>
-                                        Save All Volunteers
+                                    <Button variant="contained" component="label" pt={3} disabled>
+                                        Create Selected Volunteers
                                     </Button>
                             }
                         </Box>
                         {
-                            selectedIndex && <VolunteerModal
+                            selectedVolunteer && <VolunteerModal
                                 data={selectedVolunteer}
                                 volunteerErrors={editedVolunteers.volunteersFromData[selectedIndex].errors}
                                 handleSubmit={(e, volunteer, index) => handleUpdate(e, volunteer, index)}
                                 selectedIndex={selectedIndex}
                                 handleAwardChange={(e, selectedAward) => handleAwardChange(e, selectedAward)}
                                 handleCancel={() => handleCancel()}
+                                handleChange={(e) => handleChange(e)}
                                 modalOpen={modalOpen}
                                 handleIgnore={(errorIndex) => handleIgnore(errorIndex)}
                                 handleRoleChange={(e, selectedRoles) => handleRoleChange(e, selectedRoles)}
+                                handleTrainingChange={(e, chosenTraining, selectedTraining) => handleTrainingChange(e, chosenTraining, selectedTraining)}
                                 handleModalClose={() => handleModalClose()}
                             />
-                        }
-                        {
-                            volunteersSavedSuccessfully && <Box>
-                                <Alert severity="success">
-                                    <AlertTitle>Success</AlertTitle>
-                                    All Volunteers Saved Successfully
-                                </Alert>
-                            </Box>
                         }
                     </Box>}
                 </CardContent>
@@ -437,11 +532,11 @@ function VolunteerModal(props) {
                                 }>
                                     <div>Invalid Role: {elem.message}</div>
                                 </Alert>
-                            } else if (elem.type === 'notGiven') {
-                                return <Alert severity={elem.fixed  ? "success" : "warning"} action={!elem.fixed &&
+                            } else if (elem.type === 'notGiven' || elem.type === 'formatError' || elem.type === 'missingValue') {
+                                return <Alert severity={elem.fixed ? "success" : "warning"} action={!elem.fixed &&
                                     <Button color="inherit" size="small" onClick={() => props.handleIgnore(index)}>Ignore</Button>
                                 }>
-                                    <div>Not Given: {elem.message}</div>
+                                    <div>{elem.message}</div>
                                 </Alert>
                             } else {
                                 return <Alert severity={elem.fixed ? "success" : "warning"}>
@@ -456,7 +551,9 @@ function VolunteerModal(props) {
                     passedVolunteer={props.data.volunteer}
                     handleAwardChange={props.handleAwardChange}
                     handleRoleChange={props.handleRoleChange}
+                    handleTrainingChange={props.handleTrainingChange}
                     handleSubmit={props.handleSubmit}
+                    handleChange={props.handleChange}
                     handleCancel={props.handleCancel}
                     selectedIndex={props.selectedIndex}
                 />

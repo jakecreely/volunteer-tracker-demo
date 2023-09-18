@@ -230,6 +230,10 @@ export function VolunteerProfile(props) {
         let tempVolunteer = { ...formVolunteer }
         tempVolunteer[e.target.id] = e.target.value
         setFormVolunteer(tempVolunteer)
+
+        if (props.handleChange) {
+            props.handleChange(e)
+        }
     }
 
     const handleCheckboxChange = (e) => {
@@ -241,15 +245,21 @@ export function VolunteerProfile(props) {
     function handleTrainingChange(e) {
         console.log(e.target.id)
         let data = JSON.parse(JSON.stringify(formVolunteer.training))
+        let chosenTraining = null
         data.map(elem => {
             if (elem.name === e.target.id) {
-                console.log(elem)
+                chosenTraining = elem
                 elem[e.target.name] = e.target.value
                 // If stillValid is false, set to true
                 elem.needsRetraining = false
             }
         })
         setFormVolunteer(prev => ({ ...prev, training: data }))
+        if (props.handleTrainingChange && chosenTraining !== null && selectedTraining !== null) {
+            props.handleTrainingChange(e, chosenTraining, selectedTraining)
+        } else {
+            console.log("ERROR: handleTrainingChange")
+        }
     }
 
 
@@ -354,6 +364,12 @@ export function VolunteerProfile(props) {
         setSelectedAwards(e.target.value)
     }
 
+    const handleExternalSubmit = async (e) => {
+        e.preventDefault()
+        const cleanedVolunteer  = await cleanData(formVolunteer)
+        props.handleSubmit(e, cleanedVolunteer, props.selectedIndex)
+    }
+
 
     if (volunteerLoading || fetchedAwardsLoading || fetchedRolesLoading || fetchedDocumentsLoading || fetchedTrainingLoading) {
         return (<Container maxWidth="md">
@@ -362,7 +378,7 @@ export function VolunteerProfile(props) {
     } else if (volunteerSuccess || passedVolunteer) {
         return (
             <Container maxWidth="md">
-                <Box component="form" sx={{ m: 2 }} onSubmit={passedVolunteer ? (e) => props.handleSubmit(e, formVolunteer, props.selectedIndex) : (e) => handleSubmit(e)}>
+                <Box component="form" sx={{ m: 2 }} onSubmit={passedVolunteer ? (e) => handleExternalSubmit(e) : (e) => handleSubmit(e)}>
                     <Card>
                         <CardContent>
                             {isEditing ?
