@@ -20,7 +20,7 @@ import { TrainingContainer } from './training/TrainingContainer';
 import { VolunteerContainer } from './volunteer/VolunteerContainer';
 import { AwardContainer } from './awards/AwardContainer';
 import { DocumentContainer } from './documents/DocumentContainer';
-import { VolunteerProfile } from '../Profile/VolunteerProfile';
+import { VolunteerProfile } from '../profile/VolunteerProfile'
 import { CreateVolunteerForm } from '../create-volunteer/CreateVolunteerForm';
 import { Copyright } from '../../components/Copyright';
 import { RoleContainer } from './roles/RoleContainer';

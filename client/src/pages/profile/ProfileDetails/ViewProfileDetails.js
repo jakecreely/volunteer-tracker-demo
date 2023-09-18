@@ -2,9 +2,9 @@ import { Select, MenuItem, FormControlLabel, Checkbox, TextField, Grid, InputLab
 import { Box } from '@mui/system';
 import React from 'react';
 import { useGetAwardsQuery, useGetDocumentsQuery, useGetRolesQuery, useGetTrainingQuery } from '../../../features/api/apiSlice';
-import { AwardCard } from '../DetailCards/AwardDetailCard';
-import { TrainingCard } from '../DetailCards/TrainingDetailCard';
-import { DocumentCard } from '../DetailCards/DocumentDetailCard';
+import { AwardCard } from '../detailCards/AwardDetailCard';
+import { TrainingCard } from '../detailCards/TrainingDetailCard';
+import { DocumentCard } from '../detailCards/DocumentDetailCard';
 const moment = require('moment')
 
 export function ViewProfileDetails(props) {
