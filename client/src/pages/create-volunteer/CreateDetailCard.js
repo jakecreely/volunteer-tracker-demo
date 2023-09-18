@@ -2,7 +2,8 @@ import { Select, MenuItem, FormControlLabel, Checkbox, TextField, FormLabel, For
 import { Box } from '@mui/system';
 import React from 'react';
 import { useAutoFillAwardsMutation } from '../../features/api/apiSlice';
-import { DocumentCard } from '../profile/detailCards/DocumentDetailCard';
+import { DocumentCard } from '../profile/componentDetails/DocumentDetailCard';
+
 
 export function CreateDetailCard(props) {
 
