@@ -3,8 +3,8 @@ import { useParams } from "react-router-dom"
 import { Button, Container, Box, FormControl, Card, Grid, CardContent, Snackbar, Alert } from "@mui/material"
 import { ProfileSkeleton } from "./ProfileSkeleton"
 import { useGetAwardsQuery, useGetDocumentsQuery, useGetRolesQuery, useGetTrainingQuery, useGetVolunteerByIdQuery, useUpdateVolunteerMutation } from "../../features/api/apiSlice"
-import { EditProfileDetails } from './ProfileDetails/EditProfileDetails'
-import { ViewProfileDetails } from "./ProfileDetails/ViewProfileDetails"
+import { EditProfileDetails } from './profileDetails/EditProfileDetails'
+import { ViewProfileDetails } from "./profileDetails/ViewProfileDetails"
 
 
 export function VolunteerProfile(props) {
