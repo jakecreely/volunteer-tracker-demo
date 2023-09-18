@@ -3,10 +3,12 @@ import { useParams } from "react-router-dom"
 import { Button, Container, Box, FormControl, Card, Grid, CardContent, Snackbar, Alert } from "@mui/material"
 import { ProfileSkeleton } from "./ProfileSkeleton"
 import { useGetAwardsQuery, useGetDocumentsQuery, useGetRolesQuery, useGetTrainingQuery, useGetVolunteerByIdQuery, useUpdateVolunteerMutation } from "../../features/api/apiSlice"
-import EditProfileDetails from "./profileDetails/EditProfileDetails"
-import ViewProfileDetails from "./profileDetails/ViewProfileDetails"
+import { EditProfileDetails } from "./profileDetails/EditProfileDetails"
+import { ViewProfileDetails } from "./profileDetails/ViewProfileDetails"
+
 
 export function VolunteerProfile(props) {
+
 
     // Can either be passed a volunteer or an id
     const { passedVolunteer } = props;
@@ -407,8 +409,8 @@ export function VolunteerProfile(props) {
                                     </Grid>
                                 </FormControl>
                                 :
-                                <React.Fragment>
-                                    <ViewProfileDetails
+                                <Box>
+                                    <ViewProfileDetails 
                                         volunteer={initialVolunteer}
                                         selectedAwards={selectedAwards}
                                         selectedTraining={selectedTraining}
@@ -425,7 +427,7 @@ export function VolunteerProfile(props) {
                                             <Button variant="contained" type="button" onClick={() => handleEditChange(true)}>Edit</Button>
                                         </Grid>
                                     </Grid>
-                                </React.Fragment>
+                                </Box>
                             }
                         </CardContent>
                         {feedbackDisplay}
