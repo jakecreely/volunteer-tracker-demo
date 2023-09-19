@@ -320,8 +320,54 @@ export function SettingsContainer() {
                     {isImporting && <Box p={3}><LinearProgress /></Box>}
                     {editedVolunteers && <Box sx={{ overflow: 'hidden' }}>
                         <p>
-                            Import Failed For {editedVolunteers.volunteersFromData.filter(elem => elem.errors.length > 0).length} out of {editedVolunteers.volunteersFromData.length} volunteers! No volunteer have been saved. You will need to fix each volunteer errors before you can save.
+                            Import Failed For {editedVolunteers.volunteersFromData.filter(elem => elem.errors.length > 0).length} out of {editedVolunteers.volunteersFromData.length} volunteers! No volunteer have been created. You will need to fix each volunteer errors before you can save.
                         </p>
+                        <Box>
+                            {createError && <Box>
+                                <Alert severity="error">
+                                    <AlertTitle>Saving Error</AlertTitle>
+                                    There was an error saving the volunteers
+                                </Alert>
+                            </Box>}
+                            {
+                                createSuccess && <Box>
+                                    <Alert severity="success">
+                                        <AlertTitle>Success</AlertTitle>
+                                        Volunteers Saved Successfully
+                                    </Alert>
+                                </Box>
+                            }
+                            <Box pt={2} pb={2}>
+                                <Grid container direction='column'>
+                                    {
+                                        editedVolunteers.volunteersFromData.every((elem) => {
+                                            return elem.errors.every((elem) => { return elem.fixed === true }) || elem.skipped
+                                        }) ?
+                                            <Box>
+                                                <Grid item>
+                                                    All Errors Fixed. Can now save.
+                                                </Grid>
+                                                <Grid item>
+                                                    <Button variant="contained" component="label" pt={3} onClick={(e) => handleSaveAll(e)}>
+                                                        Create Selected Volunteers
+                                                    </Button>
+                                                </Grid>
+                                            </Box>
+                                            :
+                                            <Box>
+                                                <Grid item>
+                                                    Not All Errors Fixed. Cannot save.
+                                                </Grid>
+                                                <Grid item>
+                                                    <Button variant="contained" component="label" pt={3} disabled>
+                                                        Create Selected Volunteers
+                                                    </Button>
+                                                </Grid>
+                                            </Box>
+                                    }
+                                </Grid>
+                            </Box>
+                        </Box>
                         <TableContainer component={Paper} sx={{ maxHeight: 600 }}>
                             <Table size="small" aria-label="simple table">
                                 <TableHead>
@@ -394,37 +440,10 @@ export function SettingsContainer() {
                                                 </TableCell>
                                             </TableRow>
                                         })
-                                    } 
+                                    }
                                 </TableBody>
                             </Table>
                         </TableContainer>
-                        <Box pt={3}>
-                            {createError && <Box>
-                                <Alert severity="error">
-                                    <AlertTitle>Saving Error</AlertTitle>
-                                    There was an error saving the volunteers
-                                </Alert>
-                            </Box>}
-                            {
-                                createSuccess && <Box>
-                                    <Alert severity="success">
-                                        <AlertTitle>Success</AlertTitle>
-                                        All Volunteers Saved Successfully
-                                    </Alert>
-                                </Box>
-                            }
-                            {
-                                editedVolunteers.volunteersFromData.every((elem) => {
-                                    return elem.errors.every((elem) => { return elem.fixed === true }) || elem.skipped
-                                }) ?
-                                    <Button variant="contained" component="label" pt={3} onClick={(e) => handleSaveAll(e)}>
-                                        Create Selected Volunteers
-                                    </Button> :
-                                    <Button variant="contained" component="label" pt={3} disabled>
-                                        Create Selected Volunteers
-                                    </Button>
-                            }
-                        </Box>
                         {
                             selectedVolunteer && <VolunteerModal
                                 data={selectedVolunteer}
