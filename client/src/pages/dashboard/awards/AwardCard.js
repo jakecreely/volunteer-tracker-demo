@@ -13,7 +13,7 @@ import { LoadingTableSkeleton } from '../LoadingTableSkeleton';
 
 export default function AwardCard(props) {
 
-    const [sorting, setSorting] = React.useState({ columnToSort: '', sortDirection: 'asc' })
+    const [sorting, setSorting] = React.useState({ columnToSort: 'award.achievedDate', sortDirection: 'asc' })
     const [defaultDirection, setDefaultDirection] = React.useState('asc')
     const [selectedAwards, setSelectedAwards] = React.useState([])
     const [filteredAwards, setFilteredAwards] = React.useState([])
