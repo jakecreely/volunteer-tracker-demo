@@ -13,7 +13,7 @@ import { LoadingTableSkeleton } from '../LoadingTableSkeleton';
 
 export default function AwardCard(props) {
 
-    const [sorting, setSorting] = React.useState({ columnToSort: 'award.achievedDate', sortDirection: 'asc' })
+    const [sorting, setSorting] = React.useState({ columnToSort: '', sortDirection: '' })
     const [defaultDirection, setDefaultDirection] = React.useState('asc')
     const [selectedAwards, setSelectedAwards] = React.useState([])
     const [filteredAwards, setFilteredAwards] = React.useState([])
@@ -35,6 +35,12 @@ export default function AwardCard(props) {
         isSuccess: fetchedAwardSuccess,
         error: fetchedAwardError
     } = useGetAwardsQuery()
+
+    React.useEffect(() => {
+        if (upcomingAwardsSuccess) {
+            setSorting({ columnToSort: 'award.achievedDate', sortDirection: 'asc' })
+        }
+    }, [upcomingAwardsSuccess])
 
     // Handles the switching between 'asc' and 'desc'
     const handleSortChange = (column) => {
