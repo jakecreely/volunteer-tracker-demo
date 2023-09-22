@@ -86,7 +86,6 @@ export function UpdateTrainingForm(props) {
 
     const handleSubmit = async (e) => {
         e.preventDefault()
-        console.log("Submitting form", training)
 
         let localTraining = JSON.parse(JSON.stringify(training))
 
@@ -115,18 +114,14 @@ export function UpdateTrainingForm(props) {
     }, [updateSuccess])
 
     const handleDelete = async (e) => {
-        console.log("Deleting training")
-
         const seeIfTrainingIsUsedByVolunteers = () => {
             let volunteersUsingTraining = fetchedVolunteers.filter(volunteer => {
                 let trainingIds = []
-                console.log(volunteer.training)
                 volunteer.training.map(volunteerTraining => {
                     if (volunteerTraining.trainingId === id) {
                         trainingIds.push(id)
                     }
                 })
-                console.log(trainingIds)
                 return trainingIds.includes(id)
             })
 

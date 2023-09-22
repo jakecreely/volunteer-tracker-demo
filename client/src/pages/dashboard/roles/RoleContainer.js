@@ -9,7 +9,6 @@ export function RoleContainer(props) {
     const navigate = useNavigate()
 
     const handleSuccess = () => {
-        console.log("Successfully created role")
         navigate('/dashboard/roles')
     }
 

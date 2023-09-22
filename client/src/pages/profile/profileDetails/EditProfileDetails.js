@@ -41,7 +41,6 @@ export function EditProfileDetails(props) {
         let filteredAwards = props.editedVolunteer.awards.filter(elem => {
             return props.selectedAwards.includes(elem.name)
         })
-        console.log("Filtered Awards", filteredAwards)
 
         // Update the selected awards - just the names of the awards
         // Add the new awards to the volunteer object - with the default values
@@ -49,7 +48,6 @@ export function EditProfileDetails(props) {
         let filteredTraining = props.editedVolunteer.training.filter(elem => {
             return props.selectedTraining.includes(elem.name)
         })
-        console.log("Filtered Training", filteredTraining)
 
         return (
             <Grid container spacing={2}>

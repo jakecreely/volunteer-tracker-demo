@@ -61,7 +61,6 @@ export function UpdateDocumentForm(props) {
 
     const handleSubmit = async (e) => {
         e.preventDefault()
-        console.log("Submitting form", document)
         updateDocument(document)
     }
 
@@ -91,7 +90,6 @@ export function UpdateDocumentForm(props) {
         }
 
         if (!seeIfDocumentIsUsedByVolunteer()) {
-            console.log("Delete")
             deleteDocument(id)
         } else {
             setOpen(true);

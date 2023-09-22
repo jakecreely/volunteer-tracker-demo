@@ -53,7 +53,6 @@ export function VolunteerForm(props) {
                 tempData[index] = { awardId: '', name: elem, dateAchieved: '', dateGiven: '', given: false }
                 props.awards.map(propElem => {
                     if (propElem.name === tempData[index].name) {
-                        console.log("same")
                         tempData[index].awardId = propElem._id
                     }
                 })
@@ -74,16 +73,12 @@ export function VolunteerForm(props) {
 
         selectedTraining.map((elem, index) => {
             // console.log("test")
-            console.log("data[index].name", data)
-            console.log("elem.name", elem)
             if (data[index] && (data[index].name === elem)) {
-                console.log("is same")
                 tempData[index] = data[index]
             } else {
                 tempData[index] = { trainingId: '', name: elem, dateCompleted: '' }
                 props.training.map(propElem => {
                     if (propElem.name === tempData[index].name) {
-                        console.log("same")
                         tempData[index].trainingId = propElem._id
                     }
                 })
@@ -123,20 +118,16 @@ export function VolunteerForm(props) {
 
     function handleSelectedAwardChange(e) {
         setSelectedAwards(e.target.value)
-        console.log("Selected Awards: ", selectedAwards)
     }
 
     function handleSelectedTrainingChange(e) {
         setSelectedTraining(e.target.value)
-        console.log("Selected Training: ", selectedTraining)
     }
 
     function handleSelectedRolesChange(e) {
         let tempArray = e.target.value.map(elem => {
-            console.log("Current elem", elem)
             return elem
         })
-        console.log("Updated Array", tempArray)
         setSelectedRoles(tempArray)
         // let tempArray = [{roleId: e.target.value}, selectedRoles]
         // console.log("Temp Role Arr", tempArray)
@@ -169,25 +160,13 @@ export function VolunteerForm(props) {
 
     function handleSubmit(e) {
         e.preventDefault()
-        console.log(name)
-        console.log(role)
-        console.log(startDate)
-        console.log(timeOut)
-        console.log(birthday)
-        console.log(selectedAwards)
-        console.log(awardInputs)
-
         let formattedData = {}
-
         const formatData = async () => {
             recruitmentDocuments.map(elem => {
-                console.log(elem.form)
                 formattedData[elem.form] = elem.given
             })
         }
-
         formatData()
-
     }
 
     if (isLoading) {

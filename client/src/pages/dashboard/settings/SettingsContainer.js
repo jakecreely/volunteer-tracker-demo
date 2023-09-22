@@ -119,22 +119,16 @@ export function SettingsContainer() {
                 }
             })
         }
-        console.log("Handling Role Change")
     }
 
     const handleTrainingChange = (e, chosenTraining, selectedTraining) => {
-        console.log("Handling Training Change in Settings Container")
         let data = JSON.parse(JSON.stringify(editedVolunteers))
         data.volunteersFromData[selectedIndex].errors.forEach((elem, index) => {
-            console.log(chosenTraining)
-            console.log(selectedTraining)
             if (elem.type === 'formatError' && elem.field === chosenTraining.name) {
-                console.log(chosenTraining.completedOn === "")
                 if (chosenTraining.completedOn !== null && chosenTraining.completedOn !== "") {
                     data.volunteersFromData[selectedIndex].errors[index].fixed = true
                     setEditedVolunteers(data)
                 } else if (chosenTraining.completedOn === "") {
-                    console.log('Setting error to not fixed')
                     data.volunteersFromData[selectedIndex].errors[index].fixed = false
                     setEditedVolunteers(data)
                 }
@@ -147,7 +141,6 @@ export function SettingsContainer() {
         // upload file to server
         const formData = new FormData();
         formData.append('file', file);
-        console.log(file)
         importVolunteers(formData)
     }
 
@@ -161,11 +154,9 @@ export function SettingsContainer() {
             const error = data.volunteersFromData[selectedIndex].errors[errorIndex]
             if (error.field === 'breakDuration') {
                 if (parseInt(e.target.value) >= 0) {
-                    console.log("Breakduration is above 0")
                     data.volunteersFromData[selectedIndex].errors[errorIndex].fixed = true
                     setEditedVolunteers(data)
                 } else {
-                    console.log("Breakduration is below 0")
                     data.volunteersFromData[selectedIndex].errors[errorIndex].fixed = false
                     setEditedVolunteers(data)
                 }
@@ -182,7 +173,6 @@ export function SettingsContainer() {
 
         // e.target.id = error.field
         // e.target.value needs to be filled
-        console.log(e.target.value)
     }
 
     const handleSaveAll = (e) => {
@@ -195,8 +185,6 @@ export function SettingsContainer() {
                 createVolunteer(elem.volunteer)
                     .unwrap()
                     .then((payload) => {
-                        console.log("Saved Volunteer")
-                        console.log(payload)
                     })
                     .catch((error) => {
                         console.log(error)
@@ -236,7 +224,6 @@ export function SettingsContainer() {
     }
 
     const handleCancel = () => {
-        console.log("Handling Cancel In SettingsContainer")
         handleModalClose()
     }
 
@@ -248,8 +235,6 @@ export function SettingsContainer() {
     }
 
     const handleIgnore = (errorIndex) => {
-        console.log("Handling Ignore")
-        console.log("Error Index: " + errorIndex)
         let data = JSON.parse(JSON.stringify(editedVolunteers))
         data.volunteersFromData[selectedIndex].errors[errorIndex].fixed = true
         setEditedVolunteers(data)
@@ -261,7 +246,6 @@ export function SettingsContainer() {
         // data.volunteersFromData[selectedIndex].errors.forEach((elem) => {
         //     elem.fixed = false
         // })
-        console.log("Bug: If I save and then reopen and click cancel the errors are set to not fixed but the info is still saved")
         //setEditedVolunteers(data)
         setModalOpen(false)
     }
@@ -592,7 +576,6 @@ function RoleModal(props) {
     };
 
     const handleSuccess = () => {
-        console.log("Handling Role Success")
         setOpen(false)
     }
 

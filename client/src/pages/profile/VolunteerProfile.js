@@ -132,7 +132,6 @@ export function VolunteerProfile(props) {
                     } else {
                         fetchedTrainingData = fetchedTrainingData[0]
                     }
-                    console.log("Fetched Training Data: ", fetchedTrainingData)
                     data.push({ id: fetchedTrainingData._id, name: elem, completedOn: null, needsRetraining: false })
                     setFormVolunteer(prev => ({ ...prev, training: data }))
                 }
@@ -159,7 +158,6 @@ export function VolunteerProfile(props) {
                 })
 
                 if (!found) {
-                    console.log("Not Found - Adding to data")
                     let fetchedAwardData = fetchedAwards.filter(award => award.name === elem)
                     data.push({ id: fetchedAwardData.id, name: elem, achievedDate: null, givenDate: null, isGiven: false })
                     setFormVolunteer(prev => ({ ...prev, awards: data }))
@@ -245,7 +243,6 @@ export function VolunteerProfile(props) {
     }
 
     function handleTrainingChange(e) {
-        console.log(e.target.id)
         let data = JSON.parse(JSON.stringify(formVolunteer.training))
         let chosenTraining = null
         data.map(elem => {
@@ -266,7 +263,6 @@ export function VolunteerProfile(props) {
 
 
     function handleSelectedTrainingChange(e) {
-        console.log(e.target.value)
         setSelectedTraining(e.target.value)
     }
 
@@ -298,7 +294,6 @@ export function VolunteerProfile(props) {
 
         if (!found) {
             // find document in fetched documents
-            console.log("Not Found - Adding to data")
             let fetchedDocument = fetchedDocuments.filter(elem => elem.name === e.target.id)
             documents.push({ documentId: fetchedDocument[0]._id, name: e.target.name, isProvided: e.target.checked })
         }
@@ -361,8 +356,6 @@ export function VolunteerProfile(props) {
     }
 
     function handleSelectedAwardChange(e) {
-        console.log("Selected Award Change")
-        console.log(e.target.value)
         setSelectedAwards(e.target.value)
     }
 

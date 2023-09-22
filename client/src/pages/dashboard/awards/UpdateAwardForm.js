@@ -86,7 +86,6 @@ export function UpdateAwardForm(props) {
                         awardIds.push(id)
                     }
                 })
-                console.log(awardIds)
                 return awardIds.includes(id)
             })
 
