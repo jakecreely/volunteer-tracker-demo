@@ -96,7 +96,7 @@ volunteerController.findUpcomingBirthdays = async function (daysThreshold) {
         const today = moment()
         const upcoming = moment().add(daysThreshold, 'days')
 
-        let volunteers = await Volunteer.find({}).select('_id name birthday').sort({ birthday: 1 }).exec()
+        let volunteers = await Volunteer.find({}).select('_id name birthday').exec()
 
         let upcomingBirthdays = volunteers.filter(volunteer => {
             const birthday = moment(volunteer.birthday).set('year', today.year())
@@ -113,13 +113,21 @@ volunteerController.findUpcomingBirthdays = async function (daysThreshold) {
             return isBetween;
         });
 
-        let sortedBirthdays = upcomingBirthdays.sort((a, b) => {
-            const birthdayA = moment(a.birthday).set('year', today.year())
-            const birthdayB = moment(b.birthday).set('year', today.year())
-            return birthdayA.isBefore(birthdayB) ? -1 : 1;
+        // Calculate days remaining until each birthday
+        upcomingBirthdays.forEach(volunteer => {
+            const birthday = moment(volunteer.birthday).set('year', today.year());
+
+            if (upcoming.year() > today.year() && !birthday.isBetween(today, upcoming, null, '[]')) {
+                birthday.set('year', today.year() + 1);
+            }
+
+            volunteer.daysUntilBirthday = birthday.diff(today, 'days');
         });
 
-        return sortedBirthdays
+        // Sort upcoming birthdays by days remaining
+        upcomingBirthdays.sort((a, b) => a.daysUntilBirthday - b.daysUntilBirthday);
+
+        return upcomingBirthdays
     } catch (err) {
         throw err;
     }
