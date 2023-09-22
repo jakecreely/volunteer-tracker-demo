@@ -125,7 +125,7 @@ export default function TrainingCard(props) {
             }
         }
         filterData()
-    }, [sorting, selectedTraining])
+    }, [sorting, selectedTraining, formattedTraining])
 
     const handleSelectedTrainingChange = (e) => {
         setSelectedTraining(e.target.value)

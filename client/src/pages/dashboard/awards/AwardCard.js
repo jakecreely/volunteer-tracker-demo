@@ -148,7 +148,7 @@ export default function AwardCard(props) {
         }
 
         filterData()
-    }, [sorting, selectedAwards])
+    }, [sorting, selectedAwards, formattedAwards])
 
     // React.useEffect(() => {
     //     //Filter the upcoming training based on selected values
