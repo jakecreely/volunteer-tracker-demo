@@ -133,7 +133,6 @@ export default function TrainingCard(props) {
 
     const handleReset = () => {
         setSelectedTraining([])
-        setSorting({ columnToSort: '', sortDirection: '' })
     }
 
     return (

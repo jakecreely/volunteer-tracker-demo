@@ -196,7 +196,7 @@ export default function AwardCard(props) {
 
     const handleReset = () => {
         setSelectedAwards([])
-        setSorting({ columnToSort: '', sortDirection: '' })
+        //setSorting({ columnToSort: '', sortDirection: '' })
     }
 
     return (
