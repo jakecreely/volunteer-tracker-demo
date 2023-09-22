@@ -56,7 +56,7 @@ export function VolunteerFilterForm(props) {
                                 <Button
                                     variant="outlined"
                                     color="secondary"
-                                    onClick={() => navigate('/dashboard/create-volunteer')}
+                                    onClick={() => navigate('/dashboard/volunteers/create')}
                                 >
                                     Create Volunteer
                                 </Button>

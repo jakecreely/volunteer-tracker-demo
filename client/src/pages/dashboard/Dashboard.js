@@ -169,11 +169,11 @@ function DashboardContent(props) {
             <Route path="/overview" element={<OverviewContent {...props} />} />
             <Route path="/volunteers" element={<VolunteerContainer volunteers={props.volunteers} roles={props.roles} />} />
             <Route path="/volunteer/:id" element={<VolunteerProfile setUpdate={props.setUpdate} fetchedAwards={props.awards} fetchedTraining={props.training} fetchedRoles={props.roles} />} />
+            <Route path="/volunteers/create" element={<CreateVolunteerForm setUpdate={props.setUpdate} fetchedAwards={props.awards} fetchedTraining={props.training} fetchedRoles={props.roles} />} />
             <Route path="/training/*" element={<TrainingContainer setUpdate={props.setUpdate} volunteers={props.volunteers} training={props.training} />} />
             <Route path="/awards/*" element={<AwardContainer setUpdate={props.setUpdate} volunteers={props.volunteers} awards={props.awards} />} />
             <Route path="/documents/*" element={<DocumentContainer />} />
             <Route path="/roles/*" element={<RoleContainer />} />
-            <Route path="/create-volunteer" element={<CreateVolunteerForm setUpdate={props.setUpdate} fetchedAwards={props.awards} fetchedTraining={props.training} fetchedRoles={props.roles} />} />
             <Route path="/settings" element={<SettingsContainer />} />
           </Routes>
         </Box>
