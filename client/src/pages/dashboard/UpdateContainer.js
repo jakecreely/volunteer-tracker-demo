@@ -76,13 +76,14 @@ export function UpdateContainer(props) {
                     </Grid>
                 </Grid>
                 <Grid item alignItems="center" justify="center">
-                    <Button
+                    {/* Refresh Not Used At The Moment */}
+                    {/* <Button
                         variant="outlined"
                         onClick={() => setRefresh(true)}
                         endIcon={<RefreshIcon />}
                     >
                         Refresh
-                    </Button>
+                    </Button> */}
                 </Grid>
             </Grid>
         </Card>
