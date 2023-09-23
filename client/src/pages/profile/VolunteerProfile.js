@@ -70,13 +70,13 @@ export function VolunteerProfile(props) {
     ] = useUpdateVolunteerMutation()
 
     useEffect(() => {
-        if (volunteerSuccess) {
+        if (volunteerSuccess && volunteer) {
             getSelectedAwards()
             getSelectedTraining()
             setInitialVolunteer(volunteer)
             setFormVolunteer(volunteer)
         }
-    }, [volunteerSuccess])
+    }, [volunteerSuccess, volunteer])
 
     useEffect(() => {
         if (passedVolunteer) {
@@ -132,7 +132,7 @@ export function VolunteerProfile(props) {
                     } else {
                         fetchedTrainingData = fetchedTrainingData[0]
                     }
-                    data.push({ id: fetchedTrainingData._id, name: elem, completedOn: null, needsRetraining: false })
+                    data.push({ trainingId: fetchedTrainingData._id, name: elem, completedOn: null, needsRetraining: false })
                     setFormVolunteer(prev => ({ ...prev, training: data }))
                 }
             })
@@ -159,7 +159,7 @@ export function VolunteerProfile(props) {
 
                 if (!found) {
                     let fetchedAwardData = fetchedAwards.filter(award => award.name === elem)
-                    data.push({ id: fetchedAwardData.id, name: elem, achievedDate: null, givenDate: null, isGiven: false })
+                    data.push({ awardId: fetchedAwardData.id, name: elem, achievedDate: null, givenDate: null, isGiven: false })
                     setFormVolunteer(prev => ({ ...prev, awards: data }))
                 }
             })
