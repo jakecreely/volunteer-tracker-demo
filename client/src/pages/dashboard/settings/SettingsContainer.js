@@ -598,7 +598,9 @@ function RoleModal(props) {
                 aria-labelledby="child-modal-title"
                 aria-describedby="child-modal-description"
             >
-                <CreateRoleForm role={props.role} handleSuccess={() => handleSuccess()} />
+                <Box p={3}>
+                    <CreateRoleForm role={props.role} handleSuccess={() => handleSuccess()} />
+                </Box>
             </Modal>
         </React.Fragment>
     );
