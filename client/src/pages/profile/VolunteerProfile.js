@@ -70,13 +70,22 @@ export function VolunteerProfile(props) {
     ] = useUpdateVolunteerMutation()
 
     useEffect(() => {
+        if (updateSuccess && volunteer) {
+            getSelectedAwards()
+            getSelectedTraining()
+            setInitialVolunteer(volunteer)
+            setFormVolunteer(volunteer)
+        }
+    }, [updateSuccess, volunteer])
+
+    useEffect(() => {
         if (volunteerSuccess && volunteer) {
             getSelectedAwards()
             getSelectedTraining()
             setInitialVolunteer(volunteer)
             setFormVolunteer(volunteer)
         }
-    }, [volunteerSuccess, volunteer])
+    }, [volunteerSuccess])
 
     useEffect(() => {
         if (passedVolunteer) {
@@ -379,7 +388,7 @@ export function VolunteerProfile(props) {
                             {isEditing ?
                                 <FormControl>
                                     <EditProfileDetails
-                                        initialVolunteer={initialVolunteer}
+                                        initialVolunteer={volunteer}
                                         editedVolunteer={formVolunteer}
                                         selectedAwards={selectedAwards}
                                         selectedTraining={selectedTraining}
@@ -404,7 +413,7 @@ export function VolunteerProfile(props) {
                                 :
                                 <Box>
                                     <ViewProfileDetails 
-                                        volunteer={initialVolunteer}
+                                        volunteer={volunteer}
                                         selectedAwards={selectedAwards}
                                         selectedTraining={selectedTraining}
                                         handleSelectedAwardChange={(e) => handleSelectedAwardChange(e)}
