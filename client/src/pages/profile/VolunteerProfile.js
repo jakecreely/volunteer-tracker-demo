@@ -76,7 +76,7 @@ export function VolunteerProfile(props) {
             setInitialVolunteer(volunteer)
             setFormVolunteer(volunteer)
         }
-    }, [updateSuccess, volunteer])
+    }, [updateSuccess])
 
     useEffect(() => {
         if (volunteerSuccess && volunteer) {
@@ -168,7 +168,12 @@ export function VolunteerProfile(props) {
 
                 if (!found) {
                     let fetchedAwardData = fetchedAwards.filter(award => award.name === elem)
-                    data.push({ awardId: fetchedAwardData.id, name: elem, achievedDate: null, givenDate: null, isGiven: false })
+                    if (fetchedAwardData.length > 1) {
+                        console.log("ERROR: Multiple Training Data Found")
+                    } else {
+                        fetchedAwardData = fetchedAwardData[0]
+                    }
+                    data.push({ awardId: fetchedAwardData._id, name: elem, achievedDate: null, givenDate: null, isGiven: false })
                     setFormVolunteer(prev => ({ ...prev, awards: data }))
                 }
             })
