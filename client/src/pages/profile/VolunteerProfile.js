@@ -76,7 +76,7 @@ export function VolunteerProfile(props) {
             setInitialVolunteer(volunteer)
             setFormVolunteer(volunteer)
         }
-    }, [updateSuccess])
+    }, [updateSuccess, volunteer])
 
     useEffect(() => {
         if (volunteerSuccess && volunteer) {
