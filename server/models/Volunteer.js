@@ -270,6 +270,7 @@ volunteerSchema.methods.findUpcomingAwards = async function (awards, daysThresho
         awardId: award._id,
         name: award.name,
         achievedDate: calculateAchievedDate(this.startDate, this.breakDuration, award.requiredServiceLength),
+        givenDate: null
       })
     }
   });
