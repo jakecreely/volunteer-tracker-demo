@@ -21,15 +21,18 @@ export function TrainingCard(props) {
     return (<Grid item xs={6}>
         <Card variant="outlined">
             <CardContent>
-                <Grid >
+                <Grid container justifyContent="space-between" direction="row">
                     <Grid item>
+                        <Typography gutterBottom component="div">
                         {props.training.name}
+                        </Typography>
                     </Grid>
                     <Grid item>
                         {props.training.completedOn ?
                             <TextField
                                 type="date"
                                 name="completedOn"
+                                helperText="Date Completed"
                                 value={moment(props.training.completedOn).format('YYYY-MM-DD')}
                                 size="small"
                                 id={props.training.name}

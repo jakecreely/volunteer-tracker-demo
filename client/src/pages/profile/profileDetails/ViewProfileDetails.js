@@ -1,4 +1,4 @@
-import { Select, MenuItem, FormControlLabel, Checkbox, TextField, Grid, InputLabel, FormControl, InputAdornment } from '@mui/material'
+import { Select, MenuItem, FormControlLabel, Checkbox, TextField, Grid, InputLabel, FormControl, InputAdornment, Typography, Divider } from '@mui/material'
 import { Box } from '@mui/system';
 import React from 'react';
 import { useGetAwardsQuery, useGetDocumentsQuery, useGetRolesQuery, useGetTrainingQuery } from '../../../features/api/apiSlice';
@@ -97,17 +97,6 @@ export function ViewProfileDetails(props) {
                     />
                 </Grid>
 
-                <Grid item sx={{ paddingTop: 0, paddingBottom: 1 }}>
-                    <FormControlLabel
-                        control={<Checkbox
-                            checked={props.volunteer.isArchived}
-                            name="isArchived"
-                            id="isArchived"
-                            disabled
-                        />}
-                        label="Archived"
-                    />
-                </Grid>
                 <Grid item xs={12}>
                     <FormControl fullWidth>
                         <InputLabel id="role-select-helper-text">Roles</InputLabel>
@@ -212,7 +201,7 @@ export function ViewProfileDetails(props) {
                         })}
                     </Select>
 
-                    <Grid container spacing={3} sx={{ marginTop: 0.5 }}>
+                    <Grid container spacing={3} sx={{ marginTop: -1 }}>
                         {props.volunteer.awards.map(awardElem => {
                             return (
                                 <AwardCard
@@ -224,7 +213,6 @@ export function ViewProfileDetails(props) {
                         })}
                     </Grid>
                 </Grid>
-
                 <Grid item xs={12} sx={{ marginTop: 3 }}>
                     <Select
                         multiple
@@ -260,7 +248,7 @@ export function ViewProfileDetails(props) {
                         })}
                     </Select>
 
-                    <Grid container spacing={3} sx={{ marginTop: 0.5 }}>
+                    <Grid container spacing={1} sx={{ marginTop: 0.5 }}>
                         {props.volunteer.training.map((trainingElem) => {
                             return (
                                 <TrainingCard
