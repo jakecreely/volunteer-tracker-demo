@@ -15,7 +15,6 @@ export function DocumentCard(props) {
     }
 
     return (
-        <Grid item xs={6} >
             <FormControlLabel
                 label={props.document.name}
                 labelPlacement={'end'}
@@ -28,6 +27,5 @@ export function DocumentCard(props) {
                     />
                 }
             />
-        </Grid>
     )
 }

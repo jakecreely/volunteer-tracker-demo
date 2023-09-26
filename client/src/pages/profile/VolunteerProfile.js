@@ -386,8 +386,7 @@ export function VolunteerProfile(props) {
         </Container>)
     } else if (volunteerSuccess || passedVolunteer) {
         return (
-            <Container maxWidth="md">
-                <Box component="form" sx={{ m: 2 }} onSubmit={passedVolunteer ? (e) => handleExternalSubmit(e) : (e) => handleSubmit(e)}>
+                <Box maxWidth="md" component="form" sx={{ m: 2, p: 3, margin: "auto"}} onSubmit={passedVolunteer ? (e) => handleExternalSubmit(e) : (e) => handleSubmit(e)}>
                     <Card>
                         <CardContent>
                             {isEditing ?
@@ -432,7 +431,7 @@ export function VolunteerProfile(props) {
                                     />
                                     <Grid container justifyContent="space-between" sx={{ marginTop: 1 }} spacing={2}>
                                         <Grid item>
-                                            {initialVolunteer.isArchived ? "Volunteer Archived" : ""}
+                                            {initialVolunteer.isArchived ? "Volunteer Archived" : "Not Archived"}
                                         </Grid>
                                         <Grid item>
                                             <Button variant="contained" type="button" onClick={() => handleEditChange(true)}>Edit</Button>
@@ -444,7 +443,6 @@ export function VolunteerProfile(props) {
                         {feedbackDisplay}
                     </Card>
                 </Box>
-            </Container >
         )
     }
 }

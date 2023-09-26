@@ -29,7 +29,6 @@ export function AwardCard(props) {
     />
 
     return (
-        <Grid item xs={12} sm={6} md={4} lg={4}>
           <Card variant="outlined">
             <CardContent>
               <Grid container direction="column" alignItems="center" spacing={1}>
@@ -54,7 +53,6 @@ export function AwardCard(props) {
               </Grid>
             </CardContent>
           </Card>
-        </Grid>
       );
       
       

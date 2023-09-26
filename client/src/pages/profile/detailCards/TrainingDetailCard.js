@@ -18,13 +18,13 @@ export function TrainingCard(props) {
     }
 
 
-    return (<Grid item xs={6}>
+    return (
         <Card variant="outlined">
             <CardContent>
                 <Grid container justifyContent="space-between" direction="row">
                     <Grid item>
                         <Typography gutterBottom component="div">
-                        {props.training.name}
+                            {props.training.name}
                         </Typography>
                     </Grid>
                     <Grid item>
@@ -37,18 +37,17 @@ export function TrainingCard(props) {
                                 size="small"
                                 id={props.training.name}
                                 {...getPropsBasedOnEditValue(props.edit)}
-                            /> : 
+                            /> :
                             <TextField
-                            type="date"
-                            name="completedOn"
-                            size="small"
-                            id={props.training.name}
-                            {...getPropsBasedOnEditValue(props.edit)}
+                                type="date"
+                                name="completedOn"
+                                size="small"
+                                id={props.training.name}
+                                {...getPropsBasedOnEditValue(props.edit)}
                             />}
 
                     </Grid>
                 </Grid>
             </CardContent>
-        </Card>
-    </Grid>)
+        </Card>)
 }
