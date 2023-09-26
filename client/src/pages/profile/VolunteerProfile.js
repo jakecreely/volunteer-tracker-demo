@@ -393,7 +393,7 @@ export function VolunteerProfile(props) {
                             {isEditing ?
                                 <FormControl>
                                     <EditProfileDetails
-                                        initialVolunteer={volunteer}
+                                        initialVolunteer={initialVolunteer}
                                         editedVolunteer={formVolunteer}
                                         selectedAwards={selectedAwards}
                                         selectedTraining={selectedTraining}
@@ -418,7 +418,7 @@ export function VolunteerProfile(props) {
                                 :
                                 <Box>
                                     <ViewProfileDetails 
-                                        volunteer={volunteer}
+                                        volunteer={initialVolunteer}
                                         selectedAwards={selectedAwards}
                                         selectedTraining={selectedTraining}
                                         handleSelectedAwardChange={(e) => handleSelectedAwardChange(e)}
