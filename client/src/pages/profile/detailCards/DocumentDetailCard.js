@@ -18,6 +18,7 @@ export function DocumentCard(props) {
             <FormControlLabel
                 label={props.document.name}
                 labelPlacement={'end'}
+                disabled={props.isArchived}
                 control={
                     <Checkbox
                         checked={props.foundDocument ? props.foundDocument.isProvided : false}

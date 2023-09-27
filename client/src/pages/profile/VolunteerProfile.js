@@ -250,6 +250,16 @@ export function VolunteerProfile(props) {
         }
     }
 
+    const handleArchivedChange = () => {
+        let tempVolunteer = { ...formVolunteer }
+        tempVolunteer.isArchived = !tempVolunteer.isArchived
+        setFormVolunteer(tempVolunteer)
+
+        if (props.handleArchivedChange) {
+            props.handleArchivedChange()
+        }
+    }
+
     const handleCheckboxChange = (e) => {
         let tempVolunteer = { ...formVolunteer }
         tempVolunteer[e.target.id] = e.target.checked
@@ -381,9 +391,9 @@ export function VolunteerProfile(props) {
 
 
     if (volunteerLoading || fetchedAwardsLoading || fetchedRolesLoading || fetchedDocumentsLoading || fetchedTrainingLoading) {
-        return (<Container maxWidth="md">
+        return ( <Box maxWidth="md" sx={{ m: 2, p: 3, margin: "auto"}}>
             <ProfileSkeleton />
-        </Container>)
+        </Box>)
     } else if (volunteerSuccess || passedVolunteer) {
         return (
                 <Box maxWidth="md" component="form" sx={{ m: 2, p: 3, margin: "auto"}} onSubmit={passedVolunteer ? (e) => handleExternalSubmit(e) : (e) => handleSubmit(e)}>
@@ -407,7 +417,7 @@ export function VolunteerProfile(props) {
                                     />
                                     <Grid justifyContent="space-between" container sx={{ marginTop: 1 }} spacing={2}>
                                         <Grid item>
-                                            <Button variant="contained" type="submit">Set Archived</Button>
+                                            <Button variant="contained" type="button" onClick={() => handleArchivedChange()}>{formVolunteer.isArchived ? "Un-archive Volunteer" : "Archive Volunteer"}</Button>
                                         </Grid>
                                         <Grid item>
                                             <Button variant="contained" type="submit">Save</Button>
@@ -431,7 +441,7 @@ export function VolunteerProfile(props) {
                                     />
                                     <Grid container justifyContent="space-between" sx={{ marginTop: 1 }} spacing={2}>
                                         <Grid item>
-                                            {initialVolunteer.isArchived ? "Volunteer Archived" : "Not Archived"}
+                                            {initialVolunteer.isArchived ? "Volunteer Archived" : ""}
                                         </Grid>
                                         <Grid item>
                                             <Button variant="contained" type="button" onClick={() => handleEditChange(true)}>Edit</Button>

@@ -37,6 +37,7 @@ export function TrainingCard(props) {
                                 size="small"
                                 id={props.training.name}
                                 {...getPropsBasedOnEditValue(props.edit)}
+                                disabled={props.isArchived}
                             /> :
                             <TextField
                                 type="date"
@@ -44,6 +45,7 @@ export function TrainingCard(props) {
                                 size="small"
                                 id={props.training.name}
                                 {...getPropsBasedOnEditValue(props.edit)}
+                                disabled={props.isArchived}
                             />}
 
                     </Grid>

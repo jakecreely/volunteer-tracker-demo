@@ -51,6 +51,7 @@ export function ViewProfileDetails(props) {
                         InputProps={{
                             readOnly: true
                         }}
+                        disabled={props.volunteer.isArchived}
                     />
                 </Grid>
 
@@ -66,6 +67,7 @@ export function ViewProfileDetails(props) {
                             readOnly: true
                         }}
                         size="small"
+                        disabled={props.volunteer.isArchived}
                     />
                 </Grid>
 
@@ -80,6 +82,7 @@ export function ViewProfileDetails(props) {
                             readOnly: true
                         }}
                         size="small"
+                        disabled={props.volunteer.isArchived}
                     />
                 </Grid>
 
@@ -94,6 +97,7 @@ export function ViewProfileDetails(props) {
                             readOnly: true
                         }}
                         size="small"
+                        disabled={props.volunteer.isArchived}
                     />
                 </Grid>
 
@@ -128,6 +132,7 @@ export function ViewProfileDetails(props) {
                             inputProps={{
                                 readOnly: true
                             }}
+                            disabled={props.volunteer.isArchived}
                         >
                             {fetchedRolesSuccess && fetchedRoles.map((role) => {
                                 return (
@@ -181,6 +186,7 @@ export function ViewProfileDetails(props) {
                             id="award-select"
                             label="Awards"
                             fullWidth
+                            disabled={props.volunteer.isArchived}
                             renderValue={(selected) => {
                                 if (selected.length === 0) {
                                     return <em key={0}>{"No Awards"}</em>;
@@ -234,6 +240,7 @@ export function ViewProfileDetails(props) {
                             label="Training"
                             size='small'
                             fullWidth
+                            disabled={props.volunteer.isArchived}
                             renderValue={(selected) => {
                                 if (selected.length === 0) {
                                     return <em key={0}>{"No Training"}</em>;

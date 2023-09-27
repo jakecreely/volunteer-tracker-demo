@@ -25,6 +25,7 @@ export function AwardCard(props) {
         id={props.award.name}
         value={moment(props.award.givenDate).format('YYYY-MM-DD')}
         size="small"
+        disabled={props.isArchived}
         {...getEditProps(props.edit)}
     />
 
@@ -46,6 +47,7 @@ export function AwardCard(props) {
                     id={props.award.name}
                     value={moment(props.award.achievedDate).format('YYYY-MM-DD')}
                     size="small"
+                    disabled={props.isArchived}
                     {...getEditProps(props.edit)}
                   />
                 </Grid>
