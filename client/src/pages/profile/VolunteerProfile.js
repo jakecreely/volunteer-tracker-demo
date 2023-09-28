@@ -391,68 +391,74 @@ export function VolunteerProfile(props) {
 
 
     if (volunteerLoading || fetchedAwardsLoading || fetchedRolesLoading || fetchedDocumentsLoading || fetchedTrainingLoading) {
-        return ( <Box maxWidth="md" sx={{ m: 2, p: 3, margin: "auto"}}>
+        return (<Box maxWidth="md" sx={{ m: 2, p: 3, margin: "auto" }}>
             <ProfileSkeleton />
         </Box>)
     } else if (volunteerSuccess || passedVolunteer) {
         return (
-                <Box maxWidth="md" component="form" sx={{ m: 2, p: 3, margin: "auto"}} onSubmit={passedVolunteer ? (e) => handleExternalSubmit(e) : (e) => handleSubmit(e)}>
-                    <Card>
-                        <CardContent>
-                            {isEditing ?
-                                <FormControl>
-                                    <EditProfileDetails
-                                        initialVolunteer={initialVolunteer}
-                                        editedVolunteer={formVolunteer}
-                                        selectedAwards={selectedAwards}
-                                        selectedTraining={selectedTraining}
-                                        handleSelectedAwardChange={(e) => handleSelectedAwardChange(e)}
-                                        handleAwardChange={(e) => handleAwardChange(e)}
-                                        handleChange={(e) => handleChange(e)}
-                                        handleTrainingChange={(index, e) => handleTrainingChange(index, e)}
-                                        handleSelectedTrainingChange={(e) => handleSelectedTrainingChange(e)}
-                                        handleDocumentChange={(title, value) => handleDocumentChange(title, value)}
-                                        handleSelectedRoles={(e) => handleSelectedRoles(e)}
-                                        handleCheckboxChange={(e) => handleCheckboxChange(e)}
-                                    />
-                                    <Grid justifyContent="space-between" container sx={{ marginTop: 1 }} spacing={2}>
-                                        <Grid item>
-                                            <Button variant="contained" type="button" onClick={() => handleArchivedChange()}>{formVolunteer.isArchived ? "Un-archive Volunteer" : "Archive Volunteer"}</Button>
-                                        </Grid>
-                                        <Grid item>
-                                            <Button variant="contained" type="submit">Save</Button>
-                                            {<Button variant="outlined" type="button" color="error" onClick={passedVolunteer ? () => props.handleCancel() : () => handleEditChange(false)}>Cancel</Button>}
+            <Box maxWidth="md" component="form" sx={{ m: 2, p: 3, margin: "auto" }} onSubmit={passedVolunteer ? (e) => handleExternalSubmit(e) : (e) => handleSubmit(e)}>
+                <Card>
+                    <CardContent>
+                        {isEditing ?
+                            <FormControl>
+                                <EditProfileDetails
+                                    initialVolunteer={initialVolunteer}
+                                    editedVolunteer={formVolunteer}
+                                    selectedAwards={selectedAwards}
+                                    selectedTraining={selectedTraining}
+                                    handleSelectedAwardChange={(e) => handleSelectedAwardChange(e)}
+                                    handleAwardChange={(e) => handleAwardChange(e)}
+                                    handleChange={(e) => handleChange(e)}
+                                    handleTrainingChange={(index, e) => handleTrainingChange(index, e)}
+                                    handleSelectedTrainingChange={(e) => handleSelectedTrainingChange(e)}
+                                    handleDocumentChange={(title, value) => handleDocumentChange(title, value)}
+                                    handleSelectedRoles={(e) => handleSelectedRoles(e)}
+                                    handleCheckboxChange={(e) => handleCheckboxChange(e)}
+                                />
+                                <Grid justifyContent="space-between" container sx={{ marginTop: 1 }} spacing={2}>
+                                    <Grid item>
+                                        <Button variant="outlined" type="button" onClick={() => handleArchivedChange()}>{formVolunteer.isArchived ? "Un-archive Volunteer" : "Archive Volunteer"}</Button>
+                                    </Grid>
+                                    <Grid item>
+                                        <Grid container spacing={2}>
+                                            <Grid item>
+                                                <Button variant="contained" type="submit">Save</Button>
+                                            </Grid>
+                                            <Grid item>
+                                                {<Button variant="outlined" type="button" color="error" onClick={passedVolunteer ? () => props.handleCancel() : () => handleEditChange(false)}>Cancel</Button>}
+                                            </Grid>
                                         </Grid>
                                     </Grid>
-                                </FormControl>
-                                :
-                                <Box>
-                                    <ViewProfileDetails
-                                        volunteer={initialVolunteer}
-                                        selectedAwards={selectedAwards}
-                                        selectedTraining={selectedTraining}
-                                        handleSelectedAwardChange={(e) => handleSelectedAwardChange(e)}
-                                        handleAwardChange={(index, e) => handleAwardChange(index, e)}
-                                        handleTrainingChange={(index, e) => handleTrainingChange(index, e)}
-                                        handleSelectedTrainingChange={(e) => handleSelectedTrainingChange(e)}
-                                        handleChange={(e) => handleChange(e)}
-                                        handleDocumentChange={(e) => handleDocumentChange(e)}
-                                        handleSelectedRoles={(e) => handleSelectedRoles(e)}
-                                    />
-                                    <Grid container justifyContent="space-between" sx={{ marginTop: 1 }} spacing={2}>
-                                        <Grid item>
-                                            {initialVolunteer.isArchived ? "Volunteer Archived" : ""}
-                                        </Grid>
-                                        <Grid item>
-                                            <Button variant="contained" type="button" onClick={() => handleEditChange(true)}>Edit</Button>
-                                        </Grid>
+                                </Grid>
+                            </FormControl>
+                            :
+                            <Box>
+                                <ViewProfileDetails
+                                    volunteer={initialVolunteer}
+                                    selectedAwards={selectedAwards}
+                                    selectedTraining={selectedTraining}
+                                    handleSelectedAwardChange={(e) => handleSelectedAwardChange(e)}
+                                    handleAwardChange={(index, e) => handleAwardChange(index, e)}
+                                    handleTrainingChange={(index, e) => handleTrainingChange(index, e)}
+                                    handleSelectedTrainingChange={(e) => handleSelectedTrainingChange(e)}
+                                    handleChange={(e) => handleChange(e)}
+                                    handleDocumentChange={(e) => handleDocumentChange(e)}
+                                    handleSelectedRoles={(e) => handleSelectedRoles(e)}
+                                />
+                                <Grid container justifyContent="space-between" sx={{ marginTop: 1 }} spacing={2}>
+                                    <Grid item>
+                                    {initialVolunteer.isArchived ? <Button type="contained" disabled>{"Volunteer Archived"}</Button> : ""}
                                     </Grid>
-                                </Box>
-                            }
-                        </CardContent>
-                        {feedbackDisplay}
-                    </Card>
-                </Box>
+                                    <Grid item>
+                                        <Button variant="contained" type="button" onClick={() => handleEditChange(true)}>Edit</Button>
+                                    </Grid>
+                                </Grid>
+                            </Box>
+                        }
+                    </CardContent>
+                    {feedbackDisplay}
+                </Card>
+            </Box>
         )
     }
 }
