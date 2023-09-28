@@ -60,6 +60,7 @@ export function EditProfileDetails(props) {
                         label={"Name: " + props.initialVolunteer.name}
                         onChange={props.handleChange}
                         size="small"
+                        disabled={props.editedVolunteer.isArchived}
                     />
                 </Grid>
 
@@ -74,6 +75,7 @@ export function EditProfileDetails(props) {
                         InputProps={{
                             endAdornment: <InputAdornment position="end">Days</InputAdornment>
                         }}
+                        disabled={props.editedVolunteer.isArchived}
                         size="small"
                     />
                 </Grid>
@@ -86,6 +88,7 @@ export function EditProfileDetails(props) {
                         value={moment(props.editedVolunteer.birthday).format('YYYY-MM-DD')}
                         label={"Birthday"}
                         onChange={props.handleChange}
+                        disabled={props.editedVolunteer.isArchived}
                         size="small"
                     />
                 </Grid>
@@ -98,21 +101,11 @@ export function EditProfileDetails(props) {
                         value={moment(props.editedVolunteer.startDate).format('YYYY-MM-DD')}
                         label={"Start Date"}
                         onChange={props.handleChange}
+                        disabled={props.editedVolunteer.isArchived}
                         size="small"
                     />
                 </Grid>
 
-                <Grid item xs={12} sx={{ paddingTop: 0, paddingBottom: 1 }}>
-                    <FormControlLabel
-                        control={<Checkbox
-                            checked={props.editedVolunteer.isArchived}
-                            onChange={(e) => props.handleCheckboxChange(e)}
-                            name="isArchived"
-                            id="isArchived"
-                        />}
-                        label="Archived"
-                    />
-                </Grid>
                 <Grid item xs={12}>
                     <FormControl fullWidth>
                         <InputLabel id="role-select-helper-text" size="small">Roles</InputLabel>
@@ -124,21 +117,22 @@ export function EditProfileDetails(props) {
                             onChange={props.handleSelectedRoles}
                             label="Role"
                             size="small"
+                            disabled={props.editedVolunteer.isArchived}
                             displayEmpty
                             renderValue={(selected) => {
-                                    return <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
-                                        {selected.map((value, index) => {
-                                            if (index === selected.length - 1) {
-                                                return (
-                                                    <Box key={value}>{value}</Box>
-                                                )
-                                            } else {
-                                                return (
-                                                    <Box key={value}>{value + ", "}</Box>
-                                                )
-                                            }
-                                        })}
-                                    </Box>
+                                return <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
+                                    {selected.map((value, index) => {
+                                        if (index === selected.length - 1) {
+                                            return (
+                                                <Box key={value}>{value}</Box>
+                                            )
+                                        } else {
+                                            return (
+                                                <Box key={value}>{value + ", "}</Box>
+                                            )
+                                        }
+                                    })}
+                                </Box>
                             }}
                         >
                             {fetchedRolesSuccess && fetchedRoles.map((role) => {
@@ -152,14 +146,16 @@ export function EditProfileDetails(props) {
                     </FormControl>
                 </Grid>
 
-                <Grid item sx={{ paddingInline: 3 }}>
+                <Grid
+                    item
+                    margin="auto"
+                >
                     <Grid
                         container
                         rowSpacing={2}
                         columnSpacing={2}
-                        sx={{ paddingTop: 2 }}
-                        alignItems="center"
-                        justify="center"
+                        justifyContent="center" // Center content horizontally
+                        alignItems="center" // Center content vertically
                     >
                         {/* TODO: This should be like the other, dropdown whatever is selected has been provided */}
                         {fetchedDocuments.map(document => {
@@ -169,13 +165,15 @@ export function EditProfileDetails(props) {
                             })
 
                             return (
-                                <DocumentCard
-                                    foundDocument={foundDocument}
-                                    document={document}
-                                    isArchived={props.editedVolunteer.isArchived}
-                                    edit={true}
-                                    handleChange={props.handleDocumentChange}
-                                />
+                                <Grid item xs={6} md={4} lg={3} key={document._id}>
+                                    <DocumentCard
+                                        foundDocument={foundDocument}
+                                        document={document}
+                                        isArchived={props.editedVolunteer.isArchived}
+                                        edit={true}
+                                        handleChange={props.handleDocumentChange}
+                                    />
+                                </Grid>
                                 // <Grid
                                 //     item
                                 //     xs={6}
@@ -199,7 +197,7 @@ export function EditProfileDetails(props) {
                     </Grid>
                 </Grid>
 
-                <Grid item xs={12} sx={{ marginTop: 3 }}>
+                <Grid item xs={12}>
                     <FormControl fullWidth>
                         <InputLabel id="award-select-helper-text" size="small">Awards</InputLabel>
                         <Select
@@ -211,20 +209,21 @@ export function EditProfileDetails(props) {
                             label="Awards"
                             fullWidth
                             displayEmpty
+                            disabled={props.editedVolunteer.isArchived}
                             renderValue={(selected) => {
-                                    return <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
-                                        {selected.map((value, index) => {
-                                            if (index === selected.length - 1) {
-                                                return (
-                                                    <Box key={value}>{value}</Box>
-                                                )
-                                            } else {
-                                                return (
-                                                    <Box key={value}>{value + ", "}</Box>
-                                                )
-                                            }
-                                        })}
-                                    </Box>
+                                return <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
+                                    {selected.map((value, index) => {
+                                        if (index === selected.length - 1) {
+                                            return (
+                                                <Box key={value}>{value}</Box>
+                                            )
+                                        } else {
+                                            return (
+                                                <Box key={value}>{value + ", "}</Box>
+                                            )
+                                        }
+                                    })}
+                                </Box>
                             }}
                         >
                             {fetchedAwardsSuccess && fetchedAwards.map(award => {
@@ -233,21 +232,23 @@ export function EditProfileDetails(props) {
                         </Select>
                     </FormControl>
 
-                    <Grid container spacing={3} sx={{ marginTop: 0.5 }}>
+                    <Grid container spacing={3} sx={{ marginTop: -1 }}>
                         {filteredAwards.map(awardElem => {
                             return (
-                                <AwardCard
-                                    award={awardElem}
-                                    isArchived={props.editedVolunteer.isArchived}
-                                    edit={true}
-                                    handleAwardChange={props.handleAwardChange}
-                                />
+                                <Grid item xs={12} sm={6} md={4} lg={4}>
+                                    <AwardCard
+                                        award={awardElem}
+                                        isArchived={props.editedVolunteer.isArchived}
+                                        edit={true}
+                                        handleAwardChange={props.handleAwardChange}
+                                    />
+                                </Grid>
                             )
                         })}
                     </Grid>
                 </Grid>
 
-                <Grid item xs={12} sx={{ marginTop: 3 }}>
+                <Grid item xs={12} sx={{ marginTop: 1 }}>
                     <FormControl fullWidth>
                         <InputLabel id="training-select-helper-text" size="small">Training</InputLabel>
                         <Select
@@ -257,21 +258,22 @@ export function EditProfileDetails(props) {
                             size='small'
                             fullWidth
                             label="Training"
+                            disabled={props.editedVolunteer.isArchived}
                             displayEmpty
                             renderValue={(selected) => {
-                                    return <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
-                                        {selected.map((value, index) => {
-                                            if (index === selected.length - 1) {
-                                                return (
-                                                    <Box key={value}>{value}</Box>
-                                                )
-                                            } else {
-                                                return (
-                                                    <Box key={value}>{value + ", "}</Box>
-                                                )
-                                            }
-                                        })}
-                                    </Box>
+                                return <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
+                                    {selected.map((value, index) => {
+                                        if (index === selected.length - 1) {
+                                            return (
+                                                <Box key={value}>{value}</Box>
+                                            )
+                                        } else {
+                                            return (
+                                                <Box key={value}>{value + ", "}</Box>
+                                            )
+                                        }
+                                    })}
+                                </Box>
                             }}
                         >
                             {fetchedTrainingSuccess && fetchedTraining.map((training) => {
@@ -280,15 +282,17 @@ export function EditProfileDetails(props) {
                         </Select>
                     </FormControl>
 
-                    <Grid container spacing={3} sx={{ marginTop: 0.5 }}>
+                    <Grid container spacing={1} sx={{ marginTop: 0.5 }}>
                         {filteredTraining.map((trainingElem) => {
                             return (
-                                <TrainingCard
-                                    training={trainingElem}
-                                    isArchived={props.editedVolunteer.isArchived}
-                                    edit={true}
-                                    handleTrainingChange={props.handleTrainingChange}
-                                />
+                                <Grid item xs={6}>
+                                    <TrainingCard
+                                        training={trainingElem}
+                                        isArchived={props.editedVolunteer.isArchived}
+                                        edit={true}
+                                        handleTrainingChange={props.handleTrainingChange}
+                                    />
+                                </Grid>
                             )
                         })}
                     </Grid>
