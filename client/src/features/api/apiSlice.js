@@ -32,23 +32,23 @@ export const apiSlice = createApi({
         }),
         getOutstandingDocuments: builder.query({
             query: () => '/volunteers/outstanding-documents',
-            providesTags: ['Volunteer']
+            providesTags: ['Volunteer', 'Document']
         }),
         getUpcomingAwards: builder.query({
             query: (days) => `/volunteers/awards/upcoming/${days}`,
-            providesTags: ['Volunteer']
+            providesTags: ['Volunteer', 'Award']
         }),
         getUpcomingTraining: builder.query({
             query: (days) => `/volunteers/training/upcoming/${days}`,
-            providesTags: ['Volunteer']
+            providesTags: ['Volunteer', 'Training']
         }),
         getUpcomingAwardsByVolunteer: builder.query({
             query: (id, days) => `/volunteers/${id}/awards/upcoming/${days}`,
-            providesTags: ['Volunteer']
+            providesTags: ['Volunteer', 'Award']
         }),
         getUpcomingTrainingByVolunteer: builder.query({
             query: (id, days) => `/volunteers/${id}/training/upcoming/${days}`,
-            providesTags: ['Volunteer']
+            providesTags: ['Volunteer', 'Training']
         }),
         updateAllVolunteerTraining: builder.mutation({
             query: () => ({
@@ -84,6 +84,14 @@ export const apiSlice = createApi({
             query: (id) => ({
                 url: `/volunteers/${id}`,
                 method: 'DELETE'
+            }),
+            invalidatesTags: ['Volunteer']
+        }),
+        importVolunteers: builder.mutation({
+            query: (csvFile) => ({
+                url: '/volunteers/import',
+                method: 'POST',
+                body: csvFile
             }),
             invalidatesTags: ['Volunteer']
         }),
@@ -172,7 +180,7 @@ export const apiSlice = createApi({
                 method: 'POST',
                 body: newRole
             }),
-            invalidatesTags: ['Role']
+            invalidatesTags: ['Role', 'Volunteer']
         }),
         updateRole: builder.mutation({
             query: (updatedRole) => ({
@@ -180,14 +188,14 @@ export const apiSlice = createApi({
                 method: 'PUT',
                 body: updatedRole
             }),
-            invalidatesTags: ['Role']
+            invalidatesTags: ['Role', 'Volunteer']
         }),
         deleteRole: builder.mutation({
             query: (id) => ({
                 url: `/roles/${id}`,
                 method: 'DELETE'
             }),
-            invalidatesTags: ['Role']
+            invalidatesTags: ['Role', 'Volunteer']
         }),
         // Documents Endpoints
         getDocuments: builder.query({
@@ -239,6 +247,7 @@ export const {
     useAddVolunteerMutation,
     useUpdateVolunteerMutation,
     useDeleteVolunteerMutation,
+    useImportVolunteersMutation,
 
     // Award Endpoints
     useGetAwardsQuery,

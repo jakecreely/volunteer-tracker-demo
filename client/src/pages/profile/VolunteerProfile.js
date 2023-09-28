@@ -1,22 +1,26 @@
 import React, { useEffect, useState } from "react"
 import { useParams } from "react-router-dom"
-import { ProfileCard } from './ProfileCard'
-import { ProfileDetailCard } from './ProfileDetailCard'
 import { Button, Container, Box, FormControl, Card, Grid, CardContent, Snackbar, Alert } from "@mui/material"
 import { ProfileSkeleton } from "./ProfileSkeleton"
 import { useGetAwardsQuery, useGetDocumentsQuery, useGetRolesQuery, useGetTrainingQuery, useGetVolunteerByIdQuery, useUpdateVolunteerMutation } from "../../features/api/apiSlice"
+import { EditProfileDetails } from './profileDetails/EditProfileDetails'
+import { ViewProfileDetails } from "./profileDetails/ViewProfileDetails"
+
 
 export function VolunteerProfile(props) {
 
-    const [reqVolunteer, setReqVolunteer] = useState('')
-    const [editVolunteer, setEditVolunteer] = useState('')
-    const [edit, setEdit] = useState(false)
-    const [selectedTraining, setSelectedTraining] = useState([])
-    const [feedbackDisplay, setFeedbackDisplay] = useState(null)
-    const [selectedAwards, setSelectedAwards] = useState([])
-    const [loadingVolunteer, setLoadingVolunteer] = useState(true)
+
+    // Can either be passed a volunteer or an id
+    const { passedVolunteer } = props;
     const { id } = useParams()
 
+    const [isEditing, setIsEditing] = useState(props.isEditing || false)
+    const [selectedTraining, setSelectedTraining] = useState([])
+    const [selectedAwards, setSelectedAwards] = useState([])
+
+    const [feedbackDisplay, setFeedbackDisplay] = useState(null)
+
+    const [initialVolunteer, setInitialVolunteer] = useState('')
     const [formVolunteer, setFormVolunteer] = useState('')
 
     const {
@@ -24,7 +28,9 @@ export function VolunteerProfile(props) {
         isLoading: volunteerLoading,
         isSuccess: volunteerSuccess,
         error: volunteerError
-    } = useGetVolunteerByIdQuery(id)
+    } = useGetVolunteerByIdQuery(id, {
+        skip: passedVolunteer
+    })
 
     const {
         data: fetchedAwards,
@@ -64,12 +70,40 @@ export function VolunteerProfile(props) {
     ] = useUpdateVolunteerMutation()
 
     useEffect(() => {
-        if (volunteerSuccess) {
+        if (updateSuccess && volunteer) {
             getSelectedAwards()
             getSelectedTraining()
+            setInitialVolunteer(volunteer)
+            setFormVolunteer(volunteer)
+        }
+    }, [updateSuccess, volunteer])
+
+    useEffect(() => {
+        if (volunteerSuccess && volunteer) {
+            getSelectedAwards()
+            getSelectedTraining()
+            setInitialVolunteer(volunteer)
             setFormVolunteer(volunteer)
         }
     }, [volunteerSuccess])
+
+    useEffect(() => {
+        if (passedVolunteer) {
+            setInitialVolunteer(passedVolunteer)
+            setFormVolunteer(passedVolunteer)
+            let tempSelectedAwards = []
+            passedVolunteer.awards.map(award => {
+                tempSelectedAwards.push(award.name)
+            })
+            setSelectedAwards(tempSelectedAwards)
+
+            let tempSelectedTraining = []
+            passedVolunteer.training.map(training => {
+                tempSelectedTraining.push(training.name)
+            })
+            setSelectedTraining(tempSelectedTraining)
+        }
+    }, [passedVolunteer])
 
     const getSelectedAwards = async () => {
         let tempSelectedAwards = []
@@ -107,8 +141,7 @@ export function VolunteerProfile(props) {
                     } else {
                         fetchedTrainingData = fetchedTrainingData[0]
                     }
-                    console.log("Fetched Training Data: ", fetchedTrainingData)
-                    data.push({ id: fetchedTrainingData._id, name: elem, completedOn: null, needsRetraining: false })
+                    data.push({ trainingId: fetchedTrainingData._id, name: elem, completedOn: null, needsRetraining: false })
                     setFormVolunteer(prev => ({ ...prev, training: data }))
                 }
             })
@@ -134,9 +167,13 @@ export function VolunteerProfile(props) {
                 })
 
                 if (!found) {
-                    console.log("Not Found - Adding to data")
                     let fetchedAwardData = fetchedAwards.filter(award => award.name === elem)
-                    data.push({ id: fetchedAwardData.id, name: elem, achievedDate: null, givenDate: null, isGiven: false })
+                    if (fetchedAwardData.length > 1) {
+                        console.log("ERROR: Multiple Training Data Found")
+                    } else {
+                        fetchedAwardData = fetchedAwardData[0]
+                    }
+                    data.push({ awardId: fetchedAwardData._id, name: elem, achievedDate: null, givenDate: null, isGiven: false })
                     setFormVolunteer(prev => ({ ...prev, awards: data }))
                 }
             })
@@ -157,7 +194,7 @@ export function VolunteerProfile(props) {
                     </Alert>
                 </Snackbar>
             )
-            setEdit(false)
+            setIsEditing(false)
         }
     }, [updateSuccess])
 
@@ -195,10 +232,10 @@ export function VolunteerProfile(props) {
     const handleEditChange = (value) => {
         // If value is false, reset values
         if (value === false) {
-            setEdit(value)
+            setIsEditing(value)
             // updateVolunteer()
         } else if (value === true) {
-            setEdit(value)
+            setIsEditing(value)
             setFeedbackDisplay(null)
         }
     }
@@ -207,6 +244,20 @@ export function VolunteerProfile(props) {
         let tempVolunteer = { ...formVolunteer }
         tempVolunteer[e.target.id] = e.target.value
         setFormVolunteer(tempVolunteer)
+
+        if (props.handleChange) {
+            props.handleChange(e)
+        }
+    }
+
+    const handleArchivedChange = () => {
+        let tempVolunteer = { ...formVolunteer }
+        tempVolunteer.isArchived = !tempVolunteer.isArchived
+        setFormVolunteer(tempVolunteer)
+
+        if (props.handleArchivedChange) {
+            props.handleArchivedChange()
+        }
     }
 
     const handleCheckboxChange = (e) => {
@@ -216,22 +267,26 @@ export function VolunteerProfile(props) {
     }
 
     function handleTrainingChange(e) {
-        console.log(e.target.id)
         let data = JSON.parse(JSON.stringify(formVolunteer.training))
+        let chosenTraining = null
         data.map(elem => {
             if (elem.name === e.target.id) {
-                console.log(elem)
+                chosenTraining = elem
                 elem[e.target.name] = e.target.value
                 // If stillValid is false, set to true
                 elem.needsRetraining = false
             }
         })
         setFormVolunteer(prev => ({ ...prev, training: data }))
+        if (props.handleTrainingChange && chosenTraining !== null && selectedTraining !== null) {
+            props.handleTrainingChange(e, chosenTraining, selectedTraining)
+        } else {
+            console.log("ERROR: handleTrainingChange")
+        }
     }
 
 
     function handleSelectedTrainingChange(e) {
-        console.log(e.target.value)
         setSelectedTraining(e.target.value)
     }
 
@@ -246,6 +301,9 @@ export function VolunteerProfile(props) {
             })
         })
         setFormVolunteer(prev => ({ ...prev, roles: tempRoleArr }))
+        if (props.handleRoleChange) {
+            props.handleRoleChange(e, selectedRoles)
+        }
     }
 
     const handleDocumentChange = (e) => {
@@ -260,7 +318,6 @@ export function VolunteerProfile(props) {
 
         if (!found) {
             // find document in fetched documents
-            console.log("Not Found - Adding to data")
             let fetchedDocument = fetchedDocuments.filter(elem => elem.name === e.target.id)
             documents.push({ documentId: fetchedDocument[0]._id, name: e.target.name, isProvided: e.target.checked })
         }
@@ -298,115 +355,104 @@ export function VolunteerProfile(props) {
         return tempVolunteer
     }
 
-    function handleAwardChange(e) {
+    function handleAwardChange(e, selectedIndex) {
         let data = JSON.parse(JSON.stringify(formVolunteer.awards));
+        let selectedAward = null
         if (e.target.name === "isGiven") {
             data.map(elem => {
                 if (elem.name === e.target.id) {
-                    console.log(elem)
                     elem.isGiven = e.target.checked
+                    selectedAward = elem
                 }
             })
         } else {
             data.map(elem => {
                 if (elem.name === e.target.id) {
                     elem[e.target.name] = e.target.value
+                    selectedAward = elem
                 }
             })
         }
         setFormVolunteer(prev => ({ ...prev, awards: data }))
+        if (props.handleAwardChange) {
+            props.handleAwardChange(e, selectedAward)
+        }
     }
 
     function handleSelectedAwardChange(e) {
-        console.log("Selected Award Change")
-        console.log(e.target.value)
         setSelectedAwards(e.target.value)
     }
 
+    const handleExternalSubmit = async (e) => {
+        e.preventDefault()
+        const cleanedVolunteer = await cleanData(formVolunteer)
+        props.handleSubmit(e, cleanedVolunteer, props.selectedIndex)
+    }
+
+
     if (volunteerLoading || fetchedAwardsLoading || fetchedRolesLoading || fetchedDocumentsLoading || fetchedTrainingLoading) {
-        return (<Container maxWidth="md">
+        return ( <Box maxWidth="md" sx={{ m: 2, p: 3, margin: "auto"}}>
             <ProfileSkeleton />
-        </Container>)
-    } else if (volunteerSuccess) {
+        </Box>)
+    } else if (volunteerSuccess || passedVolunteer) {
         return (
-            <Container maxWidth="md">
-                {edit ?
-                    <Box component="form" sx={{ m: 2 }} onSubmit={(e) => handleSubmit(e)}>
-                        <Card >
-                            <CardContent>
+                <Box maxWidth="md" component="form" sx={{ m: 2, p: 3, margin: "auto"}} onSubmit={passedVolunteer ? (e) => handleExternalSubmit(e) : (e) => handleSubmit(e)}>
+                    <Card>
+                        <CardContent>
+                            {isEditing ?
                                 <FormControl>
-                                    <ProfileCard
-                                        edit={edit}
-                                        fetchedVolunteer={volunteer}
-                                        formVolunteer={formVolunteer}
-                                        handleChange={(e) => handleChange(e)}
-                                    />
-                                    <ProfileDetailCard
-                                        edit={edit}
+                                    <EditProfileDetails
+                                        initialVolunteer={initialVolunteer}
+                                        editedVolunteer={formVolunteer}
                                         selectedAwards={selectedAwards}
-                                        handleSelectedAwardChange={(e) => handleSelectedAwardChange(e)}
-                                        handleAwardChange={(index, e) => handleAwardChange(index, e)}
-                                        setEditVolunteer={(e) => setEditVolunteer(e)}
                                         selectedTraining={selectedTraining}
-                                        fetchedVolunteer={volunteer}
-                                        volunteer={formVolunteer}
+                                        handleSelectedAwardChange={(e) => handleSelectedAwardChange(e)}
+                                        handleAwardChange={(e) => handleAwardChange(e)}
+                                        handleChange={(e) => handleChange(e)}
                                         handleTrainingChange={(index, e) => handleTrainingChange(index, e)}
                                         handleSelectedTrainingChange={(e) => handleSelectedTrainingChange(e)}
-                                        handleChange={(e) => handleChange(e)}
                                         handleDocumentChange={(title, value) => handleDocumentChange(title, value)}
                                         handleSelectedRoles={(e) => handleSelectedRoles(e)}
                                         handleCheckboxChange={(e) => handleCheckboxChange(e)}
                                     />
-                                    <Grid justifyContent="right" container sx={{ marginTop: 1 }} spacing={2}>
+                                    <Grid justifyContent="space-between" container sx={{ marginTop: 1 }} spacing={2}>
                                         <Grid item>
-                                            <Button variant="contained" type="submit">Save</Button>
+                                            <Button variant="contained" type="button" onClick={() => handleArchivedChange()}>{formVolunteer.isArchived ? "Un-archive Volunteer" : "Archive Volunteer"}</Button>
                                         </Grid>
                                         <Grid item>
-                                            <Button variant="outlined" color="error" onClick={() => handleEditChange(false)}>Cancel</Button>
+                                            <Button variant="contained" type="submit">Save</Button>
+                                            {<Button variant="outlined" type="button" color="error" onClick={passedVolunteer ? () => props.handleCancel() : () => handleEditChange(false)}>Cancel</Button>}
                                         </Grid>
                                     </Grid>
                                 </FormControl>
-                            </CardContent>
-                            {feedbackDisplay}
-                        </Card>
-                    </Box>
-                    : <Card sx={{ m: 2 }}>
-                        <CardContent>
-                            <ProfileCard
-                                edit={edit}
-                                fetchedVolunteer={volunteer}
-                                formVolunteer={formVolunteer}
-                                handleChange={(e) => handleChange(e)}
-                            />
-                            <ProfileDetailCard
-                                edit={edit}
-                                selectedAwards={selectedAwards}
-                                handleSelectedAwardChange={(e) => handleSelectedAwardChange(e)}
-                                handleAwardChange={(index, e) => handleAwardChange(index, e)}
-                                setEditVolunteer={(e) => setEditVolunteer(e)}
-                                selectedTraining={selectedTraining}
-                                volunteer={volunteer}
-                                handleTrainingChange={(index, e) => handleTrainingChange(index, e)}
-                                handleSelectedTrainingChange={(e) => handleSelectedTrainingChange(e)}
-                                handleChange={(e) => handleChange(e)}
-                                handleDocumentChange={(e) => handleDocumentChange(e)}
-                                handleSelectedRoles={(e) => handleSelectedRoles(e)}
-                            />
-                            <Grid justifyContent="right" container sx={{ marginTop: 1 }} spacing={2}>
-                                <Grid item>
-                                    <Button
-                                        variant="contained"
-                                        onClick={() => handleEditChange(true)
-                                        }>
-                                        Edit
-                                    </Button>
-                                </Grid>
-                            </Grid>
-
-                            {feedbackDisplay}
+                                :
+                                <Box>
+                                    <ViewProfileDetails
+                                        volunteer={initialVolunteer}
+                                        selectedAwards={selectedAwards}
+                                        selectedTraining={selectedTraining}
+                                        handleSelectedAwardChange={(e) => handleSelectedAwardChange(e)}
+                                        handleAwardChange={(index, e) => handleAwardChange(index, e)}
+                                        handleTrainingChange={(index, e) => handleTrainingChange(index, e)}
+                                        handleSelectedTrainingChange={(e) => handleSelectedTrainingChange(e)}
+                                        handleChange={(e) => handleChange(e)}
+                                        handleDocumentChange={(e) => handleDocumentChange(e)}
+                                        handleSelectedRoles={(e) => handleSelectedRoles(e)}
+                                    />
+                                    <Grid container justifyContent="space-between" sx={{ marginTop: 1 }} spacing={2}>
+                                        <Grid item>
+                                            {initialVolunteer.isArchived ? "Volunteer Archived" : ""}
+                                        </Grid>
+                                        <Grid item>
+                                            <Button variant="contained" type="button" onClick={() => handleEditChange(true)}>Edit</Button>
+                                        </Grid>
+                                    </Grid>
+                                </Box>
+                            }
                         </CardContent>
-                    </Card>}
-            </Container>
+                        {feedbackDisplay}
+                    </Card>
+                </Box>
         )
     }
 }

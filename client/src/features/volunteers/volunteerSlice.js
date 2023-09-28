@@ -65,25 +65,21 @@ export const volunteersSlice = createSlice({
 })
 
 export const getVolunteers = createAsyncThunk('volunteers/getVolunteers', async () => {
-    console.log('getting volunteers')
     const response = await getProtected('/volunteers')
     return response
 })
 
 export const addVolunteer = createAsyncThunk('volunteers/addVolunteer', async (volunteer) => {
-    console.log('adding volunteer')
     const response = await postProtected('/volunteers', volunteer)
     return response
 })
 
 export const updateVolunteer = createAsyncThunk('volunteers/updateVolunteer', async (volunteer) => {
-    console.log('updating volunteer')
     const response = await putProtected(`/volunteers/${volunteer.id}`, volunteer)
     return response
 })
 
 export const deleteVolunteer = createAsyncThunk('volunteers/deleteVolunteer', async (volunteer) => {
-    console.log('deleting volunteer')
     const response = await deleteProtected(`/volunteers/${volunteer.id}`)
     return response
 })

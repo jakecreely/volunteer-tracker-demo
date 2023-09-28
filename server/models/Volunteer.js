@@ -135,7 +135,7 @@ volunteerSchema.pre('findOneAndUpdate', async function (next) {
       // Loop through the awards in the volunteer update
       this.getUpdate().awards.forEach(award => {
         // If the givenDate is set to a date, isGiven is set to true
-        if (award.givenDate !== null) {
+        if (moment(award.givenDate).isValid()) {
           award.isGiven = true
         } else { // Set isGiven to false in case it was already true but the givenDate is set to null
           award.isGiven = false
@@ -270,6 +270,7 @@ volunteerSchema.methods.findUpcomingAwards = async function (awards, daysThresho
         awardId: award._id,
         name: award.name,
         achievedDate: calculateAchievedDate(this.startDate, this.breakDuration, award.requiredServiceLength),
+        givenDate: null
       })
     }
   });

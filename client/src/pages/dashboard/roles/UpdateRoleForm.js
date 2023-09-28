@@ -9,20 +9,9 @@ import { LoadingTableSkeleton } from '../LoadingTableSkeleton';
 export function UpdateRoleForm(props) {
     let navigate = useNavigate();
     const { id } = useParams();
-
-    const {
-        data: fetchedRole,
-        isLoading: fetchedRoleLoading,
-        isSuccess: fetchedRoleSuccess,
-        error: fetchedRoleError
-    } = useGetRoleByIdQuery(id)
-
-    const {
-        data: fetchedVolunteers,
-        isLoading: fetchedVolunteersLoading,
-        isSuccess: fetchedVolunteersSuccess,
-        error: fetchedVolunteersError
-    } = useGetVolunteersQuery()
+    const [isRoleDeleted, setIsRoleDeleted] = useState(false)
+    let [role, setRole] = useState({})
+    const [open, setOpen] = useState(false);
 
     const [
         updateRole,
@@ -40,8 +29,21 @@ export function UpdateRoleForm(props) {
         }
     ] = useDeleteRoleMutation()
 
-    let [role, setRole] = useState({})
-    const [open, setOpen] = useState(false);
+    const {
+        data: fetchedRole,
+        isLoading: fetchedRoleLoading,
+        isSuccess: fetchedRoleSuccess,
+        error: fetchedRoleError
+    } = useGetRoleByIdQuery(id, {
+        skip: deleteSuccess || isRoleDeleted
+    })
+
+    const {
+        data: fetchedVolunteers,
+        isLoading: fetchedVolunteersLoading,
+        isSuccess: fetchedVolunteersSuccess,
+        error: fetchedVolunteersError
+    } = useGetVolunteersQuery()
 
     useEffect(() => {
         if (fetchedRoleSuccess) {
@@ -90,6 +92,7 @@ export function UpdateRoleForm(props) {
 
         if (!seeIfRoleIsUsedByVolunteer()) {
             deleteRole(id)
+            setIsRoleDeleted(true)
         } else {
             setOpen(true);
         }

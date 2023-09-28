@@ -40,7 +40,7 @@ export default function BirthdayCard(props) {
         <Box>
           <FormControl fullWidth>
             <Grid alignItems="center" container spacing={2}>
-              <Grid item xs={8}>
+              <Grid item xs={12}>
                 <Select
                   labelId="filter-label"
                   id="filter-select"
@@ -56,9 +56,6 @@ export default function BirthdayCard(props) {
                   <MenuItem value={186}>6 Months</MenuItem>
                   <MenuItem value={365}>12 Months</MenuItem>
                 </Select>
-              </Grid>
-              <Grid item xs={4}>
-                <Button fullWidth variant="outlined" onClick={(e) => handleSubmit(e)}>Find</Button>
               </Grid>
             </Grid>
           </FormControl>

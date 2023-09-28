@@ -11,7 +11,7 @@ export function SecondarySidebarMenu() {
 
     return (
     <React.Fragment>
-      <ListItemButton disabled onClick={() => navigate('/dashboard/settings')}>
+      <ListItemButton onClick={() => navigate('/dashboard/settings')}>
         <ListItemIcon>
           <SettingsIcon />
         </ListItemIcon>

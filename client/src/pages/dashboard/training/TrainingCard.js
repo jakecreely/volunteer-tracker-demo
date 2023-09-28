@@ -13,7 +13,7 @@ import { LoadingTableSkeleton } from '../LoadingTableSkeleton';
 
 export default function TrainingCard(props) {
 
-    const [sorting, setSorting] = React.useState({ columnToSort: '', sortDirection: 'asc' })
+    const [sorting, setSorting] = React.useState({ columnToSort: '', sortDirection: '' })
     const [defaultDirection, setDefaultDirection] = React.useState('asc')
     const [selectedTraining, setSelectedTraining] = React.useState([])
     const [filteredTraining, setFilteredTraining] = React.useState([])
@@ -78,6 +78,13 @@ export default function TrainingCard(props) {
     }, [upcomingTraining])
 
     React.useEffect(() => {
+        // If fetched upcoming then set the default sorting
+        if (upcomingTrainingSuccess) {
+            setSorting({ columnToSort: 'training.completedOn', sortDirection: 'asc' })
+        }
+    }, [upcomingTrainingSuccess])
+
+    React.useEffect(() => {
         //Filter the upcoming training based on selected values
         const filterBasedOnSelectedTraining = async (upcomingTraining) => {
             let filteredData = []
@@ -118,7 +125,7 @@ export default function TrainingCard(props) {
             }
         }
         filterData()
-    }, [sorting, selectedTraining])
+    }, [sorting, selectedTraining, formattedTraining])
 
     const handleSelectedTrainingChange = (e) => {
         setSelectedTraining(e.target.value)
@@ -126,7 +133,6 @@ export default function TrainingCard(props) {
 
     const handleReset = () => {
         setSelectedTraining([])
-        setSorting({ columnToSort: '', sortDirection: '' })
     }
 
     return (

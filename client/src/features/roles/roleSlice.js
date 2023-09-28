@@ -17,8 +17,6 @@ export const roleSlice = createSlice({
             })
             .addCase(getRoles.fulfilled, (state, action) => {
                 state.loading = false;
-                console.log('getRoles.fulfilled')
-                console.log(action.payload)
                 state.roles = action.payload;
                 state.status = 'fulfilled'
             })

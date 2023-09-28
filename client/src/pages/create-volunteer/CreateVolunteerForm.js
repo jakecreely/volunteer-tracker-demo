@@ -4,7 +4,7 @@ import { Button, Container, Box, FormControl, Card, Grid, CardContent, Snackbar,
 import { CreateCard } from "./CreateCard"
 import { CreateDetailCard } from "./CreateDetailCard"
 import { useAddVolunteerMutation, useGetAwardsQuery, useGetDocumentsQuery, useGetRolesQuery, useGetTrainingQuery } from "../../features/api/apiSlice"
-import { ProfileSkeleton} from '../profile/ProfileSkeleton'
+import { ProfileSkeleton } from "../profile/ProfileSkeleton"
 
 export function CreateVolunteerForm(props) {
 
@@ -107,7 +107,6 @@ export function CreateVolunteerForm(props) {
                     } else {
                         fetchedTrainingData = fetchedTrainingData[0]
                     }
-                    console.log("Fetched Training Data: ", fetchedTrainingData)
                     data.push({ trainingId: fetchedTrainingData._id, name: elem, completedOn: null, needsRetraining: false })
                     setFormVolunteer(prev => ({ ...prev, training: data }))
                 }
@@ -134,7 +133,6 @@ export function CreateVolunteerForm(props) {
                 })
 
                 if (!found) {
-                    console.log("Not Found - Adding to data")
                     let fetchedAwardData = fetchedAwards.filter(award => award.name === elem)
                     data.push({ awardId: fetchedAwardData[0]._id, name: elem, achievedDate: null, givenDate: null, isGiven: false })
                     setFormVolunteer(prev => ({ ...prev, awards: data }))
@@ -198,11 +196,9 @@ export function CreateVolunteerForm(props) {
     }
 
     function handleTrainingChange(e) {
-        console.log(e.target.id)
         let data = JSON.parse(JSON.stringify(formVolunteer.training))
         data.map(elem => {
             if (elem.name === e.target.id) {
-                console.log(elem)
                 elem[e.target.name] = e.target.value
                 // If stillValid is false, set to true
                 elem.needsRetraining = false
@@ -213,7 +209,6 @@ export function CreateVolunteerForm(props) {
 
 
     function handleSelectedTrainingChange(e) {
-        console.log(e.target.value)
         setSelectedTraining(e.target.value)
     }
 
@@ -233,8 +228,6 @@ export function CreateVolunteerForm(props) {
     // TODO: Needs to changed for dynamic document in a volunteer model
     const handleDocumentChange = (e) => {
         // let tempVolunteer = JSON.parse(JSON.stringify(formVolunteer))
-        // console.log(tempVolunteer.recruitmentDocuments[title])
-        // console.log(tempVolunteer.recruitmentDocuments)
         // setFormVolunteer(tempVolunteer)
         let documents = JSON.parse(JSON.stringify(formVolunteer.documents))
         let found = false
@@ -247,7 +240,6 @@ export function CreateVolunteerForm(props) {
 
         if (!found) {
             // find document in fetched documents
-            console.log("Not Found - Adding to data")
             let fetchedDocument = fetchedDocuments.filter(elem => elem.name === e.target.id)
             documents.push({ documentId: fetchedDocument[0]._id, name: e.target.name, isProvided: e.target.checked })
         }
@@ -299,7 +291,6 @@ export function CreateVolunteerForm(props) {
         if (e.target.name === "isGiven") {
             data.map(elem => {
                 if (elem.name === e.target.id) {
-                    console.log(elem)
                     elem.isGiven = e.target.checked
                 }
             })
@@ -314,8 +305,6 @@ export function CreateVolunteerForm(props) {
     }
 
     function handleSelectedAwardChange(e) {
-        console.log("Selected Award Change")
-        console.log(e.target.value)
         setSelectedAwards(e.target.value)
     }
 

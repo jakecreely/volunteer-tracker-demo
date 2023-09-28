@@ -7,7 +7,7 @@ export const ResetButton = (props) => {
             variant="outlined"
             color="secondary"
         >
-            Reset
+            Clear
         </Button>
     )
 }

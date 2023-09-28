@@ -10,20 +10,9 @@ export function UpdateAwardForm(props) {
     let navigate = useNavigate();
 
     const { id } = useParams();
-
-    const {
-        data: fetchedAward,
-        isLoading: fetchedAwardLoading,
-        isSuccess: fetchedAwardSuccess,
-        error: fetchedAwardError
-    } = useGetAwardByIdQuery(id)
-
-    const {
-        data: fetchedVolunteers,
-        isLoading: fetchedVolunteersLoading,
-        isSuccess: fetchedVolunteersSuccess,
-        error: fetchedVolunteersError
-    } = useGetVolunteersQuery()
+    const [isAwardDeleted, setIsAwardDeleted] = useState(false)
+    let [award, setAward] = useState({})
+    const [open, setOpen] = useState(false);
 
     const [
         updateAward,
@@ -39,8 +28,21 @@ export function UpdateAwardForm(props) {
         }
     ] = useDeleteAwardMutation()
 
-    let [award, setAward] = useState({})
-    const [open, setOpen] = useState(false);
+    const {
+        data: fetchedAward,
+        isLoading: fetchedAwardLoading,
+        isSuccess: fetchedAwardSuccess,
+        error: fetchedAwardError
+    } = useGetAwardByIdQuery(id, {
+        skip: deleteSuccess || isAwardDeleted
+    })
+
+    const {
+        data: fetchedVolunteers,
+        isLoading: fetchedVolunteersLoading,
+        isSuccess: fetchedVolunteersSuccess,
+        error: fetchedVolunteersError
+    } = useGetVolunteersQuery()
 
     useEffect(() => {
         if (fetchedAwardSuccess) {
@@ -86,7 +88,6 @@ export function UpdateAwardForm(props) {
                         awardIds.push(id)
                     }
                 })
-                console.log(awardIds)
                 return awardIds.includes(id)
             })
 
@@ -99,6 +100,7 @@ export function UpdateAwardForm(props) {
 
         if (!seeIfAwardIsUsedByVolunteer()) {
             deleteAward(id)
+            setIsAwardDeleted(true)
         } else {
             setOpen(true);
         }

@@ -10,20 +10,9 @@ export function UpdateDocumentForm(props) {
     let navigate = useNavigate();
 
     const { id } = useParams();
-
-    const {
-        data: fetchedDocument,
-        isLoading: fetchedDocumentLoading,
-        isSuccess: fetchedDocumentSuccess,
-        error: fetchedDocumentError
-    } = useGetDocumentByIdQuery(id)
-
-    const {
-        data: fetchedVolunteers,
-        isLoading: fetchedVolunteersLoading,
-        isSuccess: fetchedVolunteersSuccess,
-        error: fetchedVolunteersError
-    } = useGetVolunteersQuery()
+    const [isDocumentDeleted, setIsDocumentDeleted] = useState(false)
+    let [document, setDocument] = useState({})
+    const [open, setOpen] = useState(false);
 
     const [
         updateDocument,
@@ -41,8 +30,21 @@ export function UpdateDocumentForm(props) {
         }
     ] = useDeleteDocumentMutation()
 
-    let [document, setDocument] = useState({})
-    const [open, setOpen] = useState(false);
+    const {
+        data: fetchedDocument,
+        isLoading: fetchedDocumentLoading,
+        isSuccess: fetchedDocumentSuccess,
+        error: fetchedDocumentError,
+    } = useGetDocumentByIdQuery(id, {
+        skip: deleteSuccess || isDocumentDeleted
+    })
+
+    const {
+        data: fetchedVolunteers,
+        isLoading: fetchedVolunteersLoading,
+        isSuccess: fetchedVolunteersSuccess,
+        error: fetchedVolunteersError
+    } = useGetVolunteersQuery()
 
     useEffect(() => {
         if (fetchedDocumentSuccess) {
@@ -61,7 +63,6 @@ export function UpdateDocumentForm(props) {
 
     const handleSubmit = async (e) => {
         e.preventDefault()
-        console.log("Submitting form", document)
         updateDocument(document)
     }
 
@@ -91,8 +92,8 @@ export function UpdateDocumentForm(props) {
         }
 
         if (!seeIfDocumentIsUsedByVolunteer()) {
-            console.log("Delete")
             deleteDocument(id)
+            setIsDocumentDeleted(true)
         } else {
             setOpen(true);
         }

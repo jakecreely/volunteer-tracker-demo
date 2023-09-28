@@ -1,5 +1,6 @@
-import React from "react"
-import { Grid, InputAdornment, TextField } from '@mui/material'
+import { Select, MenuItem, FormControlLabel, Checkbox, TextField, FormLabel, FormGroup, Grid, InputLabel, FormControl, Card, Typography, CardContent, InputAdornment } from '@mui/material'
+import { Box } from '@mui/system';
+import React from 'react';
 
 export function ProfileCard(props) {
 
@@ -7,15 +8,15 @@ export function ProfileCard(props) {
 
    const moment = require('moment')
 
-   if (props.edit) {
+   if (props.isEditing) {
       profileCard = <Grid container spacing={2}>
          <Grid item md={6} sm={12}>
             <TextField
                fullWidth
                type="text"
                id="name"
-               value={props.formVolunteer.name}
-               label={"Name: " + props.fetchedVolunteer.name}
+               value={props.editedVolunteer.name}
+               label={"Name: " + props.initialVolunteer.name}
                onChange={props.handleChange}
                size="small"
             />
@@ -26,8 +27,8 @@ export function ProfileCard(props) {
                fullWidth
                type="number"
                id="breakDuration"
-               value={props.formVolunteer.breakDuration}
-               label={"Break Duration: " + props.fetchedVolunteer.breakDuration}
+               value={props.editedVolunteer.breakDuration}
+               label={"Break Duration: " + props.initialVolunteer.breakDuration}
                onChange={props.handleChange}
                InputProps={{
                   endAdornment: <InputAdornment position="end">Days</InputAdornment>
@@ -41,7 +42,7 @@ export function ProfileCard(props) {
                fullWidth
                type="date"
                id="birthday"
-               value={moment(props.formVolunteer.birthday).format('YYYY-MM-DD')}
+               value={moment(props.editedVolunteer.birthday).format('YYYY-MM-DD')}
                label={"Birthday"}
                onChange={props.handleChange}
                size="small"
@@ -53,21 +54,21 @@ export function ProfileCard(props) {
                fullWidth
                type="date"
                id="startDate"
-               value={moment(props.formVolunteer.startDate).format('YYYY-MM-DD')}
+               value={moment(props.editedVolunteer.startDate).format('YYYY-MM-DD')}
                label={"Start Date"}
                onChange={props.handleChange}
                size="small"
             />
          </Grid>
       </Grid>
-   } else if (props.fetchedVolunteer) {
+   } else if (props.initialVolunteer) {
       profileCard = <Grid container spacing={2}>
          <Grid item md={6} sm={12}>
             <TextField
                fullWidth
                type="text"
                id="name"
-               value={props.fetchedVolunteer.name}
+               value={props.initialVolunteer.name}
                label={"Name"}
                size="small"
                InputProps={{
@@ -81,7 +82,7 @@ export function ProfileCard(props) {
                fullWidth
                type="number"
                id="breakDuration"
-               value={props.fetchedVolunteer.breakDuration}
+               value={props.initialVolunteer.breakDuration}
                label={"Break Duration"}
                InputProps={{
                   endAdornment: <InputAdornment position="end">Days</InputAdornment>,
@@ -96,7 +97,7 @@ export function ProfileCard(props) {
                fullWidth
                type="date"
                id="birthday"
-               value={moment(props.fetchedVolunteer.birthday).format('YYYY-MM-DD')}
+               value={moment(props.initialVolunteer.birthday).format('YYYY-MM-DD')}
                label={"Birthday"}
                InputProps={{
                   readOnly: true
@@ -110,7 +111,7 @@ export function ProfileCard(props) {
                fullWidth
                type="date"
                id="startDate"
-               value={moment(props.fetchedVolunteer.startDate).format('YYYY-MM-DD')}
+               value={moment(props.initialVolunteer.startDate).format('YYYY-MM-DD')}
                label={"Start Date"}
                InputProps={{
                   readOnly: true

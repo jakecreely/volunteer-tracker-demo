@@ -18,34 +18,38 @@ export function TrainingCard(props) {
     }
 
 
-    return (<Grid item xs={6}>
+    return (
         <Card variant="outlined">
             <CardContent>
-                <Grid >
+                <Grid container justifyContent="space-between" direction="row">
                     <Grid item>
-                        {props.training.name}
+                        <Typography gutterBottom component="div">
+                            {props.training.name}
+                        </Typography>
                     </Grid>
                     <Grid item>
                         {props.training.completedOn ?
                             <TextField
                                 type="date"
                                 name="completedOn"
+                                helperText="Date Completed"
                                 value={moment(props.training.completedOn).format('YYYY-MM-DD')}
                                 size="small"
                                 id={props.training.name}
                                 {...getPropsBasedOnEditValue(props.edit)}
-                            /> : 
+                                disabled={props.isArchived}
+                            /> :
                             <TextField
-                            type="date"
-                            name="completedOn"
-                            size="small"
-                            id={props.training.name}
-                            {...getPropsBasedOnEditValue(props.edit)}
+                                type="date"
+                                name="completedOn"
+                                size="small"
+                                id={props.training.name}
+                                {...getPropsBasedOnEditValue(props.edit)}
+                                disabled={props.isArchived}
                             />}
 
                     </Grid>
                 </Grid>
             </CardContent>
-        </Card>
-    </Grid>)
+        </Card>)
 }

@@ -10,27 +10,11 @@ export function UpdateTrainingForm(props) {
     let navigate = useNavigate();
 
     const { id } = useParams();
-
-    const {
-        data: fetchedTraining,
-        isLoading: fetchedTrainingLoading,
-        isSuccess: fetchedTrainingSuccess,
-        error: fetchedTrainingError
-    } = useGetTrainingByIdQuery(id)
-
-    const {
-        data: fetchedVolunteers,
-        isLoading: fetchedVolunteersLoading,
-        isSuccess: fetchedVolunteersSuccess,
-        error: fetchedVolunteersError
-    } = useGetVolunteersQuery()
-
-    const {
-        data: fetchedRoles,
-        isLoading: fetchedRolesLoading,
-        isSuccess: fetchedRolesSuccess,
-        error: fetchedRolesError
-    } = useGetRolesQuery()
+    const [isTrainingDeleted, setIsTrainingDeleted] = useState(false)
+    let [training, setTraining] = useState(null)
+    let [trainingSuccess, setTrainingSuccess] = useState(false)
+    let [selectedExcludedRoles, setSelectedExcludedRoles] = useState([])
+    const [open, setOpen] = useState(false);
 
     const [
         updateTraining,
@@ -48,11 +32,28 @@ export function UpdateTrainingForm(props) {
         }
     ] = useDeleteTrainingMutation()
 
-    let [training, setTraining] = useState(null)
-    let [trainingSuccess, setTrainingSuccess] = useState(false)
-    let [selectedExcludedRoles, setSelectedExcludedRoles] = useState([])
+    const {
+        data: fetchedTraining,
+        isLoading: fetchedTrainingLoading,
+        isSuccess: fetchedTrainingSuccess,
+        error: fetchedTrainingError
+    } = useGetTrainingByIdQuery(id, {
+        skip: deleteSuccess || isTrainingDeleted
+    })
 
-    const [open, setOpen] = useState(false);
+    const {
+        data: fetchedVolunteers,
+        isLoading: fetchedVolunteersLoading,
+        isSuccess: fetchedVolunteersSuccess,
+        error: fetchedVolunteersError
+    } = useGetVolunteersQuery()
+
+    const {
+        data: fetchedRoles,
+        isLoading: fetchedRolesLoading,
+        isSuccess: fetchedRolesSuccess,
+        error: fetchedRolesError
+    } = useGetRolesQuery()
 
     useEffect(() => {
         if (fetchedTrainingSuccess) {
@@ -86,7 +87,6 @@ export function UpdateTrainingForm(props) {
 
     const handleSubmit = async (e) => {
         e.preventDefault()
-        console.log("Submitting form", training)
 
         let localTraining = JSON.parse(JSON.stringify(training))
 
@@ -115,18 +115,14 @@ export function UpdateTrainingForm(props) {
     }, [updateSuccess])
 
     const handleDelete = async (e) => {
-        console.log("Deleting training")
-
         const seeIfTrainingIsUsedByVolunteers = () => {
             let volunteersUsingTraining = fetchedVolunteers.filter(volunteer => {
                 let trainingIds = []
-                console.log(volunteer.training)
                 volunteer.training.map(volunteerTraining => {
                     if (volunteerTraining.trainingId === id) {
                         trainingIds.push(id)
                     }
                 })
-                console.log(trainingIds)
                 return trainingIds.includes(id)
             })
 
@@ -139,6 +135,7 @@ export function UpdateTrainingForm(props) {
 
         if (!seeIfTrainingIsUsedByVolunteers()) {
             deleteTraining(id)
+            setIsTrainingDeleted(true)
         } else {
             setOpen(true);
         }

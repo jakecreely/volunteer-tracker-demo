@@ -20,6 +20,12 @@ export function CreateRoleForm(props) {
         name: "",
     })
 
+    useEffect(() => {
+        if (props.role) {
+            setRole(props.role)
+        }
+    }, [props.role])
+
     const handleNameChange = (e) => {
         setRole(prev => {
             return {
@@ -36,8 +42,7 @@ export function CreateRoleForm(props) {
 
     useEffect(() => {
         if (createSuccess) {
-            console.log("Successfully created role")
-            navigate('/dashboard/roles')
+            props.handleSuccess()
         }
     }, [createSuccess])
 
