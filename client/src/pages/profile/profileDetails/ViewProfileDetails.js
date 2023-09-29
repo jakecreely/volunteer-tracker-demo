@@ -178,7 +178,7 @@ export function ViewProfileDetails(props) {
 
                 <Grid item xs={12}>
                     <FormControl fullWidth>
-                        <InputLabel id="award-select-helper-text">Awards</InputLabel>
+                        <InputLabel id="award-select-helper-text" size="small">Awards</InputLabel>
                         <Select
                             multiple
                             value={props.volunteer.awards.map(elem => elem.name)}
@@ -245,7 +245,7 @@ export function ViewProfileDetails(props) {
                 </Grid>
                 <Grid item xs={12} sx={{ marginTop: 1 }}>
                     <FormControl fullWidth>
-                        <InputLabel id="training-select-helper-text">Training</InputLabel>
+                        <InputLabel id="training-select-helper-text" size="small">Training</InputLabel>
                         <Select
                             multiple
                             value={props.volunteer.training.map(elem => elem.name)}
@@ -254,10 +254,8 @@ export function ViewProfileDetails(props) {
                             size='small'
                             fullWidth
                             disabled={props.volunteer.isArchived}
+                            displayEmpty
                             renderValue={(selected) => {
-                                if (selected.length === 0) {
-                                    return <em key={0}>{"No Training"}</em>;
-                                } else {
                                     return <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
                                         {selected.map((value, index) => {
                                             if (index === selected.length - 1) {
@@ -271,7 +269,6 @@ export function ViewProfileDetails(props) {
                                             }
                                         })}
                                     </Box>
-                                }
                             }}
                             inputProps={{
                                 readOnly: true
