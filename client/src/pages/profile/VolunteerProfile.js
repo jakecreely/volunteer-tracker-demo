@@ -440,12 +440,8 @@ export function VolunteerProfile(props) {
         setIsEditing(true)
         let storedMissingTraining = JSON.parse(JSON.stringify(missingTraining))
         storedMissingTraining = storedMissingTraining.filter(elem => {
-            console.log(elem)
-            console.log()
-            console.log(training)
             return elem.trainingId !== training.trainingId
         })
-        console.log(storedMissingTraining)
         setMissingTraining(storedMissingTraining)
         let data = JSON.parse(JSON.stringify(formVolunteer.training));
         data.push(training)
