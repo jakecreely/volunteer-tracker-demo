@@ -282,12 +282,29 @@ export function ViewProfileDetails(props) {
 
                     <Grid container spacing={1} sx={{ marginTop: 0.5 }}>
                         {props.volunteer.training.map((trainingElem) => {
+                            const overdueTraining = props.overdueTraining.find(elem => {
+                                return elem.trainingId === trainingElem.trainingId
+                            })
                             return (
                                 <Grid item xs={6}>
                                     <TrainingCard
                                         training={trainingElem}
                                         isArchived={props.volunteer.isArchived}
                                         edit={false}
+                                        overdueTraining={overdueTraining}
+                                    />
+                                </Grid>
+                            )
+                        })}
+                        {props.missingTraining.map((trainingElem) => {
+                            return (
+                                <Grid item xs={6}>
+                                    <TrainingCard
+                                        training={trainingElem}
+                                        isArchived={props.volunteer.isArchived}
+                                        edit={false}
+                                        isMissing={true}
+                                        handleAddingMissingTraining={props.handleAddingMissingTraining}
                                     />
                                 </Grid>
                             )

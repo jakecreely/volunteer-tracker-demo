@@ -43,7 +43,7 @@ export function AwardCard(props) {
               {props.isUpcoming && <Grid item>
                 <Button variant="outlined" size="small" onClick={() => {
                   props.handleAddingUpcomingAward(props.award)
-                }}>Add</Button>
+                }}>Add Due</Button>
               </Grid>}
             </Grid>
           </Grid>

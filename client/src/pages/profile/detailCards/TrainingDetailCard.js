@@ -1,4 +1,4 @@
-import { Card, CardContent, Checkbox, FormControlLabel, Grid, TextField, Typography } from "@mui/material"
+import { Button, Card, CardContent, Checkbox, FormControlLabel, Grid, TextField, Typography } from "@mui/material"
 
 export function TrainingCard(props) {
 
@@ -23,9 +23,19 @@ export function TrainingCard(props) {
             <CardContent>
                 <Grid container justifyContent="space-between" direction="row">
                     <Grid item>
-                        <Typography gutterBottom component="div">
+                        <Grid container spacing={1} direction='column'>
+                            <Grid item>
+                        <Typography gutterBottom component="div" color={props.isMissing ? "gray" : "black"}>
                             {props.training.name}
                         </Typography>
+                        </Grid>
+                        {props.overdueTraining && <Grid item>
+                            <Typography variant="body2" color="error">Overdue: {moment(props.overdueTraining.dateDue).format('DD-MM-YYYY')}</Typography>
+                        </Grid>}
+                        {props.isMissing && <Grid item>
+                            <Button variant="outlined" size="small" onClick={() => { props.handleAddingMissingTraining(props.training)}}>Add Missing Training</Button>
+                        </Grid>}
+                        </Grid>
                     </Grid>
                     <Grid item>
                         {props.training.completedOn ?
@@ -37,17 +47,17 @@ export function TrainingCard(props) {
                                 size="small"
                                 id={props.training.name}
                                 {...getPropsBasedOnEditValue(props.edit)}
-                                disabled={props.isArchived}
+                                disabled={props.isArchived || props.isMissing}
                             /> :
                             <TextField
                                 type="date"
                                 name="completedOn"
                                 size="small"
+                                helperText="Date Completed"
                                 id={props.training.name}
                                 {...getPropsBasedOnEditValue(props.edit)}
-                                disabled={props.isArchived}
+                                disabled={props.isArchived || props.isMissing}
                             />}
-
                     </Grid>
                 </Grid>
             </CardContent>

@@ -23,6 +23,7 @@ export function VolunteerProfile(props) {
     const [initialVolunteer, setInitialVolunteer] = useState('')
     const [formVolunteer, setFormVolunteer] = useState('')
     const [upcomingAwards, setUpcomingAwards] = useState([])
+    const [missingTraining, setMissingTraining] = useState([])
 
     const {
         data: volunteer,
@@ -93,6 +94,12 @@ export function VolunteerProfile(props) {
             setUpcomingAwards(fetchedUpcomingAwards.upcomingAwards)
         }
     }, [upcomingAwardsSuccess, fetchedUpcomingAwards])
+
+    useEffect(() => {
+        if (upcomingTrainingSuccess) {
+            setMissingTraining(fetchedUpcomingTraining.missingTraining)
+        }
+    }, [upcomingTrainingSuccess, fetchedUpcomingTraining])
 
     useEffect(() => {
         if (updateSuccess && volunteer) {
@@ -425,6 +432,23 @@ export function VolunteerProfile(props) {
         setFormVolunteer(prev => ({ ...prev, awards: data }))
     }
 
+    const handleAddingMissingTraining = (training) => {
+        setIsEditing(true)
+        let storedMissingTraining = JSON.parse(JSON.stringify(missingTraining))
+        storedMissingTraining = storedMissingTraining.filter(elem => {
+            console.log(elem)
+            console.log()
+            console.log(training)
+            return elem.trainingId !== training.trainingId
+        })
+        console.log(storedMissingTraining)
+        setMissingTraining(storedMissingTraining)
+        let data = JSON.parse(JSON.stringify(formVolunteer.training));
+        data.push(training)
+        setSelectedTraining(prev => [...prev, training.name])
+        setFormVolunteer(prev => ({ ...prev, training: data }))
+    }
+
     if (volunteerLoading || fetchedAwardsLoading || fetchedRolesLoading || fetchedDocumentsLoading || fetchedTrainingLoading || upcomingAwardsLoading || upcomingTrainingLoading) {
         return (<Box maxWidth="md" sx={{ m: 2, p: 3, margin: "auto" }}>
             <ProfileSkeleton />
@@ -443,6 +467,8 @@ export function VolunteerProfile(props) {
                                     selectedTraining={selectedTraining}
                                     upcomingAwards={upcomingAwards}
                                     awardsNotGiven={fetchedUpcomingAwards.awardsNotGiven}
+                                    overdueTraining={fetchedUpcomingTraining.overdueTraining}
+                                    missingTraining={missingTraining}
                                     handleSelectedAwardChange={(e) => handleSelectedAwardChange(e)}
                                     handleAwardChange={(e) => handleAwardChange(e)}
                                     handleChange={(e) => handleChange(e)}
@@ -452,6 +478,7 @@ export function VolunteerProfile(props) {
                                     handleSelectedRoles={(e) => handleSelectedRoles(e)}
                                     handleCheckboxChange={(e) => handleCheckboxChange(e)}
                                     handleAddingUpcomingAward={(award) => handleAddingUpcomingAward(award)}
+                                    handleAddingMissingTraining={(training) => handleAddingMissingTraining(training)}
                                 />
                                 <Grid justifyContent="space-between" container sx={{ marginTop: 1 }} spacing={2}>
                                     <Grid item>
@@ -477,6 +504,8 @@ export function VolunteerProfile(props) {
                                     selectedTraining={selectedTraining}
                                     upcomingAwards={upcomingAwards}
                                     awardsNotGiven={fetchedUpcomingAwards.awardsNotGiven}
+                                    overdueTraining={fetchedUpcomingTraining.overdueTraining}
+                                    missingTraining={missingTraining}
                                     handleSelectedAwardChange={(e) => handleSelectedAwardChange(e)}
                                     handleAwardChange={(index, e) => handleAwardChange(index, e)}
                                     handleTrainingChange={(index, e) => handleTrainingChange(index, e)}
@@ -485,6 +514,7 @@ export function VolunteerProfile(props) {
                                     handleDocumentChange={(e) => handleDocumentChange(e)}
                                     handleSelectedRoles={(e) => handleSelectedRoles(e)}
                                     handleAddingUpcomingAward={(award) => handleAddingUpcomingAward(award)}
+                                    handleAddingMissingTraining={(training) => handleAddingMissingTraining(training)}
                                 />
                                 <Grid container justifyContent="space-between" sx={{ marginTop: 1 }} spacing={2}>
                                     <Grid item>
