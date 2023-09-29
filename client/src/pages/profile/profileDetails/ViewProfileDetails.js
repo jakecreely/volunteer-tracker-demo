@@ -37,7 +37,7 @@ export function ViewProfileDetails(props) {
         error: fetchedDocumentsError
     } = useGetDocumentsQuery()
 
-    if (props.volunteer && fetchedAwards && fetchedDocuments) {
+    if (props.volunteer && fetchedAwards && fetchedDocuments && props.upcomingAwards) {
         return (
             <Grid container spacing={2}>
                 <Grid item md={6} sm={12}>
@@ -224,6 +224,19 @@ export function ViewProfileDetails(props) {
                                         award={awardElem}
                                         isArchived={props.volunteer.isArchived}
                                         edit={false}
+                                    />
+                                </Grid>
+                            )
+                        })}
+                        {props.upcomingAwards.map(awardElem => {
+                            return (
+                                <Grid item xs={12} sm={6} md={4} lg={4}>
+                                    <AwardCard
+                                        isUpcoming={true}
+                                        award={awardElem}
+                                        isArchived={props.volunteer.isArchived}
+                                        edit={false}
+                                        handleAddingUpcomingAward={props.handleAddingUpcomingAward}
                                     />
                                 </Grid>
                             )

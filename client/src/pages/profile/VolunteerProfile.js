@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react"
 import { useParams } from "react-router-dom"
 import { Button, Container, Box, FormControl, Card, Grid, CardContent, Snackbar, Alert } from "@mui/material"
 import { ProfileSkeleton } from "./ProfileSkeleton"
-import { useGetAwardsQuery, useGetDocumentsQuery, useGetRolesQuery, useGetTrainingQuery, useGetVolunteerByIdQuery, useUpdateVolunteerMutation } from "../../features/api/apiSlice"
+import { useGetAwardsQuery, useGetDocumentsQuery, useGetRolesQuery, useGetTrainingQuery, useGetUpcomingAwardsByVolunteerQuery, useGetUpcomingTrainingByVolunteerQuery, useGetVolunteerByIdQuery, useUpdateVolunteerMutation } from "../../features/api/apiSlice"
 import { EditProfileDetails } from './profileDetails/EditProfileDetails'
 import { ViewProfileDetails } from "./profileDetails/ViewProfileDetails"
 
@@ -22,6 +22,7 @@ export function VolunteerProfile(props) {
 
     const [initialVolunteer, setInitialVolunteer] = useState('')
     const [formVolunteer, setFormVolunteer] = useState('')
+    const [upcomingAwards, setUpcomingAwards] = useState([])
 
     const {
         data: volunteer,
@@ -29,6 +30,24 @@ export function VolunteerProfile(props) {
         isSuccess: volunteerSuccess,
         error: volunteerError
     } = useGetVolunteerByIdQuery(id, {
+        skip: passedVolunteer
+    })
+
+    const {
+        data: fetchedUpcomingAwards,
+        isLoading: upcomingAwardsLoading,
+        isSuccess: upcomingAwardsSuccess,
+        error: upcomingAwardsError
+    } = useGetUpcomingAwardsByVolunteerQuery({id: id, days: 0}, {
+        skip: passedVolunteer
+    })
+
+    const {
+        data: fetchedUpcomingTraining,
+        isLoading: upcomingTrainingLoading,
+        isSuccess: upcomingTrainingSuccess,
+        error: upcomingTrainingError
+    } = useGetUpcomingTrainingByVolunteerQuery({id: id, days: 0}, {
         skip: passedVolunteer
     })
 
@@ -68,6 +87,12 @@ export function VolunteerProfile(props) {
             isError: updateError
         }
     ] = useUpdateVolunteerMutation()
+
+    useEffect(() => {
+        if (upcomingAwardsSuccess) {
+            setUpcomingAwards(fetchedUpcomingAwards.upcomingAwards)
+        }
+    }, [upcomingAwardsSuccess, fetchedUpcomingAwards])
 
     useEffect(() => {
         if (updateSuccess && volunteer) {
@@ -179,7 +204,7 @@ export function VolunteerProfile(props) {
             })
         }
 
-        if (formVolunteer && selectedAwards.length > 0 && fetchedAwardsSuccess) {
+        if (formVolunteer && selectedAwards.length > 0 && fetchedAwardsSuccess && fetchedUpcomingAwards) {
             checkAwards()
         }
 
@@ -389,8 +414,18 @@ export function VolunteerProfile(props) {
         props.handleSubmit(e, cleanedVolunteer, props.selectedIndex)
     }
 
+    const handleAddingUpcomingAward = (award) => {  
+        setIsEditing(true)
+        let storedUpcomingAwards = JSON.parse(JSON.stringify(upcomingAwards))
+        storedUpcomingAwards = storedUpcomingAwards.filter(elem => elem.name !== award.name)
+        setUpcomingAwards(storedUpcomingAwards)
+        let data = JSON.parse(JSON.stringify(formVolunteer.awards));
+        data.push(award)
+        setSelectedAwards(prev => [...prev, award.name])
+        setFormVolunteer(prev => ({ ...prev, awards: data }))
+    }
 
-    if (volunteerLoading || fetchedAwardsLoading || fetchedRolesLoading || fetchedDocumentsLoading || fetchedTrainingLoading) {
+    if (volunteerLoading || fetchedAwardsLoading || fetchedRolesLoading || fetchedDocumentsLoading || fetchedTrainingLoading || upcomingAwardsLoading || upcomingTrainingLoading) {
         return (<Box maxWidth="md" sx={{ m: 2, p: 3, margin: "auto" }}>
             <ProfileSkeleton />
         </Box>)
@@ -406,6 +441,8 @@ export function VolunteerProfile(props) {
                                     editedVolunteer={formVolunteer}
                                     selectedAwards={selectedAwards}
                                     selectedTraining={selectedTraining}
+                                    upcomingAwards={upcomingAwards}
+                                    awardsNotGiven={fetchedUpcomingAwards.awardsNotGiven}
                                     handleSelectedAwardChange={(e) => handleSelectedAwardChange(e)}
                                     handleAwardChange={(e) => handleAwardChange(e)}
                                     handleChange={(e) => handleChange(e)}
@@ -414,6 +451,7 @@ export function VolunteerProfile(props) {
                                     handleDocumentChange={(title, value) => handleDocumentChange(title, value)}
                                     handleSelectedRoles={(e) => handleSelectedRoles(e)}
                                     handleCheckboxChange={(e) => handleCheckboxChange(e)}
+                                    handleAddingUpcomingAward={(award) => handleAddingUpcomingAward(award)}
                                 />
                                 <Grid justifyContent="space-between" container sx={{ marginTop: 1 }} spacing={2}>
                                     <Grid item>
@@ -437,6 +475,8 @@ export function VolunteerProfile(props) {
                                     volunteer={initialVolunteer}
                                     selectedAwards={selectedAwards}
                                     selectedTraining={selectedTraining}
+                                    upcomingAwards={upcomingAwards}
+                                    awardsNotGiven={fetchedUpcomingAwards.awardsNotGiven}
                                     handleSelectedAwardChange={(e) => handleSelectedAwardChange(e)}
                                     handleAwardChange={(index, e) => handleAwardChange(index, e)}
                                     handleTrainingChange={(index, e) => handleTrainingChange(index, e)}
@@ -444,6 +484,7 @@ export function VolunteerProfile(props) {
                                     handleChange={(e) => handleChange(e)}
                                     handleDocumentChange={(e) => handleDocumentChange(e)}
                                     handleSelectedRoles={(e) => handleSelectedRoles(e)}
+                                    handleAddingUpcomingAward={(award) => handleAddingUpcomingAward(award)}
                                 />
                                 <Grid container justifyContent="space-between" sx={{ marginTop: 1 }} spacing={2}>
                                     <Grid item>

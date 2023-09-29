@@ -37,7 +37,7 @@ export function EditProfileDetails(props) {
         error: fetchedDocumentsError
     } = useGetDocumentsQuery()
 
-    if (props.editedVolunteer && props.initialVolunteer) {
+    if (props.editedVolunteer && props.initialVolunteer && props.upcomingAwards) {
         let filteredAwards = props.editedVolunteer.awards.filter(elem => {
             return props.selectedAwards.includes(elem.name)
         })
@@ -241,6 +241,19 @@ export function EditProfileDetails(props) {
                                         isArchived={props.editedVolunteer.isArchived}
                                         edit={true}
                                         handleAwardChange={props.handleAwardChange}
+                                    />
+                                </Grid>
+                            )
+                        })}
+                        {props.upcomingAwards.map(awardElem => {
+                            return (
+                                <Grid item xs={12} sm={6} md={4} lg={4}>
+                                    <AwardCard
+                                        award={awardElem}
+                                        isArchived={props.editedVolunteer.isArchived}
+                                        isUpcoming={true}
+                                        handleAwardChange={props.handleAwardChange}
+                                        handleAddingUpcomingAward={props.handleAddingUpcomingAward}
                                     />
                                 </Grid>
                             )
