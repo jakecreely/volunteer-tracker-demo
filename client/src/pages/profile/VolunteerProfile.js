@@ -265,7 +265,11 @@ export function VolunteerProfile(props) {
         // If value is false, reset values
         if (value === false) {
             setIsEditing(value)
-            // updateVolunteer()
+            setFormVolunteer(initialVolunteer)
+            setMissingTraining(fetchedUpcomingTraining.missingTraining)
+            setUpcomingAwards(fetchedUpcomingAwards.upcomingAwards)
+            getSelectedAwards()
+            getSelectedTraining()
         } else if (value === true) {
             setIsEditing(value)
             setFeedbackDisplay(null)
@@ -490,7 +494,7 @@ export function VolunteerProfile(props) {
                                                 <Button variant="contained" type="submit">Save</Button>
                                             </Grid>
                                             <Grid item>
-                                                {<Button variant="outlined" type="button" color="error" onClick={passedVolunteer ? () => props.handleCancel() : () => handleEditChange(false)}>Cancel</Button>}
+                                                {<Button variant="outlined" type="button" color="error" onClick={passedVolunteer ? () => props.handleCancel() : () => handleEditChange(false)}>Discard Changes</Button>}
                                             </Grid>
                                         </Grid>
                                     </Grid>
