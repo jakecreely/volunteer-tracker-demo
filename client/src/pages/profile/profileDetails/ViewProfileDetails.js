@@ -37,7 +37,7 @@ export function ViewProfileDetails(props) {
         error: fetchedDocumentsError
     } = useGetDocumentsQuery()
 
-    if (props.volunteer && fetchedAwards && fetchedDocuments) {
+    if (props.volunteer && fetchedAwards && fetchedDocuments && props.upcomingAwards) {
         return (
             <Grid container spacing={2}>
                 <Grid item md={6} sm={12}>
@@ -178,7 +178,7 @@ export function ViewProfileDetails(props) {
 
                 <Grid item xs={12}>
                     <FormControl fullWidth>
-                        <InputLabel id="award-select-helper-text">Awards</InputLabel>
+                        <InputLabel id="award-select-helper-text" size="small">Awards</InputLabel>
                         <Select
                             multiple
                             value={props.volunteer.awards.map(elem => elem.name)}
@@ -228,11 +228,24 @@ export function ViewProfileDetails(props) {
                                 </Grid>
                             )
                         })}
+                        {props.upcomingAwards.map(awardElem => {
+                            return (
+                                <Grid item xs={12} sm={6} md={4} lg={4}>
+                                    <AwardCard
+                                        isUpcoming={true}
+                                        award={awardElem}
+                                        isArchived={props.volunteer.isArchived}
+                                        edit={false}
+                                        handleAddingUpcomingAward={props.handleAddingUpcomingAward}
+                                    />
+                                </Grid>
+                            )
+                        })}
                     </Grid>
                 </Grid>
                 <Grid item xs={12} sx={{ marginTop: 1 }}>
                     <FormControl fullWidth>
-                        <InputLabel id="training-select-helper-text">Training</InputLabel>
+                        <InputLabel id="training-select-helper-text" size="small">Training</InputLabel>
                         <Select
                             multiple
                             value={props.volunteer.training.map(elem => elem.name)}
@@ -241,10 +254,8 @@ export function ViewProfileDetails(props) {
                             size='small'
                             fullWidth
                             disabled={props.volunteer.isArchived}
+                            displayEmpty
                             renderValue={(selected) => {
-                                if (selected.length === 0) {
-                                    return <em key={0}>{"No Training"}</em>;
-                                } else {
                                     return <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
                                         {selected.map((value, index) => {
                                             if (index === selected.length - 1) {
@@ -258,7 +269,6 @@ export function ViewProfileDetails(props) {
                                             }
                                         })}
                                     </Box>
-                                }
                             }}
                             inputProps={{
                                 readOnly: true
@@ -272,12 +282,29 @@ export function ViewProfileDetails(props) {
 
                     <Grid container spacing={1} sx={{ marginTop: 0.5 }}>
                         {props.volunteer.training.map((trainingElem) => {
+                            const overdueTraining = props.overdueTraining.find(elem => {
+                                return elem.trainingId === trainingElem.trainingId
+                            })
                             return (
                                 <Grid item xs={6}>
                                     <TrainingCard
                                         training={trainingElem}
                                         isArchived={props.volunteer.isArchived}
                                         edit={false}
+                                        overdueTraining={overdueTraining}
+                                    />
+                                </Grid>
+                            )
+                        })}
+                        {props.missingTraining.map((trainingElem) => {
+                            return (
+                                <Grid item xs={6}>
+                                    <TrainingCard
+                                        training={trainingElem}
+                                        isArchived={props.volunteer.isArchived}
+                                        edit={false}
+                                        isMissing={true}
+                                        handleAddingMissingTraining={props.handleAddingMissingTraining}
                                     />
                                 </Grid>
                             )

@@ -37,7 +37,7 @@ export function EditProfileDetails(props) {
         error: fetchedDocumentsError
     } = useGetDocumentsQuery()
 
-    if (props.editedVolunteer && props.initialVolunteer) {
+    if (props.editedVolunteer && props.initialVolunteer && props.upcomingAwards) {
         let filteredAwards = props.editedVolunteer.awards.filter(elem => {
             return props.selectedAwards.includes(elem.name)
         })
@@ -245,6 +245,19 @@ export function EditProfileDetails(props) {
                                 </Grid>
                             )
                         })}
+                        {props.upcomingAwards.map(awardElem => {
+                            return (
+                                <Grid item xs={12} sm={6} md={4} lg={4}>
+                                    <AwardCard
+                                        award={awardElem}
+                                        isArchived={props.editedVolunteer.isArchived}
+                                        isUpcoming={true}
+                                        handleAwardChange={props.handleAwardChange}
+                                        handleAddingUpcomingAward={props.handleAddingUpcomingAward}
+                                    />
+                                </Grid>
+                            )
+                        })}
                     </Grid>
                 </Grid>
 
@@ -284,6 +297,9 @@ export function EditProfileDetails(props) {
 
                     <Grid container spacing={1} sx={{ marginTop: 0.5 }}>
                         {filteredTraining.map((trainingElem) => {
+                            const overdueTraining = props.overdueTraining.find(elem => {
+                                return elem.trainingId === trainingElem.trainingId
+                            })
                             return (
                                 <Grid item xs={6}>
                                     <TrainingCard
@@ -291,6 +307,20 @@ export function EditProfileDetails(props) {
                                         isArchived={props.editedVolunteer.isArchived}
                                         edit={true}
                                         handleTrainingChange={props.handleTrainingChange}
+                                        overdueTraining={overdueTraining}
+                                    />
+                                </Grid>
+                            )
+                        })}
+                        {props.missingTraining.map((trainingElem) => {
+                            return (
+                                <Grid item xs={6}>
+                                    <TrainingCard
+                                        training={trainingElem}
+                                        isArchived={props.editedVolunteer.isArchived}
+                                        edit={true}
+                                        isMissing={true}
+                                        handleAddingMissingTraining={props.handleAddingMissingTraining}
                                     />
                                 </Grid>
                             )
