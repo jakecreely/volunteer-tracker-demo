@@ -5,6 +5,7 @@ import { useNavigate } from "react-router-dom";
 import AlertDialog from '../../../components/alerts/AlertDialog';
 import { useDeleteRoleMutation, useGetRoleByIdQuery, useGetVolunteersQuery, useUpdateRoleMutation } from '../../../features/api/apiSlice';
 import { LoadingTableSkeleton } from '../LoadingTableSkeleton';
+import StatusSnackbar from '../../../components/alerts/StatusSnackbar';
 
 export function UpdateRoleForm(props) {
     let navigate = useNavigate();
@@ -12,12 +13,15 @@ export function UpdateRoleForm(props) {
     const [isRoleDeleted, setIsRoleDeleted] = useState(false)
     let [role, setRole] = useState({})
     const [open, setOpen] = useState(false);
+    const [feedbackDisplay, setFeedbackDisplay] = useState(null)
 
     const [
         updateRole,
         { 
             isLoading: isUpdating,
-            isSuccess: updateSuccess
+            isSuccess: updateSuccess,
+            isError: updateError,
+            error: updateErrorData
         },
     ] = useUpdateRoleMutation()
 
@@ -25,7 +29,9 @@ export function UpdateRoleForm(props) {
         deleteRole,
         { 
             isLoading: isDeleting,
-            isSuccess: deleteSuccess
+            isSuccess: deleteSuccess,
+            isError: deleteError,
+            error: deleteErrorData
         }
     ] = useDeleteRoleMutation()
 
@@ -51,6 +57,52 @@ export function UpdateRoleForm(props) {
         }
     }, [fetchedRoleSuccess])
 
+    useEffect(() => {
+        if (isUpdating) {
+            setFeedbackDisplay(
+                <StatusSnackbar
+                    statusTitle={"Updating Role... Do Not Refresh Page"}
+                    statusType={"info"}
+                />
+            )
+        }
+    }, [isUpdating])
+
+    useEffect(() => {
+        if (updateError) {
+            setFeedbackDisplay(
+                <StatusSnackbar
+                    statusTitle={"Updating Role Failed!"}
+                    errorMessage={updateErrorData.data}
+                    statusType={"error"}
+                />
+            )
+        }
+    }, [updateError])
+
+    useEffect(() => {
+        if (isDeleting) {
+            setFeedbackDisplay(
+                <StatusSnackbar
+                    statusTitle={"Deleting Role... Do Not Refresh Page"}
+                    statusType={"info"}
+                />
+            )
+        }
+    }, [isDeleting])
+
+    useEffect(() => {
+        if (deleteError) {
+            setFeedbackDisplay(
+                <StatusSnackbar
+                    statusTitle={"Deleting Role Failed!"}
+                    errorMessage={deleteErrorData.data}
+                    statusType={"error"}
+                />
+            )
+        }
+    }, [deleteError])
+
     const handleNameChange = (e) => {
         setRole(prev => {
             return {
@@ -67,7 +119,7 @@ export function UpdateRoleForm(props) {
 
     useEffect(() => {
         if (updateSuccess) {
-            navigate('/dashboard/roles')
+            navigate('/dashboard/roles?updated=true')
         }
     }, [updateSuccess])
 
@@ -100,7 +152,7 @@ export function UpdateRoleForm(props) {
 
     useEffect(() => {
         if (deleteSuccess) {
-            navigate('/dashboard/roles')
+            navigate('/dashboard/roles?deleted=true')
         }
     }, [deleteSuccess])
 
@@ -109,6 +161,7 @@ export function UpdateRoleForm(props) {
 
     if (fetchedRoleSuccess && fetchedVolunteersSuccess) {
         return (
+            <Box>
             <Grid container justifyContent={'center'} >
                 <AlertDialog
                     open={open}
@@ -152,7 +205,9 @@ export function UpdateRoleForm(props) {
                         </Box>
                     </Card>
                 </Grid>
-            </Grid >
+            </Grid>
+            {feedbackDisplay}
+            </Box>
         )
     }
 }

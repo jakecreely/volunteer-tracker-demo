@@ -2,7 +2,7 @@ import { Alert, Grid, Snackbar } from "@mui/material";
 
 export default function StatusSnackbar(props) {
     return (
-        <Snackbar open={true} autoHideDuration={6000} anchorOrigin={{ vertical: props.anchorVertical, horizontal: props.anchorHorizontal }}>
+        <Snackbar open={true} autoHideDuration={6000} anchorOrigin={{ vertical: "bottom", horizontal: "right" }}>
             <Alert severity={props.statusType} sx={{ width: '100%' }} >
                 <Grid direction="row">
                     <Grid item>

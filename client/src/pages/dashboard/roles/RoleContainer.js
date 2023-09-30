@@ -9,7 +9,7 @@ export function RoleContainer(props) {
     const navigate = useNavigate()
 
     const handleSuccess = () => {
-        navigate('/dashboard/roles')
+        navigate('/dashboard/roles?created=true')
     }
 
     return (
