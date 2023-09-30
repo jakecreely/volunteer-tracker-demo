@@ -1,9 +1,10 @@
-import { Select, MenuItem, FormControlLabel, Checkbox, TextField, FormLabel, FormGroup, Grid, InputLabel, FormControl, Card, Typography, CardContent, Button } from '@mui/material'
+import { Select, MenuItem, FormControlLabel, Checkbox, TextField, FormLabel, FormGroup, Grid, InputLabel, FormControl, Card, Typography, CardContent, Button, InputAdornment } from '@mui/material'
 import { Box } from '@mui/system';
 import React from 'react';
 import { useAutoFillAwardsMutation } from '../../features/api/apiSlice';
 import { DocumentCard } from '../profile/detailCards/DocumentDetailCard';
-
+import { TrainingCard } from '../profile/detailCards/TrainingDetailCard';
+import { AwardCard } from '../profile/detailCards/AwardDetailCard';
 
 export function CreateDetailCard(props) {
 
@@ -43,16 +44,63 @@ export function CreateDetailCard(props) {
     if (props.volunteer && props.fetchedAwards && props.fetchedDocuments) {
         return (
             props.volunteer &&
-            <Grid container marginTop={2}>
-                <Grid item xs={12}>
-                    <FormControlLabel
-                        control={<Checkbox
-                            checked={props.volunteer.isArchived}
-                            onChange={(e) => props.handleCheckboxChange(e)}
-                            name="isArchived"
-                            id="isArchived"
-                        />}
-                        label="Archived"
+            <Grid container spacing={2}>
+                <Grid item md={6} sm={12}>
+                    <TextField
+                        fullWidth
+                        required
+                        type="text"
+                        id="name"
+                        value={props.volunteer.name}
+                        label="Name"
+                        onChange={props.handleChange}
+                        size="small"
+                        disabled={props.volunteer.isArchived}
+                    />
+                </Grid>
+
+                <Grid item md={6} sm={12}>
+                    <TextField
+                        fullWidth
+                        type="number"
+                        id="breakDuration"
+                        required
+                        value={props.volunteer.breakDuration}
+                        label={"Break Duration"}
+                        onChange={props.handleChange}
+                        InputProps={{
+                            endAdornment: <InputAdornment position="end">Days</InputAdornment>
+                        }}
+                        size="small"
+                        disabled={props.volunteer.isArchived}
+                    />
+                </Grid>
+
+                <Grid item md={6} sm={12}>
+                    <TextField
+                        fullWidth
+                        type="date"
+                        id="birthday"
+                        required
+                        value={moment(props.volunteer.birthday).format('YYYY-MM-DD')}
+                        label={"Birthday"}
+                        onChange={props.handleChange}
+                        size="small"
+                        disabled={props.volunteer.isArchived}
+                    />
+                </Grid>
+
+                <Grid item md={6} sm={12}>
+                    <TextField
+                        fullWidth
+                        type="date"
+                        id="startDate"
+                        required
+                        value={moment(props.volunteer.startDate).format('YYYY-MM-DD')}
+                        label={"Start Date"}
+                        onChange={props.handleChange}
+                        size="small"
+                        disabled={props.volunteer.isArchived}
                     />
                 </Grid>
 
@@ -68,6 +116,7 @@ export function CreateDetailCard(props) {
                             onChange={props.handleSelectedRoles}
                             label="Roles"
                             size="small"
+                            disabled={props.volunteer.isArchived}
                             renderValue={(selected) => {
                                 if (selected.length === 0) {
                                     return <em key={0}>{"No Roles Selected"}</em>;
@@ -100,35 +149,37 @@ export function CreateDetailCard(props) {
                 </Grid>
 
 
-                <Grid item sx={{ paddingInline: 3 }}>
+                <Grid item
+                    margin="auto">
                     <Grid
                         container
                         rowSpacing={2}
                         columnSpacing={2}
-                        sx={{ paddingTop: 2 }}
-                        alignItems="center"
-                        justify="center"
+                        justifyContent="center" // Center content horizontally
+                        alignItems="center" // Center content vertically
                     >
                         {props.fetchedDocuments.map(document => {
                             let foundDocument = props.volunteer.documents.find(elem => {
                                 return elem.name === document.name
                             })
                             return (
-                                <DocumentCard
-                                    foundDocument={foundDocument}
-                                    document={document}
-                                    isArchived={props.volunteer.isArchived}
-                                    edit={true}
-                                    handleChange={props.handleDocumentChange}
-                                />
+                                <Grid item xs={6} md={4} lg={3} key={document._id}>
+                                    <DocumentCard
+                                        foundDocument={foundDocument}
+                                        document={document}
+                                        isArchived={props.volunteer.isArchived}
+                                        edit={true}
+                                        handleChange={props.handleDocumentChange}
+                                    />
+                                </Grid>
                             )
                         }
                         )}
                     </Grid>
                 </Grid>
 
-                <Grid item xs={12} sx={{ marginTop: 3 }}>
-                    <Grid container columnGap={2}>
+                <Grid item xs={12}>
+                    <Grid container justifyContent="space-between">
                         <Grid item xs={12} md={9}>
                             <FormControl fullWidth>
                                 <InputLabel id="award-select-helper-text" size="small">Award</InputLabel>
@@ -140,6 +191,7 @@ export function CreateDetailCard(props) {
                                     size='small'
                                     fullWidth
                                     label="Award"
+                                    disabled={props.volunteer.isArchived}
                                     renderValue={(selected) => {
                                         if (selected.length === 0) {
                                             return <em key={0}>{"No Awards Selected"}</em>;
@@ -167,18 +219,18 @@ export function CreateDetailCard(props) {
                             </FormControl>
                         </Grid>
                         <Grid item xs={12} md={2}>
-                            <Button 
-                                variant='contained' 
-                                onClick={() => handleClick()} 
+                            <Button
+                                variant='contained'
+                                onClick={() => handleClick()}
                                 fullWidth
-                                disabled={isUpdating}
+                                disabled={isUpdating || props.volunteer.isArchived}
                             >
                                 Auto-Fill
                             </Button>
                         </Grid>
                     </Grid>
 
-                    <Grid container spacing={3} sx={{ marginTop: 0.5 }}>
+                    <Grid container spacing={3} sx={{ marginTop: -1 }}>
                         {filteredAwards.map((awardElem, index) => {
                             let dateGivenField
 
@@ -206,55 +258,21 @@ export function CreateDetailCard(props) {
                                 />
                             }
 
-                            return (<Grid item xs={6}>
-                                <Grid fullWidth xs={12}>
-                                    <Card variant="outlined" >
-                                        <CardContent>
-
-                                            <Grid item xs={12}>
-                                                <Grid container>
-                                                    <Grid item md={8} xs={6}>
-                                                        <Typography gutterBottom variant="h6" component="div">{awardElem.name}</Typography>
-
-                                                    </Grid>
-                                                    <Grid item md={4} xs={6}>
-                                                        <FormControlLabel
-                                                            control={<Checkbox
-                                                                checked={awardElem.isGiven}
-                                                                onChange={(e) => props.handleAwardChange(e)
-                                                                }
-                                                                name="isGiven"
-                                                                id={awardElem.name}
-                                                            />}
-                                                            label="Given"
-                                                        />
-                                                    </Grid>
-                                                </Grid>
-                                            </Grid>
-                                            <Grid item xs={12} lg={6}>
-                                                <TextField
-                                                    type="date"
-                                                    helperText="Date Achieved"
-                                                    name="achievedDate"
-                                                    required
-                                                    id={awardElem.name}
-                                                    value={moment(awardElem.achievedDate).format('YYYY-MM-DD')}
-                                                    onChange={(e) => props.handleAwardChange(e)}
-                                                    size="small"
-                                                />
-                                            </Grid>
-                                            <Grid item xs={12} lg={6}>
-                                                {dateGivenField}
-                                            </Grid>
-                                        </CardContent>
-                                    </Card>
+                            return (
+                                <Grid item xs={12} sm={6} md={4} lg={4}>
+                                    <AwardCard
+                                        award={awardElem}
+                                        isArchived={props.volunteer.isArchived}
+                                        edit={true}
+                                        handleAwardChange={props.handleAwardChange}
+                                    />
                                 </Grid>
-                            </Grid>)
+                            )
                         })}
                     </Grid>
                 </Grid>
 
-                <Grid item xs={12} sx={{ marginTop: 3 }}>
+                <Grid item xs={12} sx={{ marginTop: 1 }}>
                     <FormControl fullWidth>
                         <InputLabel id="training-select-helper-text" size="small">Training</InputLabel>
                         <Select
@@ -265,6 +283,7 @@ export function CreateDetailCard(props) {
                             size='small'
                             label="Training"
                             fullWidth
+                            disabled={props.volunteer.isArchived}
                             renderValue={(selected) => {
                                 if (selected.length === 0) {
                                     return <em key={0}>{"No Training Selected"}</em>;
@@ -294,26 +313,12 @@ export function CreateDetailCard(props) {
                     <Grid container spacing={3} sx={{ marginTop: 0.5 }}>
                         {filteredTraining.map((trainingElem, index) => {
                             return (<Grid item xs={6}>
-                                <Card variant="outlined">
-                                    <CardContent>
-                                        <Grid >
-                                            <Grid item>
-                                                {trainingElem.name}
-                                            </Grid>
-                                            <Grid item>
-                                                <TextField
-                                                    type="date"
-                                                    name="completedOn"
-                                                    required
-                                                    id={trainingElem.name}
-                                                    value={moment(trainingElem.completedOn).format('YYYY-MM-DD')}
-                                                    onChange={(e) => props.handleTrainingChange(e)}
-                                                    size="small"
-                                                />
-                                            </Grid>
-                                        </Grid>
-                                    </CardContent>
-                                </Card>
+                                <TrainingCard
+                                    training={trainingElem}
+                                    isArchived={props.volunteer.isArchived}
+                                    edit={true}
+                                    handleTrainingChange={props.handleTrainingChange}
+                                />
                             </Grid>)
                         })}
                     </Grid>

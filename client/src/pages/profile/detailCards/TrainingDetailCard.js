@@ -33,7 +33,16 @@ export function TrainingCard(props) {
                             <Typography variant="body2" color="error">Overdue by {moment().diff(moment(props.overdueTraining.dateDue), 'days')} days</Typography>
                         </Grid>}
                         {props.isMissing && <Grid item>
-                            <Button variant="outlined" size="small" onClick={() => { props.handleAddingMissingTraining(props.training)}}>Add Missing Training</Button>
+                            <Button 
+                                variant="outlined" 
+                                size="small" 
+                                onClick={() => { 
+                                    props.handleAddingMissingTraining(props.training)
+                                }}
+                                disabled={props.isArchived}
+                                >
+                                    Add Missing Training
+                                </Button>
                         </Grid>}
                         </Grid>
                     </Grid>
