@@ -177,7 +177,7 @@ export function CreateVolunteerForm(props) {
             setFeedbackDisplay(
                 <Snackbar open={true} autoHideDuration={6000} anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}>
                     <Alert severity="error" sx={{ width: '100%' }} >
-                        <Grid container direction="row">
+                        <Grid container direction="column">
                             <Grid item>
                                 Volunteer Save Failed!
                             </Grid>
