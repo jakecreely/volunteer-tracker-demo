@@ -41,9 +41,16 @@ export function AwardCard(props) {
                 </Typography>
               </Grid>
               {props.isUpcoming && <Grid item>
-                <Button variant="outlined" size="small" onClick={() => {
+                <Button 
+                  variant="outlined" 
+                  size="small" 
+                  onClick={() => {
                   props.handleAddingUpcomingAward(props.award)
-                }}>Add Due</Button>
+                  }}
+                  disabled={props.isArchived}
+                >
+                  Add Due
+                </Button>
               </Grid>}
             </Grid>
           </Grid>
