@@ -150,7 +150,7 @@ export function VolunteerContainer(props) {
                                     <Box sx={{ textAlign: 'center', p: 2 }}>
                                         <Typography variant='body'>No Volunteers. Why not add one!</Typography>
                                         <br /> <br />
-                                        <Button variant="outlined" onClick={() => navigate("/dashboard/volunteer/create")}>
+                                        <Button variant="outlined" onClick={() => navigate("/dashboard/volunteers/create")}>
                                             Create Volunteer
                                         </Button>
                                     </Box>
