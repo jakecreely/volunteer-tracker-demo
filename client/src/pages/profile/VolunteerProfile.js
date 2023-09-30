@@ -226,7 +226,7 @@ export function VolunteerProfile(props) {
                     statusTitle={"Volunteer Saved Successfully"}
                     anchorVertical={'bottom'}
                     anchorHorizontal={'right'}
-                    severity={"success"}
+                    statusType={"success"}
                 />
             )
             setIsEditing(false)
@@ -240,7 +240,7 @@ export function VolunteerProfile(props) {
                     statusTitle={"Saving Volunteer... Do Not Refresh Page"}
                     anchorVertical={'bottom'}
                     anchorHorizontal={'right'}
-                    severity={"info"}
+                    statusType={"info"}
                 />
             )
         }
@@ -254,7 +254,7 @@ export function VolunteerProfile(props) {
                     errorMessage={updateErrorData.data} 
                     anchorVertical={'bottom'}
                     anchorHorizontal={'right'}
-                    severity={"error"}
+                    statusType={"error"}
                 />
             )
         }
