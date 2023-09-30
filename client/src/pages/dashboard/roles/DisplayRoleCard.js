@@ -41,6 +41,8 @@ export function DisplayRoleCard() {
                     statusType={'success'}
                 />
             )
+        } else {
+            setFeedbackDisplay(null)
         }
     }, [searchParams])
 
