@@ -70,7 +70,7 @@ export function VolunteerTable(props) {
                         <Table size="small" aria-label="roles">
                           <TableHead>
                             <TableRow>
-                              <TableCell>Role Type</TableCell>
+                              <TableCell>Role Name</TableCell>
                             </TableRow>
                           </TableHead>
                           <TableBody>
@@ -92,10 +92,10 @@ export function VolunteerTable(props) {
                         <Table size="small" aria-label="roles">
                           <TableHead>
                             <TableRow>
-                              <TableCell>Award Type</TableCell>
+                              <TableCell>Award Name</TableCell>
                               <TableCell>Date Achieved</TableCell>
                               <TableCell>Date Given</TableCell>
-                              <TableCell>Given</TableCell>
+                              <TableCell>Award Given</TableCell>
                             </TableRow>
                           </TableHead>
                           <TableBody>
@@ -111,7 +111,7 @@ export function VolunteerTable(props) {
                                   {moment(awardRow.givenDate).format("DD-MM-YYYY")}
                                 </TableCell>
                                 <TableCell component="th" scope="row">
-                                  {awardRow.isGiven ? 'True' : 'False'}
+                                  {awardRow.isGiven ? 'Given' : 'Not Given'}
                                 </TableCell>
                               </TableRow>
                             ))}
@@ -126,9 +126,9 @@ export function VolunteerTable(props) {
                         <Table size="small" aria-label="roles">
                           <TableHead>
                             <TableRow>
-                              <TableCell>Type</TableCell>
+                              <TableCell>Training Name</TableCell>
                               <TableCell>Date Completed</TableCell>
-                              <TableCell>Still Valid</TableCell>
+                              <TableCell>Needs Retraining</TableCell>
                             </TableRow>
                           </TableHead>
                           <TableBody>
@@ -138,10 +138,10 @@ export function VolunteerTable(props) {
                                   {trainingRow.name}
                                 </TableCell>
                                 <TableCell component="th" scope="row">
-                                  {moment(trainingRow.completeDate).format('DD-MM-YYYY')}
+                                  {moment(trainingRow.completedOn).format('DD-MM-YYYY')}
                                 </TableCell>
                                 <TableCell component="th" scope="row">
-                                  {trainingRow.needsRetraining ? 'Invalid, renew ASAP!' : 'True'}
+                                  {trainingRow.needsRetraining ? 'Yes' : 'No'}
                                 </TableCell>
                               </TableRow>
                             ))}
@@ -156,8 +156,8 @@ export function VolunteerTable(props) {
                         <Table size="small" aria-label="roles">
                           <TableHead>
                             <TableRow>
-                              <TableCell>Type</TableCell>
-                              <TableCell>Provided</TableCell>
+                              <TableCell>Document Name</TableCell>
+                              <TableCell>Document Provided</TableCell>
                             </TableRow>
                           </TableHead>
                           <TableBody>
