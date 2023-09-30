@@ -14,7 +14,8 @@ export function CreateVolunteerForm(props) {
             data: createdVolunteer,
             isLoading: isUpdating,
             isSuccess: updateSuccess,
-            isError: updateError
+            isError: updateError,
+            error: updateErrorMessage
         }
     ] = useAddVolunteerMutation()
 
@@ -176,7 +177,7 @@ export function CreateVolunteerForm(props) {
             setFeedbackDisplay(
                 <Snackbar open={true} autoHideDuration={6000} anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}>
                     <Alert severity="error" sx={{ width: '100%' }} >
-                        Volunteer Save Failed! {updateError.message}
+                        Volunteer Save Failed! {updateErrorMessage.data}
                     </Alert>
                 </Snackbar>
             )
