@@ -9,7 +9,7 @@ const roleSchema = new mongoose.Schema({
   }
 });
 
-roleSchema.pre('save', async function(next) {
+roleSchema.pre('save', async function (next) {
   try {
     const existingRole = await this.model('Role').findOne({ name: { $regex: new RegExp(`^${this.name}$`, 'i') } });
     if (existingRole) {
@@ -32,9 +32,11 @@ roleSchema.pre('findOneAndUpdate', async function (next) {
       throw new mongoose.Error.DocumentNotFoundError('No document found with that ID');
     }
 
-    const existingRole = await this.model.findOne({ name: { $regex: new RegExp(`^${this._update.name}$`, 'i') } })
-    if (existingRole) {
-      throw new Error('A role with the same name already exists.');
+    if (this._update.name !== docToUpdate.name) {
+      const existingRole = await this.model.findOne({ name: { $regex: new RegExp(`^${this._update.name}$`, 'i') } })
+      if (existingRole) {
+        throw new Error('A role with the same name already exists.');
+      }
     }
 
     // Apply the update to a temporary document to avoid modifying the original document

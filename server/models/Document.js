@@ -8,7 +8,7 @@ const documentSchema = new mongoose.Schema({
   }
 });
 
-documentSchema.pre('save', async function(next) {
+documentSchema.pre('save', async function (next) {
   try {
     // ignore case when checking for existing volunteer
     const existingDocument = await this.model('Document').findOne({ name: { $regex: new RegExp(`^${this.name}$`, 'i') } });
@@ -33,9 +33,11 @@ documentSchema.pre('findOneAndUpdate', async function (next) {
       return next(new mongoose.Error.ValidationError('No update provided'));
     }
 
-    const existingDocument = await this.model.findOne({ name: { $regex: new RegExp(`^${this._update.name}$`, 'i') } })
-    if (existingDocument) {
-      throw new Error('A document with the same name already exists.');
+    if (this._update.name !== docToUpdate.name) {
+      const existingDocument = await this.model.findOne({ name: { $regex: new RegExp(`^${this._update.name}$`, 'i') } })
+      if (existingDocument) {
+        throw new Error('A document with the same name already exists.');
+      }
     }
 
     // Apply the update to a temporary document to avoid modifying the original document
