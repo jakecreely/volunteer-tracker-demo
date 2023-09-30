@@ -177,7 +177,14 @@ export function CreateVolunteerForm(props) {
             setFeedbackDisplay(
                 <Snackbar open={true} autoHideDuration={6000} anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}>
                     <Alert severity="error" sx={{ width: '100%' }} >
-                        Volunteer Save Failed! {updateErrorMessage.data}
+                        <Grid container direction="row">
+                            <Grid item>
+                                Volunteer Save Failed!
+                            </Grid>
+                            <Grid item>
+                                {updateErrorMessage.data}
+                            </Grid>
+                        </Grid>
                     </Alert>
                 </Snackbar>
             )
@@ -309,54 +316,59 @@ export function CreateVolunteerForm(props) {
         setSelectedAwards(e.target.value)
     }
 
+    const handleArchivedChange = () => {
+        let tempVolunteer = { ...formVolunteer }
+        tempVolunteer.isArchived = !tempVolunteer.isArchived
+        setFormVolunteer(tempVolunteer)
+    }
+
     if (fetchedAwardsLoading || fetchedRolesLoading || fetchedTrainingLoading || fetchedDocumentsLoading) {
         return <ProfileSkeleton />
     } else {
         return (
-            <Container maxWidth="md">
-                <Box component="form" sx={{ m: 2 }} onSubmit={(e) => handleSubmit(e)}>
-                    <Card >
-                        <CardContent>
-                            <FormControl>
-                                <CreateCard
-                                    volunteer={formVolunteer}
-                                    handleChange={(e) => handleChange(e)}
-                                />
-                                <CreateDetailCard
-                                    fetchedAwards={fetchedAwards}
-                                    selectedAwards={selectedAwards}
-                                    handleSelectedAwardChange={(e) => handleSelectedAwardChange(e)}
-                                    handleAwardChange={(index, e) => handleAwardChange(index, e)}
-                                    fetchedRoles={fetchedRoles}
-                                    fetchedTraining={fetchedTraining}
-                                    fetchedDocuments={fetchedDocuments}
-                                    selectedTraining={selectedTraining}
-                                    volunteer={formVolunteer}
-                                    handleTrainingChange={(index, e) => handleTrainingChange(index, e)}
-                                    handleSelectedTrainingChange={(e) => handleSelectedTrainingChange(e)}
-                                    handleChange={(e) => handleChange(e)}
-                                    handleCheckboxChange={(e) => handleCheckboxChange(e)}
-                                    handleDocumentChange={(title, value) => handleDocumentChange(title, value)}
-                                    handleSelectedRoles={(e) => handleSelectedRoles(e)}
-                                    handleAutoFillAwards={(filledAwards) => handleAutoFillAwards(filledAwards)}
-                                />
-                                <Grid justifyContent="right" container sx={{ marginTop: 1 }} spacing={2}>
-                                    <Grid item>
-                                        <Button 
-                                            variant="contained" 
-                                            type="submit"
-                                            disabled={isUpdating}
-                                        >
-                                            Create
-                                        </Button>
-                                    </Grid>
+            <Box maxWidth="md" component="form" sx={{ m: 2, p: 3, margin: "auto" }} onSubmit={(e) => handleSubmit(e)}>
+                <Card >
+                    <CardContent>
+                        <FormControl>
+                            <CreateDetailCard
+                                fetchedAwards={fetchedAwards}
+                                selectedAwards={selectedAwards}
+                                handleSelectedAwardChange={(e) => handleSelectedAwardChange(e)}
+                                handleAwardChange={(index, e) => handleAwardChange(index, e)}
+                                fetchedRoles={fetchedRoles}
+                                fetchedTraining={fetchedTraining}
+                                fetchedDocuments={fetchedDocuments}
+                                selectedTraining={selectedTraining}
+                                volunteer={formVolunteer}
+                                handleTrainingChange={(index, e) => handleTrainingChange(index, e)}
+                                handleSelectedTrainingChange={(e) => handleSelectedTrainingChange(e)}
+                                handleChange={(e) => handleChange(e)}
+                                handleCheckboxChange={(e) => handleCheckboxChange(e)}
+                                handleDocumentChange={(title, value) => handleDocumentChange(title, value)}
+                                handleSelectedRoles={(e) => handleSelectedRoles(e)}
+                                handleAutoFillAwards={(filledAwards) => handleAutoFillAwards(filledAwards)}
+                            />
+                            <Grid justifyContent="space-between" container sx={{ marginTop: 1 }} spacing={2}>
+                                <Grid item>
+                                    <Button varaint="outlined" type="button" onClick={() => handleArchivedChange()}>
+                                        {formVolunteer.isArchived ? "Un-archive Volunteer" : "Archive Volunteer"}
+                                    </Button>
                                 </Grid>
-                            </FormControl>
-                        </CardContent>
-                        {feedbackDisplay}
-                    </Card>
-                </Box>
-            </Container>
+                                <Grid item>
+                                    <Button
+                                        variant="contained"
+                                        type="submit"
+                                        disabled={isUpdating}
+                                    >
+                                        Create
+                                    </Button>
+                                </Grid>
+                            </Grid>
+                        </FormControl>
+                    </CardContent>
+                    {feedbackDisplay}
+                </Card>
+            </Box>
         )
     }
 }
