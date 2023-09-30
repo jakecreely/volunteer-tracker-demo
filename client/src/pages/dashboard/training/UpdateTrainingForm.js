@@ -5,6 +5,7 @@ import { useNavigate } from "react-router-dom";
 import AlertDialog from '../../../components/alerts/AlertDialog';
 import { useDeleteTrainingMutation, useGetRolesQuery, useGetTrainingByIdQuery, useGetVolunteersQuery, useUpdateTrainingMutation } from '../../../features/api/apiSlice';
 import { LoadingTableSkeleton } from '../LoadingTableSkeleton';
+import StatusSnackbar from '../../../components/alerts/StatusSnackbar';
 
 export function UpdateTrainingForm(props) {
     let navigate = useNavigate();
@@ -15,12 +16,15 @@ export function UpdateTrainingForm(props) {
     let [trainingSuccess, setTrainingSuccess] = useState(false)
     let [selectedExcludedRoles, setSelectedExcludedRoles] = useState([])
     const [open, setOpen] = useState(false);
+    const [feedbackDisplay, setFeedbackDisplay] = useState(null)
 
     const [
         updateTraining,
         {
             isLoading: isUpdating,
-            isSuccess: updateSuccess
+            isSuccess: updateSuccess,
+            isError: isUpdateError,
+            error: updateError
         }
     ] = useUpdateTrainingMutation()
 
@@ -28,7 +32,9 @@ export function UpdateTrainingForm(props) {
         deleteTraining,
         {
             isLoading: isDeleting,
-            isSuccess: deleteSuccess
+            isSuccess: deleteSuccess,
+            isError: isDeleteError,
+            error: deleteError
         }
     ] = useDeleteTrainingMutation()
 
@@ -54,6 +60,52 @@ export function UpdateTrainingForm(props) {
         isSuccess: fetchedRolesSuccess,
         error: fetchedRolesError
     } = useGetRolesQuery()
+
+    useEffect(() => {
+        if (isUpdating) {
+            setFeedbackDisplay(
+                <StatusSnackbar
+                    statusTitle={"Updating Training... Do Not Refresh Page"}
+                    statusType={"info"}
+                />
+            )
+        }
+    }, [isUpdating])
+
+    useEffect(() => {
+        if (isUpdateError) {
+            setFeedbackDisplay(
+                <StatusSnackbar
+                    statusTitle={"Updating Training Failed!"}
+                    errorMessage={updateError.data}
+                    statusType={"error"}
+                />
+            )
+        }
+    }, [isUpdateError])
+
+    useEffect(() => {
+        if (isDeleting) {
+            setFeedbackDisplay(
+                <StatusSnackbar
+                    statusTitle={"Deleting Training... Do Not Refresh Page"}
+                    statusType={"info"}
+                />
+            )
+        }
+    }, [isDeleting])
+
+    useEffect(() => {
+        if (isDeleteError) {
+            setFeedbackDisplay(
+                <StatusSnackbar
+                    statusTitle={"Deleting Role Failed!"}
+                    errorMessage={deleteError.data}
+                    statusType={"error"}
+                />
+            )
+        }
+    }, [isDeleteError])
 
     useEffect(() => {
         if (fetchedTrainingSuccess) {
@@ -110,7 +162,7 @@ export function UpdateTrainingForm(props) {
 
     useEffect(() => {
         if (updateSuccess) {
-            navigate('/dashboard/training')
+            navigate('/dashboard/training?updated=true')
         }
     }, [updateSuccess])
 
@@ -143,7 +195,7 @@ export function UpdateTrainingForm(props) {
 
     useEffect(() => {
         if (deleteSuccess) {
-            navigate('/dashboard/training')
+            navigate('/dashboard/training?deleted=true')
         }
     }, [deleteSuccess])
 
@@ -152,89 +204,90 @@ export function UpdateTrainingForm(props) {
 
     if (trainingSuccess && fetchedTrainingSuccess && fetchedVolunteersSuccess && fetchedRoles) {
         return (
-            <Grid container justifyContent={'center'} >
-                <AlertDialog
-                    open={open}
-                    setOpen={() => setOpen(!open)}
-                    title="Unable to Delete Training"
-                    message="Looks like this training is being used by one or more volunteers. Please remove this training from the volunteers before deleting it."
-                    closeMessage="Close"
-                />
-                <Grid item xs={12} md={6}>
-                    <Card>
-                        <Box
-                            component="form"
-                            onSubmit={handleSubmit}
-                        >
-                            <FormControl>
-                                <Grid container justifyContent={'center'} p={2} spacing={2}>
-                                    <Grid item xs={10}>
-                                        <TextField
-                                            id="name"
-                                            name="name"
-                                            label="Name"
-                                            required
-                                            size="small"
-                                            fullWidth
-                                            value={training.name}
-                                            onChange={(e) => handleNameChange(e)}
-                                        />
-                                    </Grid>
-                                    <Grid item xs={10}>
-                                        <TextField
-                                            id="renewalFrequency"
-                                            name="renewalFrequency"
-                                            label="Length (Years)"
-                                            type="number"
-                                            size="small"
-                                            required
-                                            fullWidth
-                                            value={training.renewalFrequency}
-                                            onChange={(e) => handleRenewalFrequencyChange(e)}
-                                        />
-                                    </Grid>
+            <Box>
+                <Grid container justifyContent={'center'} >
+                    <AlertDialog
+                        open={open}
+                        setOpen={() => setOpen(!open)}
+                        title="Unable to Delete Training"
+                        message="Looks like this training is being used by one or more volunteers. Please remove this training from the volunteers before deleting it."
+                        closeMessage="Close"
+                    />
+                    <Grid item xs={12} md={6}>
+                        <Card>
+                            <Box
+                                component="form"
+                                onSubmit={handleSubmit}
+                            >
+                                <FormControl>
+                                    <Grid container justifyContent={'center'} p={2} spacing={2}>
                                         <Grid item xs={10}>
-                                        <FormControl fullWidth>
-                                            <InputLabel id="excludedRoles" size="small">Excluded Roles</InputLabel>
-                                            <Select
-                                                multiple
-                                                id="excludedRoles"
-                                                name="excludedRoles"
-                                                labelId='excludedRoles-helper-text'
-                                                value={selectedExcludedRoles}
-                                                onChange={(e) => handleExcludedRolesChange(e)}
+                                            <TextField
+                                                id="name"
+                                                name="name"
+                                                label="Name"
+                                                required
                                                 size="small"
-                                                label="Excluded Roles"
-                                                displayEmpty
-                                                renderValue={(selected) => <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
-                                                    {selected.map((value, index) => {
-                                                        if (selected.length === 0) {
-                                                            return (
-                                                                <div key={0}>No Excluded Roles</div>
-                                                            )
-                                                        }
-                                                        else if (index === selected.length - 1) {
-                                                            return (
-                                                                <div key={value}>{value}</div>
-                                                            )
-                                                        } else {
-                                                            return (
-                                                                <div key={value}>{value + ", "}</div>
-                                                            )
-                                                    }
-                                                    })}
-                                                </Box>}
                                                 fullWidth
-                                            >
-                                                {fetchedRolesSuccess && fetchedRoles.map((role) => {
-                                                    return (
-                                                        <MenuItem key={role._id} value={role.name}>
-                                                            {role.name}
-                                                        </MenuItem>
-                                                    )
-                                                })}
-                                            </Select>
-                                        </FormControl>
+                                                value={training.name}
+                                                onChange={(e) => handleNameChange(e)}
+                                            />
+                                        </Grid>
+                                        <Grid item xs={10}>
+                                            <TextField
+                                                id="renewalFrequency"
+                                                name="renewalFrequency"
+                                                label="Length (Years)"
+                                                type="number"
+                                                size="small"
+                                                required
+                                                fullWidth
+                                                value={training.renewalFrequency}
+                                                onChange={(e) => handleRenewalFrequencyChange(e)}
+                                            />
+                                        </Grid>
+                                        <Grid item xs={10}>
+                                            <FormControl fullWidth>
+                                                <InputLabel id="excludedRoles" size="small">Excluded Roles</InputLabel>
+                                                <Select
+                                                    multiple
+                                                    id="excludedRoles"
+                                                    name="excludedRoles"
+                                                    labelId='excludedRoles-helper-text'
+                                                    value={selectedExcludedRoles}
+                                                    onChange={(e) => handleExcludedRolesChange(e)}
+                                                    size="small"
+                                                    label="Excluded Roles"
+                                                    displayEmpty
+                                                    renderValue={(selected) => <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
+                                                        {selected.map((value, index) => {
+                                                            if (selected.length === 0) {
+                                                                return (
+                                                                    <div key={0}>No Excluded Roles</div>
+                                                                )
+                                                            }
+                                                            else if (index === selected.length - 1) {
+                                                                return (
+                                                                    <div key={value}>{value}</div>
+                                                                )
+                                                            } else {
+                                                                return (
+                                                                    <div key={value}>{value + ", "}</div>
+                                                                )
+                                                            }
+                                                        })}
+                                                    </Box>}
+                                                    fullWidth
+                                                >
+                                                    {fetchedRolesSuccess && fetchedRoles.map((role) => {
+                                                        return (
+                                                            <MenuItem key={role._id} value={role.name}>
+                                                                {role.name}
+                                                            </MenuItem>
+                                                        )
+                                                    })}
+                                                </Select>
+                                            </FormControl>
                                         </Grid>
                                         <Grid item sx={{ textAlign: 'center' }} xs={6}>
                                             <Button variant="outlined" type="submit">
@@ -246,12 +299,14 @@ export function UpdateTrainingForm(props) {
                                                 Delete
                                             </Button>
                                         </Grid>
-                                </Grid>
-                            </FormControl>
-                        </Box>
-                    </Card>
+                                    </Grid>
+                                </FormControl>
+                            </Box>
+                        </Card>
+                    </Grid>
                 </Grid>
-            </Grid >
+                {feedbackDisplay}
+            </Box>
         )
     }
 }
