@@ -85,7 +85,8 @@ export function VolunteerProfile(props) {
         {
             isLoading: isUpdating,
             isSuccess: updateSuccess,
-            isError: updateError
+            isError: updateError,
+            error: updateErrorData
         }
     ] = useUpdateVolunteerMutation()
 
@@ -247,7 +248,14 @@ export function VolunteerProfile(props) {
             setFeedbackDisplay(
                 <Snackbar open={true} autoHideDuration={6000} anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}>
                     <Alert severity="error" sx={{ width: '100%' }} >
-                        Volunteer Save Failed! {updateError.message}
+                        <Grid direction="row">
+                            <Grid item>
+                            Volunteer Save Failed!
+                            </Grid>
+                            <Grid item>
+                            {updateErrorData.data}
+                            </Grid>
+                        </Grid>
                     </Alert>
                 </Snackbar>
             )
@@ -466,8 +474,8 @@ export function VolunteerProfile(props) {
                                     selectedAwards={selectedAwards}
                                     selectedTraining={selectedTraining}
                                     upcomingAwards={upcomingAwards}
-                                    awardsNotGiven={fetchedUpcomingAwards.awardsNotGiven}
-                                    overdueTraining={fetchedUpcomingTraining.overdueTraining}
+                                    awardsNotGiven={fetchedUpcomingAwards ? fetchedUpcomingAwards.awardsNotGiven : []}
+                                    overdueTraining={fetchedUpcomingTraining ? fetchedUpcomingTraining.overdueTraining : []}
                                     missingTraining={missingTraining}
                                     handleSelectedAwardChange={(e) => handleSelectedAwardChange(e)}
                                     handleAwardChange={(e) => handleAwardChange(e)}
@@ -503,8 +511,8 @@ export function VolunteerProfile(props) {
                                     selectedAwards={selectedAwards}
                                     selectedTraining={selectedTraining}
                                     upcomingAwards={upcomingAwards}
-                                    awardsNotGiven={fetchedUpcomingAwards.awardsNotGiven}
-                                    overdueTraining={fetchedUpcomingTraining.overdueTraining}
+                                    awardsNotGiven={fetchedUpcomingAwards ? fetchedUpcomingAwards.awardsNotGiven : []}
+                                    overdueTraining={fetchedUpcomingTraining ? fetchedUpcomingTraining.overdueTraining : []}
                                     missingTraining={missingTraining}
                                     handleSelectedAwardChange={(e) => handleSelectedAwardChange(e)}
                                     handleAwardChange={(index, e) => handleAwardChange(index, e)}

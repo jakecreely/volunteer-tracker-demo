@@ -599,7 +599,6 @@ function RoleModal(props) {
                 aria-describedby="child-modal-description"
             >
                 <Box p={3}>
-                    <Button color="inherit" size="small" onClick={handleClose}>Close</Button>
                     <CreateRoleForm role={props.role} handleSuccess={() => handleSuccess()} />
                 </Box>
             </Modal>
