@@ -474,8 +474,8 @@ export function VolunteerProfile(props) {
                                     selectedAwards={selectedAwards}
                                     selectedTraining={selectedTraining}
                                     upcomingAwards={upcomingAwards}
-                                    awardsNotGiven={fetchedUpcomingAwards.awardsNotGiven}
-                                    overdueTraining={fetchedUpcomingTraining.overdueTraining}
+                                    awardsNotGiven={fetchedUpcomingAwards ? fetchedUpcomingAwards.awardsNotGiven : []}
+                                    overdueTraining={fetchedUpcomingTraining ? fetchedUpcomingTraining.overdueTraining : []}
                                     missingTraining={missingTraining}
                                     handleSelectedAwardChange={(e) => handleSelectedAwardChange(e)}
                                     handleAwardChange={(e) => handleAwardChange(e)}
@@ -511,8 +511,8 @@ export function VolunteerProfile(props) {
                                     selectedAwards={selectedAwards}
                                     selectedTraining={selectedTraining}
                                     upcomingAwards={upcomingAwards}
-                                    awardsNotGiven={fetchedUpcomingAwards.awardsNotGiven}
-                                    overdueTraining={fetchedUpcomingTraining.overdueTraining}
+                                    awardsNotGiven={fetchedUpcomingAwards ? fetchedUpcomingAwards.awardsNotGiven : []}
+                                    overdueTraining={fetchedUpcomingTraining ? fetchedUpcomingTraining.overdueTraining : []}
                                     missingTraining={missingTraining}
                                     handleSelectedAwardChange={(e) => handleSelectedAwardChange(e)}
                                     handleAwardChange={(index, e) => handleAwardChange(index, e)}
