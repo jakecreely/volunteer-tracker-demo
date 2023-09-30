@@ -139,7 +139,6 @@ volunteerSchema.pre('findOneAndUpdate', async function (next) {
     if (existingVolunteer) {
       throw new Error('A volunteer with the same name already exists.');
     }
-    next();
 
     // Apply the update to a temporary document to avoid modifying the original document
     const updatedFields = { ...docToUpdate.toObject(), ...this.getUpdate() };
