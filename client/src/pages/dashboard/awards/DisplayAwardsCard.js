@@ -1,12 +1,15 @@
 import { Box, Button, Grid, Typography } from '@mui/material'
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 import { AwardTable } from '../../../components/tables/AwardTable'
 import { useGetAwardsQuery } from '../../../features/api/apiSlice'
 import { LoadingTableSkeleton } from '../LoadingTableSkeleton'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
+import StatusSnackbar from '../../../components/alerts/StatusSnackbar'
 
 export function DisplayAwardCard(props) {
     const navigate = useNavigate()
+    const [searchParams, setSearchParams] = useSearchParams()
+    const [feedbackDisplay, setFeedbackDisplay] = useState(null)
 
     const {
         data: fetchedAwards,
@@ -14,6 +17,33 @@ export function DisplayAwardCard(props) {
         isSuccess: fetchedAwardsSuccess,
         error: fetchedAwardsError
     } = useGetAwardsQuery()
+
+    useEffect(() => {
+        if (searchParams.get('created') === 'true') {
+            setFeedbackDisplay(
+                <StatusSnackbar
+                    statusTitle={"Award Created Successfully"}
+                    statusType={'success'}
+                />
+            )
+        } else if (searchParams.get('updated') === 'true') {
+            setFeedbackDisplay(
+                <StatusSnackbar
+                    statusTitle={"Award Updated Successfully"}
+                    statusType={'success'}
+                />
+            )
+        } else if (searchParams.get('deleted') === 'true') {
+            setFeedbackDisplay(
+                <StatusSnackbar
+                    statusTitle={"Award Deleted Successfully"}
+                    statusType={'success'}
+                />
+            )
+        } else {
+            setFeedbackDisplay(null)
+        }
+    }, [searchParams])
 
     if (fetchedAwardsLoading) {
         return (
@@ -25,22 +55,25 @@ export function DisplayAwardCard(props) {
 
     if (fetchedAwardsSuccess && fetchedAwards.length > 0) {
         return (
-            <Grid container justifyContent={'center'}>
-                <Grid item xs={12} md={6} lg={4}>
-                    <AwardTable awards={fetchedAwards}/>
+            <Box>
+                <Grid container justifyContent={'center'}>
+                    <Grid item xs={12} md={6} lg={4}>
+                        <AwardTable awards={fetchedAwards} />
+                    </Grid>
                 </Grid>
-            </Grid>
+                {feedbackDisplay}
+            </Box>
         )
     } else {
         return (
             <Grid container justifyContent={'center'}>
                 <Grid item xs={12} md={10} lg={8}>
                     <Box sx={{ textAlign: 'center', p: 2 }}>
-                    <Typography variant='body'>No Awards Here. Why not add one!</Typography>
-                    <br /> <br />
-                    <Button variant="outlined" onClick={() => navigate("/dashboard/awards/create")}>
-                        Create Award
-                    </Button>
+                        <Typography variant='body'>No Awards Here. Why not add one!</Typography>
+                        <br /> <br />
+                        <Button variant="outlined" onClick={() => navigate("/dashboard/awards/create")}>
+                            Create Award
+                        </Button>
                     </Box>
                 </Grid>
             </Grid>
