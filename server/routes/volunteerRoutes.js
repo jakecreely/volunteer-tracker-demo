@@ -94,14 +94,18 @@ router.post('/import', upload.single('file'), requiredScopes('write:volunteer'),
             'Extra Information'
         ];        
 
-        const isValidHeaders = expectedHeaders.every(expectedHeader =>
-            actualHeaders.some(actualHeader =>
+        let mismatchedHeaders = []
+        expectedHeaders.forEach(expectedHeader => {
+            const found = actualHeaders.some(actualHeader =>
                 actualHeader.toLowerCase() === expectedHeader.toLowerCase()
             )
-        );
+            if (!found) {
+                mismatchedHeaders.push(expectedHeader)
+            }
+        });
 
-        if (!isValidHeaders) {
-            throw new Error('CSV headers do not match the expected format.');
+        if (mismatchedHeaders.length > 0) {
+            throw new Error(`CSV headers do not match the expected format. Mismatched Headers: ${mismatchedHeaders.join(', ')}`);
         }
 
         // Remove the header row
