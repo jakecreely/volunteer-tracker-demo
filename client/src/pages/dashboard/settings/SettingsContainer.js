@@ -18,7 +18,9 @@ export function SettingsContainer() {
             data: importedVolunteers,
             isLoading: isImporting,
             isSuccess: importSuccess,
-            isError: importError
+            isError: isImportError,
+            error: importError
+
         }
     ] = useImportVolunteersMutation()
 
@@ -302,6 +304,7 @@ export function SettingsContainer() {
                     </Grid>
                     }
                     {isImporting && <Box p={3}><LinearProgress /></Box>}
+                    {isImportError && <Box pt={3}>Erorr Importing: {importError.data}</Box>}
                     {editedVolunteers && <Box sx={{ overflow: 'hidden' }}>
                         <p>
                             Import Failed For {editedVolunteers.volunteersFromData.filter(elem => elem.errors.length > 0).length} out of {editedVolunteers.volunteersFromData.length} volunteers! No volunteer have been created. You will need to fix each volunteer errors before you can save.
