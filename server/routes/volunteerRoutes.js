@@ -67,19 +67,24 @@ router.post('/import', upload.single('file'), requiredScopes('write:volunteer'),
             'Days remaining',
             'Award Created',
             'Award Given',
-            '3 year gift',
+            '3 year gift bag',
             'Days remaining',
             'Award Created',
             'Award Given',
-            '4 year gift',
+            '4 year water bottle',
             'Days remaining',
             'Award Created',
             'Award Given',
-            '5 year gift',
+            '5 year gift tag',
+            'Days remaining',
+            'Award Created',
+            'Award Given',
+            '6 year gift tag',
             'Days remaining',
             'Award Created',
             'Award Given',
             'Food Hygiene Lvl 2 date',
+            'Food Hygiene Lvl 3',
             'Naloxone Training',
             'Safeguarding Training',
             'First Aid Training',
@@ -87,16 +92,20 @@ router.post('/import', upload.single('file'), requiredScopes('write:volunteer'),
             'Supervision 1',
             'Supervision 2',
             'Extra Information'
-        ];
+        ];        
 
-        const isValidHeaders = expectedHeaders.every(expectedHeader =>
-            actualHeaders.some(actualHeader =>
+        let mismatchedHeaders = []
+        expectedHeaders.forEach(expectedHeader => {
+            const found = actualHeaders.some(actualHeader =>
                 actualHeader.toLowerCase() === expectedHeader.toLowerCase()
             )
-        );
+            if (!found) {
+                mismatchedHeaders.push(expectedHeader)
+            }
+        });
 
-        if (!isValidHeaders) {
-            throw new Error('CSV headers do not match the expected format.');
+        if (mismatchedHeaders.length > 0) {
+            throw new Error(`CSV headers do not match the expected format. Mismatched Headers: ${mismatchedHeaders.join(', ')}`);
         }
 
         // Remove the header row
