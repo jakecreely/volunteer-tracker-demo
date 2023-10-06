@@ -5,6 +5,7 @@ import { CreateCard } from "./CreateCard"
 import { CreateDetailCard } from "./CreateDetailCard"
 import { useAddVolunteerMutation, useGetAwardsQuery, useGetDocumentsQuery, useGetRolesQuery, useGetTrainingQuery } from "../../features/api/apiSlice"
 import { ProfileSkeleton } from "../profile/ProfileSkeleton"
+import StatusSnackbar from "../../components/alerts/StatusSnackbar"
 
 export function CreateVolunteerForm(props) {
 
@@ -163,11 +164,12 @@ export function CreateVolunteerForm(props) {
     useEffect(() => {
         if (isUpdating) {
             setFeedbackDisplay(
-                <Snackbar open={true} autoHideDuration={6000} anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}>
-                    <Alert severity="info" sx={{ width: '100%' }} >
-                        Saving Volunteer ... Do Not Refresh Page
-                    </Alert>
-                </Snackbar>
+                <StatusSnackbar
+                    statusTitle="Creating Volunteer... Do Not Refresh Page"
+                    statusType="info"
+                    anchorVertical="bottom"
+                    anchorHorizontal="right"
+                />
             )
         }
     }, [isUpdating])
@@ -175,18 +177,13 @@ export function CreateVolunteerForm(props) {
     useEffect(() => {
         if (updateError) {
             setFeedbackDisplay(
-                <Snackbar open={true} autoHideDuration={6000} anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}>
-                    <Alert severity="error" sx={{ width: '100%' }} >
-                        <Grid container direction="column">
-                            <Grid item>
-                                Volunteer Save Failed!
-                            </Grid>
-                            <Grid item>
-                                {updateErrorMessage.data}
-                            </Grid>
-                        </Grid>
-                    </Alert>
-                </Snackbar>
+                <StatusSnackbar 
+                    statusTitle="Volunteer Creation Failed!"
+                    errorMessage={updateErrorMessage.data}
+                    statusType="error"
+                    anchorVertical="bottom"
+                    anchorHorizontal="right"
+                />
             )
         }
     }, [updateError])

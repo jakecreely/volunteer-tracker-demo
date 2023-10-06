@@ -5,6 +5,7 @@ import { useNavigate } from "react-router-dom";
 import AlertDialog from '../../../components/alerts/AlertDialog';
 import { useDeleteDocumentMutation, useGetDocumentByIdQuery, useGetVolunteersQuery, useUpdateDocumentMutation } from '../../../features/api/apiSlice';
 import { LoadingTableSkeleton } from '../LoadingTableSkeleton';
+import StatusSnackbar from '../../../components/alerts/StatusSnackbar';
 
 export function UpdateDocumentForm(props) {
     let navigate = useNavigate();
@@ -13,20 +14,25 @@ export function UpdateDocumentForm(props) {
     const [isDocumentDeleted, setIsDocumentDeleted] = useState(false)
     let [document, setDocument] = useState({})
     const [open, setOpen] = useState(false);
+    const [feedbackDisplay, setFeedbackDisplay] = useState(null)
 
     const [
         updateDocument,
-        { 
+        {
             isLoading: isUpdating,
-            isSuccess: updateSuccess
+            isSuccess: updateSuccess,
+            isError: isUpdateError,
+            error: updateError
         },
     ] = useUpdateDocumentMutation()
 
     const [
         deleteDocument,
-        { 
+        {
             isLoading: isDeleting,
-            isSuccess: deleteSuccess
+            isSuccess: deleteSuccess,
+            isError: isDeleteError,
+            error: deleteError
         }
     ] = useDeleteDocumentMutation()
 
@@ -52,6 +58,64 @@ export function UpdateDocumentForm(props) {
         }
     }, [fetchedDocumentSuccess])
 
+    useEffect(() => {
+        if (isUpdating) {
+            setFeedbackDisplay(
+                <StatusSnackbar
+                    statusTitle={"Updating Document... Do Not Refresh Page"}
+                    statusType={"info"}
+                />
+            )
+        }
+    }, [isUpdating])
+
+    useEffect(() => {
+        if (isUpdateError) {
+            setFeedbackDisplay(
+                <StatusSnackbar
+                    statusTitle={"Updating Document Failed!"}
+                    errorMessage={updateError.data}
+                    statusType={"error"}
+                />
+            )
+        }
+    }, [isUpdateError])
+
+    useEffect(() => {
+        if (isDeleting) {
+            setFeedbackDisplay(
+                <StatusSnackbar
+                    statusTitle={"Deleting Document... Do Not Refresh Page"}
+                    statusType={"info"}
+                />
+            )
+        }
+    }, [isDeleting])
+
+    useEffect(() => {
+        if (isDeleteError) {
+            setFeedbackDisplay(
+                <StatusSnackbar
+                    statusTitle={"Deleting Document Failed!"}
+                    errorMessage={deleteError.data}
+                    statusType={"error"}
+                />
+            )
+        }
+    }, [isDeleteError])
+
+    useEffect(() => {
+        if (updateSuccess) {
+            navigate('/dashboard/documents?updated=true')
+        }
+    }, [updateSuccess])
+
+    useEffect(() => {
+        if (deleteSuccess) {
+            navigate('/dashboard/documents?deleted=true')
+        }
+    }, [deleteSuccess])
+
     const handleNameChange = (e) => {
         setDocument(prev => {
             return {
@@ -65,12 +129,6 @@ export function UpdateDocumentForm(props) {
         e.preventDefault()
         updateDocument(document)
     }
-
-    useEffect(() => {
-        if (updateSuccess) {
-            navigate('/dashboard/documents')
-        }
-    }, [updateSuccess])
 
     const handleDelete = async (e) => {
         const seeIfDocumentIsUsedByVolunteer = () => {
@@ -99,60 +157,57 @@ export function UpdateDocumentForm(props) {
         }
     }
 
-    useEffect(() => {
-        if (deleteSuccess) {
-            navigate('/dashboard/documents')
-        }
-    }, [deleteSuccess])
-
     if (fetchedDocumentLoading || fetchedVolunteersLoading) return (<LoadingTableSkeleton />)
 
     if (fetchedDocumentSuccess && fetchedVolunteersSuccess) {
         return (
-            <Grid container justifyContent={'center'} >
-                <AlertDialog
-                    open={open}
-                    setOpen={() => setOpen(!open)}
-                    title="Unable to Delete Document"
-                    message="Looks like this document is being used by one or more volunteers. Please remove this award from the volunteers before deleting it."
-                    closeMessage="Close"
-                />
-                <Grid item xs={12} md={4}>
-                    <Card>
-                        <Box
-                            component="form"
-                            onSubmit={handleSubmit}
-                        >
-                            <FormControl>
-                                <Grid container justifyContent={'center'} p={2} spacing={2}>
-                                    <Grid item xs={10}>
-                                        <TextField
-                                            id="name"
-                                            name="name"
-                                            label="Name"
-                                            required
-                                        size="small"
-                                            fullWidth
-                                            value={document.name}
-                                            onChange={(e) => handleNameChange(e)}
-                                        />
+            <Box>
+                <Grid container justifyContent={'center'} >
+                    <AlertDialog
+                        open={open}
+                        setOpen={() => setOpen(!open)}
+                        title="Unable to Delete Document"
+                        message="Looks like this document is being used by one or more volunteers. Please remove this award from the volunteers before deleting it."
+                        closeMessage="Close"
+                    />
+                    <Grid item xs={12} md={4}>
+                        <Card>
+                            <Box
+                                component="form"
+                                onSubmit={handleSubmit}
+                            >
+                                <FormControl>
+                                    <Grid container justifyContent={'center'} p={2} spacing={2}>
+                                        <Grid item xs={10}>
+                                            <TextField
+                                                id="name"
+                                                name="name"
+                                                label="Name"
+                                                required
+                                                size="small"
+                                                fullWidth
+                                                value={document.name}
+                                                onChange={(e) => handleNameChange(e)}
+                                            />
+                                        </Grid>
+                                        <Grid item xs={10} textAlign={'center'}>
+                                            <Button variant="outlined" type="submit">
+                                                Update Document
+                                            </Button>
+                                        </Grid>
+                                        <Grid item xs={10} textAlign={'center'}>
+                                            <Button variant="outlined" onClick={handleDelete}>
+                                                Delete Document
+                                            </Button>
+                                        </Grid>
                                     </Grid>
-                                    <Grid item xs={10} textAlign={'center'}>
-                                        <Button variant="outlined" type="submit">
-                                            Update Document
-                                        </Button>
-                                    </Grid>
-                                    <Grid item xs={10} textAlign={'center'}>
-                                        <Button variant="outlined" onClick={handleDelete}>
-                                            Delete Document
-                                        </Button>
-                                    </Grid>
-                                </Grid>
-                            </FormControl>
-                        </Box>
-                    </Card>
+                                </FormControl>
+                            </Box>
+                        </Card>
+                    </Grid>
                 </Grid>
-            </Grid >
+                {feedbackDisplay}
+            </Box>
         )
     }
 }

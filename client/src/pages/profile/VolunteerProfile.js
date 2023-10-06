@@ -5,6 +5,7 @@ import { ProfileSkeleton } from "./ProfileSkeleton"
 import { useGetAwardsQuery, useGetDocumentsQuery, useGetRolesQuery, useGetTrainingQuery, useGetUpcomingAwardsByVolunteerQuery, useGetUpcomingTrainingByVolunteerQuery, useGetVolunteerByIdQuery, useUpdateVolunteerMutation } from "../../features/api/apiSlice"
 import { EditProfileDetails } from './profileDetails/EditProfileDetails'
 import { ViewProfileDetails } from "./profileDetails/ViewProfileDetails"
+import StatusSnackbar from "../../components/alerts/StatusSnackbar"
 
 
 export function VolunteerProfile(props) {
@@ -221,11 +222,12 @@ export function VolunteerProfile(props) {
     useEffect(() => {
         if (updateSuccess) {
             setFeedbackDisplay(
-                <Snackbar open={true} autoHideDuration={6000} anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}>
-                    <Alert severity="success" sx={{ width: '100%' }} >
-                        Volunteer Saved Successfully
-                    </Alert>
-                </Snackbar>
+                <StatusSnackbar
+                    statusTitle={"Volunteer Saved Successfully"}
+                    anchorVertical={'bottom'}
+                    anchorHorizontal={'right'}
+                    statusType={"success"}
+                />
             )
             setIsEditing(false)
         }
@@ -234,11 +236,12 @@ export function VolunteerProfile(props) {
     useEffect(() => {
         if (isUpdating) {
             setFeedbackDisplay(
-                <Snackbar open={true} autoHideDuration={6000} anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}>
-                    <Alert severity="info" sx={{ width: '100%' }} >
-                        Saving Volunteer ... Do Not Refresh Page
-                    </Alert>
-                </Snackbar>
+                <StatusSnackbar
+                    statusTitle={"Saving Volunteer... Do Not Refresh Page"}
+                    anchorVertical={'bottom'}
+                    anchorHorizontal={'right'}
+                    statusType={"info"}
+                />
             )
         }
     }, [isUpdating])
@@ -246,18 +249,13 @@ export function VolunteerProfile(props) {
     useEffect(() => {
         if (updateError) {
             setFeedbackDisplay(
-                <Snackbar open={true} autoHideDuration={6000} anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}>
-                    <Alert severity="error" sx={{ width: '100%' }} >
-                        <Grid direction="row">
-                            <Grid item>
-                            Volunteer Save Failed!
-                            </Grid>
-                            <Grid item>
-                            {updateErrorData.data}
-                            </Grid>
-                        </Grid>
-                    </Alert>
-                </Snackbar>
+                <StatusSnackbar 
+                    statusTitle={"Volunteer Save Failed!"} 
+                    errorMessage={updateErrorData.data} 
+                    anchorVertical={'bottom'}
+                    anchorHorizontal={'right'}
+                    statusType={"error"}
+                />
             )
         }
     }, [updateError])

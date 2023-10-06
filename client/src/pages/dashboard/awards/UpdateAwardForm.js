@@ -5,6 +5,7 @@ import { useNavigate } from "react-router-dom";
 import AlertDialog from '../../../components/alerts/AlertDialog';
 import { useDeleteAwardMutation, useGetAwardByIdQuery, useGetVolunteersQuery, useUpdateAwardMutation } from '../../../features/api/apiSlice';
 import { LoadingTableSkeleton } from '../LoadingTableSkeleton';
+import StatusSnackbar from '../../../components/alerts/StatusSnackbar';
 
 export function UpdateAwardForm(props) {
     let navigate = useNavigate();
@@ -13,18 +14,25 @@ export function UpdateAwardForm(props) {
     const [isAwardDeleted, setIsAwardDeleted] = useState(false)
     let [award, setAward] = useState({})
     const [open, setOpen] = useState(false);
+    const [feedbackDisplay, setFeedbackDisplay] = useState(null)
 
     const [
         updateAward,
-        { isLoading: isUpdating,
-            isSuccess: updateSuccess
+        {
+            isLoading: isUpdating,
+            isSuccess: updateSuccess,
+            isError: isUpdateError,
+            error: updateError
         },
     ] = useUpdateAwardMutation()
 
     const [
         deleteAward,
-        { isLoading: isDeleting,
-            isSuccess: deleteSuccess
+        {
+            isLoading: isDeleting,
+            isSuccess: deleteSuccess,
+            isError: isDeleteError,
+            error: deleteError
         }
     ] = useDeleteAwardMutation()
 
@@ -49,6 +57,52 @@ export function UpdateAwardForm(props) {
             setAward(fetchedAward)
         }
     }, [fetchedAwardSuccess])
+
+    useEffect(() => {
+        if (isUpdating) {
+            setFeedbackDisplay(
+                <StatusSnackbar
+                    statusTitle={"Updating Award... Do Not Refresh Page"}
+                    statusType={"info"}
+                />
+            )
+        }
+    }, [isUpdating])
+
+    useEffect(() => {
+        if (isUpdateError) {
+            setFeedbackDisplay(
+                <StatusSnackbar
+                    statusTitle={"Updating Award Failed!"}
+                    errorMessage={updateError.data}
+                    statusType={"error"}
+                />
+            )
+        }
+    }, [isUpdateError])
+
+    useEffect(() => {
+        if (isDeleting) {
+            setFeedbackDisplay(
+                <StatusSnackbar
+                    statusTitle={"Deleting Award... Do Not Refresh Page"}
+                    statusType={"info"}
+                />
+            )
+        }
+    }, [isDeleting])
+
+    useEffect(() => {
+        if (isDeleteError) {
+            setFeedbackDisplay(
+                <StatusSnackbar
+                    statusTitle={"Deleting Award Failed!"}
+                    errorMessage={deleteError.data}
+                    statusType={"error"}
+                />
+            )
+        }
+    }, [isDeleteError])
 
     const handleNameChange = (e) => {
         setAward(prev => {
@@ -75,7 +129,7 @@ export function UpdateAwardForm(props) {
 
     useEffect(() => {
         if (updateSuccess) {
-            navigate('/dashboard/awards')
+            navigate('/dashboard/awards?updated=true')
         }
     }, [updateSuccess])
 
@@ -108,7 +162,7 @@ export function UpdateAwardForm(props) {
 
     useEffect(() => {
         if (deleteSuccess) {
-            navigate('/dashboard/awards')
+            navigate('/dashboard/awards?deleted=true')
         }
     }, [deleteSuccess])
 
@@ -116,63 +170,66 @@ export function UpdateAwardForm(props) {
 
     if (fetchedAwardSuccess && fetchedVolunteersSuccess) {
         return (
-            <Grid container justifyContent={'center'} >
-                <AlertDialog
-                    open={open}
-                    setOpen={() => setOpen(!open)}
-                    title="Unable to Delete Award"
-                    message="Looks like this award is being used by one or more volunteers. Please remove this award from the volunteers before deleting it."
-                    closeMessage="Close"
-                />
-                <Grid item xs={12} md={4}>
-                    <Card>
-                        <Box
-                            component="form"
-                            onSubmit={handleSubmit}
-                        >
-                            <FormControl>
-                                <Grid container justifyContent={'center'} p={2} spacing={2}>
-                                    <Grid item xs={10}>
-                                        <TextField
-                                            id="name"
-                                            name="name"
-                                            label="Name"
-                                            required
-                                            size="small"
-                                            fullWidth
-                                            value={award.name}
-                                            onChange={(e) => handleNameChange(e)}
-                                        />
+            <Box>
+                <Grid container justifyContent={'center'} >
+                    <AlertDialog
+                        open={open}
+                        setOpen={() => setOpen(!open)}
+                        title="Unable to Delete Award"
+                        message="Looks like this award is being used by one or more volunteers. Please remove this award from the volunteers before deleting it."
+                        closeMessage="Close"
+                    />
+                    <Grid item xs={12} md={4}>
+                        <Card>
+                            <Box
+                                component="form"
+                                onSubmit={handleSubmit}
+                            >
+                                <FormControl>
+                                    <Grid container justifyContent={'center'} p={2} spacing={2}>
+                                        <Grid item xs={10}>
+                                            <TextField
+                                                id="name"
+                                                name="name"
+                                                label="Name"
+                                                required
+                                                size="small"
+                                                fullWidth
+                                                value={award.name}
+                                                onChange={(e) => handleNameChange(e)}
+                                            />
+                                        </Grid>
+                                        <Grid item xs={10}>
+                                            <TextField
+                                                id="requiredServiceLength"
+                                                name="requiredServiceLength"
+                                                label="Length (Months)"
+                                                type="number"
+                                                size='small'
+                                                required
+                                                fullWidth
+                                                value={award.requiredServiceLength}
+                                                onChange={(e) => handleLengthChange(e)}
+                                            />
+                                        </Grid>
+                                        <Grid item xs={10} sx={{ textAlign: 'center' }}>
+                                            <Button variant="outlined" type="submit">
+                                                Update Award
+                                            </Button>
+                                        </Grid>
+                                        <Grid item xs={10} sx={{ textAlign: 'center' }}>
+                                            <Button variant="outlined" onClick={handleDelete}>
+                                                Delete Award
+                                            </Button>
+                                        </Grid>
                                     </Grid>
-                                    <Grid item xs={10}>
-                                        <TextField
-                                            id="requiredServiceLength"
-                                            name="requiredServiceLength"
-                                            label="Length (Months)"
-                                            type="number"
-                                            size='small'
-                                            required
-                                            fullWidth
-                                            value={award.requiredServiceLength}
-                                            onChange={(e) => handleLengthChange(e)}
-                                        />
-                                    </Grid>
-                                    <Grid item xs={10} sx={{ textAlign: 'center' }}>
-                                        <Button variant="outlined" type="submit">
-                                            Update Award
-                                        </Button>
-                                    </Grid>
-                                    <Grid item xs={10} sx={{ textAlign: 'center' }}>
-                                        <Button variant="outlined" onClick={handleDelete}>
-                                            Delete Award
-                                        </Button>
-                                    </Grid>
-                                </Grid>
-                            </FormControl>
-                        </Box>
-                    </Card>
+                                </FormControl>
+                            </Box>
+                        </Card>
+                    </Grid>
                 </Grid>
-            </Grid >
+                {feedbackDisplay}
+            </Box>
         )
     }
 }
