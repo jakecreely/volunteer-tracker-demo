@@ -15,10 +15,10 @@ export function DocumentCard(props) {
     }
 
     return (
-        <Grid item xs={6} >
             <FormControlLabel
                 label={props.document.name}
                 labelPlacement={'end'}
+                disabled={props.isArchived}
                 control={
                     <Checkbox
                         checked={props.foundDocument ? props.foundDocument.isProvided : false}
@@ -28,6 +28,5 @@ export function DocumentCard(props) {
                     />
                 }
             />
-        </Grid>
     )
 }

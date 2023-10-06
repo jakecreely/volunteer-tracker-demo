@@ -43,11 +43,11 @@ export const apiSlice = createApi({
             providesTags: ['Volunteer', 'Training']
         }),
         getUpcomingAwardsByVolunteer: builder.query({
-            query: (id, days) => `/volunteers/${id}/awards/upcoming/${days}`,
+            query: ({id, days}) => `/volunteers/${id}/awards/upcoming/${days}`,
             providesTags: ['Volunteer', 'Award']
         }),
         getUpcomingTrainingByVolunteer: builder.query({
-            query: (id, days) => `/volunteers/${id}/training/upcoming/${days}`,
+            query: ({id, days}) => `/volunteers/${id}/training/upcoming/${days}`,
             providesTags: ['Volunteer', 'Training']
         }),
         updateAllVolunteerTraining: builder.mutation({
