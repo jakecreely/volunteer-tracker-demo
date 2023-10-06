@@ -290,7 +290,7 @@ volunteerController.importVolunteers = async function (csvFile) {
 // Throw errors if certain fields are missing
 volunteerController.createVolunteerFromData = async function (volunteer) {
     const startOfAwardsIndex = 9
-    const endOfAwardsIndex = 29 // The start of the last award for that volunteer
+    const endOfAwardsIndex = 33 // The start of the last award for that volunteer
     // Start of each award is 4 indexes after the start of the previous award
     // 'Acheived Date' is on the start of each award
     // 'Given Date' is 3 index after the start of each award
@@ -301,10 +301,11 @@ volunteerController.createVolunteerFromData = async function (volunteer) {
     const photoConsentIndex = 6
     const inductionIndex = 7
 
-    const foodHygieneIndex = 33
-    const naloxoneIndex = 34
-    const safegaurdingTrainingIndex = 35
-    const firstAidTrainingIndex = 36
+    const foodHygieneLvl2Index = 37
+    const foodHygieneLvl3Index = 38
+    const naloxoneIndex = 39
+    const safegaurdingTrainingIndex = 40
+    const firstAidTrainingIndex = 41
 
     let errors = []
 
@@ -528,28 +529,56 @@ volunteerController.createVolunteerFromData = async function (volunteer) {
         // Training
         newVolunteer.training = []
 
-        const foodHygieneDoc = await Training.findOne({ name: 'Food Hygiene' })
-        if (!foodHygieneDoc) {
-            throw createHttpError(404, 'Food Hygiene Training Document Not Found')
+        const foodHygieneLvl2Doc = await Training.findOne({ name: 'Food Hygiene Lvl 2' })
+        if (!foodHygieneLvl2Doc) {
+            throw createHttpError(404, 'Food Hygiene Lvl 2 Training Document Not Found')
         } else {
-            if (volunteer[foodHygieneIndex] !== '') {
-                if (!moment(volunteer[foodHygieneIndex], 'DD-MM-YYYY').isValid()) {
+            if (volunteer[foodHygieneLvl2Index] !== '') {
+                if (!moment(volunteer[foodHygieneLvl2Index], 'DD-MM-YYYY').isValid()) {
                     errors.push({
-                        message: `(Food Hygiene) ${volunteer[foodHygieneIndex]} is an invalid training date. Check it is in the format DD/MM/YYYY`,
+                        message: `(Food Hygiene Lvl2) ${volunteer[foodHygieneLvl2Index]} is an invalid training date. Check it is in the format DD/MM/YYYY`,
                         type: 'formatError',
                         field: 'Food Hygiene'
                     })
                     newVolunteer.training.push({
-                        trainingId: foodHygieneDoc._id,
-                        name: foodHygieneDoc.name,
+                        trainingId: foodHygieneLvl2Doc._id,
+                        name: foodHygieneLvl2Doc.name,
                         completedOn: null,
                         needsRetraining: false
                     })
                 } else {
                     newVolunteer.training.push({
-                        trainingId: foodHygieneDoc._id,
-                        name: foodHygieneDoc.name,
-                        completedOn: moment.utc(volunteer[foodHygieneIndex], 'DD-MM-YYYY').startOf('day'),
+                        trainingId: foodHygieneLvl2Doc._id,
+                        name: foodHygieneLvl2Doc.name,
+                        completedOn: moment.utc(volunteer[foodHygieneLvl2Index], 'DD-MM-YYYY').startOf('day'),
+                        needsRetraining: false
+                    })
+                }
+            }
+        }
+
+        const foodHygieneLvl3Doc = await Training.findOne({ name: 'Food Hygiene Lvl 3' })
+        if (!foodHygieneLvl3Doc) {
+            throw createHttpError(404, 'Food Hygiene Lvl 3 Training Document Not Found')
+        } else {
+            if (volunteer[foodHygieneLvl3Index] !== '') {
+                if (!moment(volunteer[foodHygieneLvl3Index], 'DD-MM-YYYY').isValid()) {
+                    errors.push({
+                        message: `(Food Hygiene Lvl 3) ${volunteer[foodHygieneLvl3Index]} is an invalid training date. Check it is in the format DD/MM/YYYY`,
+                        type: 'formatError',
+                        field: 'Food Hygiene'
+                    })
+                    newVolunteer.training.push({
+                        trainingId: foodHygieneLvl3Doc._id,
+                        name: foodHygieneLvl3Doc.name,
+                        completedOn: null,
+                        needsRetraining: false
+                    })
+                } else {
+                    newVolunteer.training.push({
+                        trainingId: foodHygieneLvl3Doc._id,
+                        name: foodHygieneLvl3Doc.name,
+                        completedOn: moment.utc(volunteer[foodHygieneLvl3Index], 'DD-MM-YYYY').startOf('day'),
                         needsRetraining: false
                     })
                 }
