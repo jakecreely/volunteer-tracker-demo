@@ -6,8 +6,16 @@ import { UpdateContainer } from '../UpdateContainer';
 import TrainingCard from '../training/TrainingCard';
 import AwardCard from '../awards/AwardCard';
 import DocumentCard from '../documents/DocumentCard';
+import { useSearchParams } from 'react-router-dom';
+import { useEffect } from 'react';
 
 export function OverviewContent(props) {
+
+  const [searchParams, setSearchParams] = useSearchParams()
+
+  useEffect(() => {
+    setSearchParams({ daysAhead: props.filterTime })
+  }, [props.filterTime])
 
     return (
       <Container maxWidth="lg" sx={{ mt: 3, mb: 4 }}>

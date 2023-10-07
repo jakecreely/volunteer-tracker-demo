@@ -46,7 +46,7 @@ export function DisplayDocumentCard() {
     }, [searchParams])
 
     if (fetchedDocumentsLoading) return (<LoadingTableSkeleton />)
-    if (fetchedDocumentsError) return (<div>Error! Could not fetch documents.</div>)
+    if (fetchedDocumentsError) return (<div>Error fetching documents. Please try again later.</div>)
 
     if (fetchedDocumentsSuccess && fetchedDocuments.length > 0) {
         return (

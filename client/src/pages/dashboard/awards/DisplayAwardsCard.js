@@ -51,13 +51,13 @@ export function DisplayAwardCard(props) {
         )
     }
 
-    if (fetchedAwardsError) return (<div>Error! Could not fetch awards.</div>)
+    if (fetchedAwardsError) return (<div>Error fetching awards. Please try again later.</div>)
 
     if (fetchedAwardsSuccess && fetchedAwards.length > 0) {
         return (
             <Box>
                 <Grid container justifyContent={'center'}>
-                    <Grid item xs={12} md={6} lg={4}>
+                    <Grid item xs={12} md={6} lg={5}>
                         <AwardTable awards={fetchedAwards} />
                     </Grid>
                 </Grid>

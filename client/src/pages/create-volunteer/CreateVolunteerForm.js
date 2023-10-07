@@ -320,7 +320,9 @@ export function CreateVolunteerForm(props) {
     }
 
     if (fetchedAwardsLoading || fetchedRolesLoading || fetchedTrainingLoading || fetchedDocumentsLoading) {
-        return <ProfileSkeleton />
+        return (<Box maxWidth="md" sx={{ m: 2, p: 3, margin: "auto" }}>
+            <ProfileSkeleton />
+        </Box>)
     } else {
         return (
             <Box maxWidth="md" component="form" sx={{ m: 2, p: 3, margin: "auto" }} onSubmit={(e) => handleSubmit(e)}>

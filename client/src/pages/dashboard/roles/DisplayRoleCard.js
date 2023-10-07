@@ -47,7 +47,7 @@ export function DisplayRoleCard() {
     }, [searchParams])
 
     if (fetchedRolesLoading) return (<LoadingTableSkeleton />)
-    if (fetchedRolesError) return (<div>Error! Could not fetch roles.</div>)
+    if (fetchedRolesError) return (<div>Error fetching roles. Please try again later.</div>)
 
     if (fetchedRolesSuccess && fetchedRoles.length > 0) {
         return (

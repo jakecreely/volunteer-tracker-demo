@@ -248,7 +248,7 @@ export function UpdateTrainingForm(props) {
                                         </Grid>
                                         <Grid item xs={10}>
                                             <FormControl fullWidth>
-                                                <InputLabel id="excludedRoles" size="small">Excluded Roles</InputLabel>
+                                                <InputLabel id="excludedRoles" size="small">Roles Excluded From Training</InputLabel>
                                                 <Select
                                                     multiple
                                                     id="excludedRoles"
@@ -257,7 +257,7 @@ export function UpdateTrainingForm(props) {
                                                     value={selectedExcludedRoles}
                                                     onChange={(e) => handleExcludedRolesChange(e)}
                                                     size="small"
-                                                    label="Excluded Roles"
+                                                    label="Roles Excluded From Training"
                                                     displayEmpty
                                                     renderValue={(selected) => <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
                                                         {selected.map((value, index) => {

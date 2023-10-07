@@ -189,7 +189,7 @@ export default function DocumentCard(props) {
                             }
                         </Grid>
                         <Grid item>
-                            <ResetButton handleReset={() => handleReset()} />
+                            {!fetchedDocumentsError && <ResetButton handleReset={() => handleReset()} />}
                         </Grid>
                     </Grid>
                     {outstandingDocumentsSuccess ? 
@@ -205,7 +205,7 @@ export default function DocumentCard(props) {
                         : <UpcomingEmpty message="No documents outstanding" />
                         )
                         : outstandingDocumentsError ?
-                        "No Document Added. Please add a document in the Documents page." :
+                        "Error fetching documents. Please try again later." :
                         <LoadingTableSkeleton />
                     }
                 </Collapse>

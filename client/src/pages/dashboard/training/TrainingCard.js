@@ -166,7 +166,7 @@ export default function TrainingCard(props) {
                             }
                         </Grid>
                         <Grid item>
-                            <ResetButton handleReset={() => handleReset()} />
+                            {!fetchedTrainingError && <ResetButton handleReset={() => handleReset()} />}
                         </Grid>
                     </Grid>
                     {upcomingTrainingSuccess ?
@@ -182,7 +182,7 @@ export default function TrainingCard(props) {
                         : <UpcomingEmpty message="No training upcoming in the given timeframe" />
                         )
                         : upcomingTrainingError ?
-                        "No Training Added. Please add training in the Training page." :
+                        "Error fetching upcoming training. Please try again later." :
                         <LoadingTableSkeleton />
                     }
                 </Collapse>

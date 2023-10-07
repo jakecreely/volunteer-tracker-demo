@@ -19,7 +19,7 @@ export function TrainingTable(props) {
           <TableRow>
             <TableCell>Name</TableCell>
             <TableCell>Length (Years)</TableCell>
-            <TableCell>Excluded Roles</TableCell>
+            <TableCell>Roles Excluded From Training</TableCell>
             <TableCell align="right">
               <Button variant="outlined" size="small" onClick={() => navigate("/dashboard/training/create")}>
                 Create Training

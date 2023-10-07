@@ -113,7 +113,7 @@ export function VolunteerContainer(props) {
     })
 
     if (volunteerError || roleError) {
-        return <div>Error! Could not fetch volunteers.</div>
+        return <Box p={3}>Error fetching volunteers. Please try again later.</Box>
     }
 
     if (volunteerLoading || roleLoading) {

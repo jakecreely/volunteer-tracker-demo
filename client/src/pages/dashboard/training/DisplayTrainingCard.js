@@ -46,7 +46,7 @@ export function DisplayTrainingCard() {
     }, [searchParams])
 
     if (fetchedTrainingLoading) return (<LoadingTableSkeleton />)
-    if (fetchedTrainingError) return (<div>Error! Could not fetch training.</div>)
+    if (fetchedTrainingError) return (<div>Error fetching training. Please try again later.</div>)
 
     if (fetchedTrainingSuccess && fetchedTraining.length > 0) {
         return (

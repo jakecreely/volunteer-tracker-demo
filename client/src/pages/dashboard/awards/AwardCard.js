@@ -230,7 +230,7 @@ export default function AwardCard(props) {
                             }
                         </Grid>
                         <Grid item>
-                            <ResetButton handleReset={() => handleReset()} />
+                            {!fetchedAwardError && <ResetButton handleReset={() => handleReset()} />}
                         </Grid>
                     </Grid>
                     {upcomingAwardsSuccess ?
@@ -246,7 +246,7 @@ export default function AwardCard(props) {
                         : <UpcomingEmpty message="No awards upcoming in the given timeframe" />
                         )
                         : upcomingAwardError ?
-                        "No Awards Added. Please add awards in the Awards page" :
+                        "Error fetching upcoming awards. Please try again later." :
                         <LoadingTableSkeleton />
                     }
                 </Collapse>

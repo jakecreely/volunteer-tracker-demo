@@ -133,9 +133,9 @@ function DashboardContent(props) {
         </Toolbar>
         <Divider />
         <List component="nav">
-          <SidebarMenu />
+          <SidebarMenu isOpen={open} />
           <Divider sx={{ my: 1 }} />
-          <SecondarySidebarMenu />
+          <SecondarySidebarMenu isOpen={open}/>
         </List>
       </Drawer>
       <Box

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Routes, Route, Navigate } from "react-router-dom";
+import { Routes, Route, Navigate, useSearchParams } from "react-router-dom";
 import Dashboard from './pages/dashboard/Dashboard'
 import { NotFoundPage } from './pages/NotFoundPage';
 import { Card, Grid, LinearProgress } from '@mui/material';
@@ -10,8 +10,17 @@ export function Application() {
 
   const { getAccessTokenSilently } = useAuth0();
   const [birthdayLength, setBirthdayLength] = useState(31)
-  const [filterTime, setFilterTime] = useState(30)
+  const defaultFilterTime = 30
+  const [filterTime, setFilterTime] = useState(defaultFilterTime)
   const { isAuthenticated, isLoading } = useAuth0();
+
+  const [searchParams, setSearchParams] = useSearchParams()
+
+  useEffect(() => {
+    if (searchParams.get('daysAhead')) {
+      setFilterTime(searchParams.get('daysAhead'))
+    }
+  }, [searchParams])
 
   // This is the function that is called when the user changes the number of days to show in the birthday list
   const handleBirthdaySubmit = (e) => {

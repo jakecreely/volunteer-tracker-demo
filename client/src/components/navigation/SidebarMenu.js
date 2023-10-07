@@ -9,49 +9,41 @@ import WorkIcon from '@mui/icons-material/Work';
 import AssignmentIcon from '@mui/icons-material/Assignment';
 import EmojiEventsIcon from '@mui/icons-material/EmojiEvents';
 import { useNavigate } from 'react-router-dom';
+import { Tooltip } from '@mui/material';
 
-export function SidebarMenu() {
+export function SidebarMenu(props) {
 
   const navigate = useNavigate()
 
-  return (
-  <React.Fragment>
-    <ListItemButton onClick={() => navigate('/dashboard/overview')}>
-      <ListItemIcon>
-        <DashboardIcon />
-      </ListItemIcon>
-      <ListItemText primary={"Dashboard"}/>
-    </ListItemButton>
-    <ListItemButton onClick={() => navigate('/dashboard/training')}>
-      <ListItemIcon>
-        <SchoolIcon />
-      </ListItemIcon>
-      <ListItemText primary={"Training"} />
-    </ListItemButton>
-    <ListItemButton onClick={() => navigate('/dashboard/awards')}>
-      <ListItemIcon>
-        <EmojiEventsIcon />
-      </ListItemIcon>
-      <ListItemText primary={"Awards"} />
-    </ListItemButton>
-    <ListItemButton onClick={() => navigate('/dashboard/documents')}>
-      <ListItemIcon>
-        <AssignmentIcon />
-      </ListItemIcon>
-      <ListItemText primary={"Documents"} />
-    </ListItemButton>
-    <ListItemButton onClick={() => navigate('/dashboard/roles')}>
-      <ListItemIcon>
-        <WorkIcon />
-      </ListItemIcon>
-      <ListItemText primary={"Roles"} />
-    </ListItemButton>
-    <ListItemButton onClick={() => navigate('/dashboard/volunteers')}>
-      <ListItemIcon>
-        <PeopleIcon />
-      </ListItemIcon>
-      <ListItemText primary={"Volunteers"} />
-    </ListItemButton>
+  const listSection = (isOpen, title, icon, navigationUrl) => {return (isOpen ? (
+    <React.Fragment>
+      <ListItemButton onClick={() => navigate(navigationUrl)}>
+        <ListItemIcon>
+          {icon} 
+        </ListItemIcon>
+        <ListItemText primary={title} />
+      </ListItemButton>
+    </React.Fragment>
+  ) : <React.Fragment>
+    <Tooltip title={title} placement="right">
+      <ListItemButton onClick={() => navigate(navigationUrl)}>
+        <ListItemIcon>
+          {icon}
+        </ListItemIcon>
+        <ListItemText primary={title} />
+      </ListItemButton>
+    </Tooltip>
   </React.Fragment>
+  )}
+
+  return (
+    <React.Fragment>
+      {listSection(props.isOpen, "Dashboard", <DashboardIcon/>, "/dashboard/overview")}
+      {listSection(props.isOpen, "Training", <SchoolIcon/>, "/dashboard/training")}
+      {listSection(props.isOpen, "Awards", <EmojiEventsIcon/>, "/dashboard/awards")}
+      {listSection(props.isOpen, "Documents", <AssignmentIcon/>, "/dashboard/documents")}
+      {listSection(props.isOpen, "Roles", <WorkIcon/>, "/dashboard/roles")}
+      {listSection(props.isOpen, "Volunteers", <PeopleIcon/>, "/dashboard/volunteers")}
+    </React.Fragment>
   )
 }
