@@ -1,4 +1,5 @@
 import { Button, Card, CardContent, Checkbox, FormControlLabel, Grid, TextField, Typography } from "@mui/material"
+import { formatDate } from "../../../utils/dateUtils";
 
 export function TrainingCard(props) {
 
@@ -52,7 +53,7 @@ export function TrainingCard(props) {
                                 type="date"
                                 name="completedOn"
                                 helperText="Date Completed"
-                                value={moment(props.training.completedOn).format('YYYY-MM-DD')}
+                                value={formatDate(props.training.completedOn)}
                                 size="small"
                                 id={props.training.name}
                                 {...getPropsBasedOnEditValue(props.edit)}

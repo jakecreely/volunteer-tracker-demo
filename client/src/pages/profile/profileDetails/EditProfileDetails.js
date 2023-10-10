@@ -137,9 +137,7 @@ export function EditProfileDetails(props) {
                         >
                             {fetchedRolesSuccess && fetchedRoles.map((role) => {
                                 return (
-                                    <MenuItem value={role.name}>
-                                        {role.name}
-                                    </MenuItem>
+                                    <MenuItem value={role.name} key={role._id}>{role.name}</MenuItem>
                                 )
                             })}
                         </Select>
@@ -227,7 +225,7 @@ export function EditProfileDetails(props) {
                             }}
                         >
                             {fetchedAwardsSuccess && fetchedAwards.map(award => {
-                                return <MenuItem value={award.name}>{award.name}</MenuItem>
+                                return <MenuItem value={award.name} key={award._id}>{award.name}</MenuItem>
                             })}
                         </Select>
                     </FormControl>
@@ -235,7 +233,7 @@ export function EditProfileDetails(props) {
                     <Grid container spacing={3} sx={{ marginTop: -1 }}>
                         {filteredAwards.map(awardElem => {
                             return (
-                                <Grid item xs={12} sm={6} md={4} lg={4}>
+                                <Grid item xs={12} sm={6} md={4} lg={4} key={awardElem.awardId}>
                                     <AwardCard
                                         award={awardElem}
                                         isArchived={props.editedVolunteer.isArchived}
@@ -247,7 +245,7 @@ export function EditProfileDetails(props) {
                         })}
                         {props.upcomingAwards.map(awardElem => {
                             return (
-                                <Grid item xs={12} sm={6} md={4} lg={4}>
+                                <Grid item xs={12} sm={6} md={4} lg={4} key={awardElem.awardId}>
                                     <AwardCard
                                         award={awardElem}
                                         isArchived={props.editedVolunteer.isArchived}
@@ -290,7 +288,7 @@ export function EditProfileDetails(props) {
                             }}
                         >
                             {fetchedTrainingSuccess && fetchedTraining.map((training) => {
-                                return <MenuItem value={training.name}>{training.name}</MenuItem>
+                                return <MenuItem value={training.name} key={training._id}>{training.name}</MenuItem>
                             })}
                         </Select>
                     </FormControl>
@@ -301,7 +299,7 @@ export function EditProfileDetails(props) {
                                 return elem.trainingId === trainingElem.trainingId
                             })
                             return (
-                                <Grid item xs={6}>
+                                <Grid item xs={6} key={trainingElem.trainingId}>
                                     <TrainingCard
                                         training={trainingElem}
                                         isArchived={props.editedVolunteer.isArchived}
@@ -314,7 +312,7 @@ export function EditProfileDetails(props) {
                         })}
                         {props.missingTraining.map((trainingElem) => {
                             return (
-                                <Grid item xs={6}>
+                                <Grid item xs={6} key={trainingElem.trainingId}>
                                     <TrainingCard
                                         training={trainingElem}
                                         isArchived={props.editedVolunteer.isArchived}

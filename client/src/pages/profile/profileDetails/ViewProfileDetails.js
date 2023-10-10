@@ -5,6 +5,7 @@ import { useGetAwardsQuery, useGetDocumentsQuery, useGetRolesQuery, useGetTraini
 import { AwardCard } from '../detailCards/AwardDetailCard';
 import { TrainingCard } from '../detailCards/TrainingDetailCard';
 import { DocumentCard } from '../detailCards/DocumentDetailCard';
+import { formatDate } from '../../../utils/dateUtils';
 const moment = require('moment')
 
 export function ViewProfileDetails(props) {
@@ -76,7 +77,7 @@ export function ViewProfileDetails(props) {
                         fullWidth
                         type="date"
                         id="birthday"
-                        value={moment(props.volunteer.birthday).format('YYYY-MM-DD')}
+                        value={formatDate(props.volunteer.birthday)}
                         label={"Birthday"}
                         InputProps={{
                             readOnly: true
@@ -91,7 +92,7 @@ export function ViewProfileDetails(props) {
                         fullWidth
                         type="date"
                         id="startDate"
-                        value={moment(props.volunteer.startDate).format('YYYY-MM-DD')}
+                        value={formatDate(props.volunteer.startDate)}
                         label={"Start Date"}
                         InputProps={{
                             readOnly: true
@@ -136,7 +137,7 @@ export function ViewProfileDetails(props) {
                         >
                             {fetchedRolesSuccess && fetchedRoles.map((role) => {
                                 return (
-                                    <MenuItem value={role.name}>
+                                    <MenuItem value={role.name} key={role.name}>
                                         {role.name}
                                     </MenuItem>
                                 )
@@ -211,7 +212,7 @@ export function ViewProfileDetails(props) {
                             }}
                         >
                             {fetchedAwardsSuccess && fetchedAwards.map(award => {
-                                return <MenuItem value={award.name}>{award.name}</MenuItem>
+                                return <MenuItem key={award.name} value={award.name}>{award.name}</MenuItem>
                             })}
                         </Select>
                     </FormControl>
@@ -219,7 +220,7 @@ export function ViewProfileDetails(props) {
                     <Grid container spacing={3} sx={{ marginTop: -1 }}>
                         {props.volunteer.awards.map(awardElem => {
                             return (
-                                <Grid item xs={12} sm={6} md={4} lg={4}>
+                                <Grid item xs={12} sm={6} md={4} lg={4} key={awardElem.awardId}>
                                     <AwardCard
                                         award={awardElem}
                                         isArchived={props.volunteer.isArchived}
@@ -230,7 +231,7 @@ export function ViewProfileDetails(props) {
                         })}
                         {props.upcomingAwards.map(awardElem => {
                             return (
-                                <Grid item xs={12} sm={6} md={4} lg={4}>
+                                <Grid item xs={12} sm={6} md={4} lg={4} key={awardElem.awardId}>
                                     <AwardCard
                                         isUpcoming={true}
                                         award={awardElem}
@@ -275,7 +276,7 @@ export function ViewProfileDetails(props) {
                             }}
                         >
                             {fetchedTrainingSuccess && fetchedTraining.map((training) => {
-                                return <MenuItem value={training.name}>{training.name}</MenuItem>
+                                return <MenuItem value={training.name} key={training._id}>{training.name}</MenuItem>
                             })}
                         </Select>
                     </FormControl>
@@ -286,7 +287,7 @@ export function ViewProfileDetails(props) {
                                 return elem.trainingId === trainingElem.trainingId
                             })
                             return (
-                                <Grid item xs={6}>
+                                <Grid item xs={6} key={trainingElem.trainingId}>
                                     <TrainingCard
                                         training={trainingElem}
                                         isArchived={props.volunteer.isArchived}
@@ -298,7 +299,7 @@ export function ViewProfileDetails(props) {
                         })}
                         {props.missingTraining.map((trainingElem) => {
                             return (
-                                <Grid item xs={6}>
+                                <Grid item xs={6} key={trainingElem.trainingId}>
                                     <TrainingCard
                                         training={trainingElem}
                                         isArchived={props.volunteer.isArchived}

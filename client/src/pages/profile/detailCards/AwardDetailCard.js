@@ -1,9 +1,7 @@
 import { Button, Card, CardContent, Checkbox, FormControlLabel, Grid, TextField, Typography } from "@mui/material"
+import { formatDate } from "../../../utils/dateUtils";
 
 export function AwardCard(props) {
-
-  const moment = require('moment');
-
   const getEditProps = (edit) => {
     if (edit) {
       return {
@@ -23,7 +21,7 @@ export function AwardCard(props) {
     helperText="Date Given"
     name="givenDate"
     id={props.award.name}
-    value={moment(props.award.givenDate).format('YYYY-MM-DD')}
+    value={formatDate(props.award.givenDate)}
     size="small"
     disabled={props.isArchived || props.isUpcoming}
     {...getEditProps(props.edit)}
@@ -61,7 +59,7 @@ export function AwardCard(props) {
               name="achievedDate"
               required
               id={props.award.name}
-              value={moment(props.award.achievedDate).format('YYYY-MM-DD')}
+              value={formatDate(props.award.achievedDate)}
               size="small"
               disabled={props.isArchived || props.isUpcoming}
               {...getEditProps(props.edit)}

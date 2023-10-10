@@ -386,9 +386,9 @@ volunteerController.createVolunteerFromData = async function (volunteer) {
         newVolunteer.documents = []
 
         const referenceCheckOneDoc = await Document.findOne({ name: 'Reference Check One' })
-        const referenceCheckTwoDoc = await Document.findOne({ name: 'Reference Check One' })
+        const referenceCheckTwoDoc = await Document.findOne({ name: 'Reference Check Two' })
         const photoConsentDoc = await Document.findOne({ name: 'Photo Consent' })
-        const inductionDoc = await Document.findOne({ name: 'Photo Consent' })
+        const inductionDoc = await Document.findOne({ name: 'Induction' })
 
         if (!referenceCheckOneDoc) {
             throw createHttpError(404, 'Reference Check One Document Not Found')

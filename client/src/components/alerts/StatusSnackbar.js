@@ -4,7 +4,7 @@ export default function StatusSnackbar(props) {
     return (
         <Snackbar open={true} autoHideDuration={6000} anchorOrigin={{ vertical: "bottom", horizontal: "right" }}>
             <Alert severity={props.statusType} sx={{ width: '100%' }} >
-                <Grid direction="row">
+                <Grid container direction="row">
                     <Grid item>
                         {props.statusTitle}
                     </Grid>

@@ -188,9 +188,7 @@ function DashboardContent(props) {
           }}
         >
           <Container>
-            <Typography variant="body2" color="text.secondary" align="center">
               <Copyright />
-            </Typography>
           </Container>
         </Box>
       </Box>
