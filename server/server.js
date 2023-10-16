@@ -21,6 +21,7 @@ const roleRoutes = require('./routes/roleRoutes')
 const documentRoutes = require('./routes/documentRoutes');
 const { default: axios } = require("axios");
 const { auth } = require("express-oauth2-jwt-bearer");
+const { startBackup } = require("./utils/schedule_scripts");
 const env = process.env.NODE_ENV || 'development';
 if (env !== 'production') { // This was being loaded twice in hosting, the second time would be undefined
   dotenv.config({ path: `./.env.${env}` });
@@ -44,6 +45,8 @@ const setupServer = () => {
     connection = app.listen(process.env.PORT || 8080, () =>
       console.log(`Server running on port ${process.env.PORT}!`),
     );
+
+    startBackup()
 
     app.use('/volunteers', volunteerRoutes);
     app.use('/training', trainingRoutes);
