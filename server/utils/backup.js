@@ -15,7 +15,7 @@ async function performBackup(connection_url) {
         const sourceDocumentsCollection = sourceDB.collection('documents'); // Name of your production collection
         const sourceRolesCollection = sourceDB.collection('roles'); // Name of your production collection
 
-        const timestamp = moment().tz('Europe/London').format('DD-MM-YYYY-HH:mm:ss') // Generate a timestamp for uniqueness - UK time
+        const timestamp = moment().format('DD-MM-YYYY-HH:mm:ss') // Generate a timestamp for uniqueness - UK time
         const backupDBName = `backup_${timestamp}`;
 
         const backupDB = client.db(backupDBName); // Name of the new backup database
