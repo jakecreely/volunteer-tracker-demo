@@ -1,13 +1,44 @@
 const cron = require('node-cron');
 const performBackup = require('./backup');
 const sendUpdateEmail = require('./email');
+const { default: axios } = require('axios');
+const { findUpcomingAwards, findUpcomingTraining, findOutstandingDocuments } = require('../controllers/volunteerController');
+const { find } = require('../models/Volunteer');
+const Volunteer = require('../models/Volunteer');
 
 let backupTask = cron.schedule('* * * * *', async () => { // Run every hour
-  await performBackup(process.env.CONNECTION_URL);
+    await performBackup(process.env.CONNECTION_URL);
 });
 
 let updateEmailTask = cron.schedule('* * * * *', async () => { // Run every hour
-  await sendUpdateEmail();
+    // Get Mailing List - email and name
+    const days = 30
+
+    const upcomingAwards = await findUpcomingAwards(days)
+    let noOfAwards = 0
+    upcomingAwards.forEach(volunteer => {
+        if (volunteer.upcomingAwards.length > 0 || volunteer.awardsNotGiven.length > 0) {
+            noOfAwards += 1
+        }
+    })
+
+    const upcomingTraining = await findUpcomingTraining(days)
+    let noOfTraining = 0
+    upcomingTraining.forEach(volunteer => {
+        if (volunteer.missingTraining.length > 0 || volunteer.overdueTraining.length > 0) {
+            noOfTraining += 1
+        }
+    })
+
+    const outstandingDocument = await findOutstandingDocuments()
+    let noOfDocuments = 0
+    outstandingDocument.forEach(volunteer => {
+        if (volunteer.outstandingDocuments.length > 0 || volunteer.missingDocuments.length > 0) {
+            noOfDocuments += 1
+        }
+    })
+
+    await sendUpdateEmail("Jake", days, noOfAwards, noOfTraining, noOfDocuments);
 });
 
 // Configurate AWS
@@ -18,11 +49,11 @@ let updateEmailTask = cron.schedule('* * * * *', async () => { // Run every hour
 
 //  https://www.getvero.com/templates/product-summary/ - MJML Template
 
-module.exports = { 
-  startBackup: () => {
-    backupTask.start()
-  },
-  startEmailTask: () => {
-    updateEmailTask.start()
-  }
+module.exports = {
+    startBackup: () => {
+        backupTask.start()
+    },
+    startEmailTask: () => {
+        updateEmailTask.start()
+    }
 };

@@ -15,7 +15,7 @@
     <mj-section background-color="#ffffff" padding="40px">
       <mj-group>
         <mj-column padding="0">
-          <mj-image align="left" padding-bottom="0px" padding-left="0px" padding-right="0px" padding-top="0px" padding="0px" src="https://getvero.s3.amazonaws.com/uploads%2F6f361cb8c6e0b33c89cae59a1d3f944a%2Ffullsize%2Fd533a522-27b5-4577-a335-74c7fb903d50-monaco%402x.png" width="123px"></mj-image>
+          <mj-image align="left" padding-bottom="0px" padding-left="0px" padding-right="0px" padding-top="0px" padding="0px" src="https://matthewshouse.org.uk/wp-content/uploads/2023/07/Matthews-house-icon.png" width="100px"></mj-image>
         </mj-column>
       </mj-group>
     </mj-section>
@@ -68,7 +68,7 @@
     </mj-section>
     <mj-section background-color="#ffffff" padding-bottom="0px" padding-left="40px" padding-right="40px" padding-top="30px" padding="40px">
       <mj-column padding="0">
-        <mj-button background-color="#2d2d7e" border-radius="40px" font-size="18px" line-height="1.5" padding="0px" width="100%">
+        <mj-button background-color="#2d2d7e" border-radius="40px" font-size="18px" line-height="1.5" padding="0px" width="100%" href="https://mh-volunteer-tracker.up.railway.app/dashboard/overview">
           <strong>View dashboard</strong>
         </mj-button>
       </mj-column>
@@ -76,14 +76,15 @@
     <mj-section background-color="#ffffff" padding-bottom="5px" padding-left="30px" padding-right="30px" padding-top="30px" padding="30px">
       <mj-column padding="0">
         <mj-text color="#2B2D42" font-size="20px" line-height="1.5" padding="10px">
-          <strong>Matthew's House</strong>
+          <strong>Matthew's House Volunteer Management System</strong>
         </mj-text>
       </mj-column>
     </mj-section>
     <mj-section background-color="#fff" padding-bottom="30px" padding-left="30px" padding-right="30px" padding-top="0px" padding="30px">
       <mj-column padding="0">
         <mj-text color="#2B2D42" font-size="12px" line-height="1.5" padding="10px">
-          Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.<br /><br />Proident, sunt in culpa unsubscribe
+          If you would like to be removed from the mailing list, please contact 
+                      <mj-link color="#ffffff" href="_blank">jakecreely@gmail.com</mj-link>
         </mj-text>
       </mj-column>
     </mj-section>

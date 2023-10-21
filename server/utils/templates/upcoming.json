@@ -1,0 +1,8 @@
+{
+  "Template": {
+    "TemplateName": "mh-upcoming",
+    "SubjectPart": "Upcoming Volunteer Information",
+    "TextPart": "%text%",
+    "HtmlPart": "%html%"
+  }
+}
