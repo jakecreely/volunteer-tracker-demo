@@ -5,6 +5,7 @@ const { default: axios } = require('axios');
 const { findUpcomingAwards, findUpcomingTraining, findOutstandingDocuments } = require('../controllers/volunteerController');
 const { find } = require('../models/Volunteer');
 const Volunteer = require('../models/Volunteer');
+const mailingListController = require('../controllers/mailingListController');
 
 let backupTask = cron.schedule('* * * * *', async () => { // Run every hour
     await performBackup(process.env.CONNECTION_URL);
@@ -12,6 +13,8 @@ let backupTask = cron.schedule('* * * * *', async () => { // Run every hour
 
 let updateEmailTask = cron.schedule('* * * * *', async () => { // Run every hour
     // Get Mailing List - email and name
+    const mailList = await mailingListController.findAll()
+
     const days = 30
 
     const upcomingAwards = await findUpcomingAwards(days)
@@ -38,7 +41,7 @@ let updateEmailTask = cron.schedule('* * * * *', async () => { // Run every hour
         }
     })
 
-    await sendUpdateEmail("Jake", days, noOfAwards, noOfTraining, noOfDocuments);
+    await sendUpdateEmail(mailList, days, noOfAwards, noOfTraining, noOfDocuments);
 });
 
 // Configurate AWS
