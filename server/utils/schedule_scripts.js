@@ -1,11 +1,12 @@
 const cron = require('node-cron');
 const performBackup = require('./backup');
+const sendUpdateEmail = require('./email');
 
 let backupTask = cron.schedule('* * * * *', async () => { // Run every hour
   await performBackup(process.env.CONNECTION_URL);
 });
 
-let updateEmailTask = cron.schedule('0 * * * *', async () => { // Run every hour
+let updateEmailTask = cron.schedule('* * * * *', async () => { // Run every hour
   await sendUpdateEmail();
 });
 

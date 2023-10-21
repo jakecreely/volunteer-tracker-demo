@@ -1,0 +1,91 @@
+<mjml>
+  <mj-head>
+    <mj-attributes>
+      <mj-all font-family="'Noto Sans', 'Helvetica', 'Arial', sans-serif"></mj-all>
+    </mj-attributes>
+    <mj-font href="https://fonts.googleapis.com/css?family=Noto+Sans:normal,italic,bold&display=swap" name="Noto Sans"></mj-font>
+    <mj-style>
+      .vdt_styles {}
+    </mj-style>
+    <mj-style inline="inline">
+      .vdt_styles_inline {}
+    </mj-style>
+  </mj-head>
+  <mj-body background-color="#ebebeb">
+    <mj-section background-color="#ffffff" padding="40px">
+      <mj-group>
+        <mj-column padding="0">
+          <mj-image align="left" padding-bottom="0px" padding-left="0px" padding-right="0px" padding-top="0px" padding="0px" src="https://getvero.s3.amazonaws.com/uploads%2F6f361cb8c6e0b33c89cae59a1d3f944a%2Ffullsize%2Fd533a522-27b5-4577-a335-74c7fb903d50-monaco%402x.png" width="123px"></mj-image>
+        </mj-column>
+      </mj-group>
+    </mj-section>
+    <mj-section background-color="#2d2d7e" padding="30px">
+      <mj-column padding="0">
+        <mj-text color="#fff" font-size="24px" line-height="1.5" padding="10px">
+          <strong>Hi {{user}},&nbsp;</strong><br /><br />In the upcoming {{date}} days, the following are due.
+        </mj-text>
+      </mj-column>
+    </mj-section>
+    <mj-section background-color="#ffffff" padding-bottom="20px" padding-left="30px" padding-right="30px" padding-top="30px" padding="30px">
+      <mj-column padding="0">
+        <mj-text align="center" color="#2B2D42" font-size="14px" padding="10px">
+          <strong>AWARDS</strong>
+        </mj-text>
+        <mj-text align="center" color="#2d2d7e" font-size="36px" padding-bottom="5px" padding-left="10px" padding-right="10px" padding-top="5px" padding="10px">
+          <strong>{{noOfAwards}}</strong>
+        </mj-text>
+        <mj-text align="center" font-size="16px" line-height="1.5" padding-bottom="10px" padding-left="10px" padding-right="10px" padding-top="5px" padding="10px">
+          Volunteers with awards
+        </mj-text>
+      </mj-column>
+      <mj-column padding="0">
+        <mj-text align="center" color="#2B2D42" font-size="14px" padding="10px">
+          <strong>TRAINING</strong>
+        </mj-text>
+        <mj-text align="center" color="#2d2d7e" font-size="36px" padding-bottom="5px" padding-left="10px" padding-right="10px" padding-top="5px" padding="10px">
+          <strong>{{noOfTraining}}</strong>
+        </mj-text>
+        <mj-text align="center" font-size="16px" line-height="1.5" padding-bottom="10px" padding-left="10px" padding-right="10px" padding-top="5px" padding="10px">
+          Volunteers need training renewed
+        </mj-text>
+      </mj-column>
+      <mj-column padding="0">
+        <mj-text align="center" color="#2B2D42" font-size="14px" padding="10px">
+          <strong>DOCUMENTS</strong>
+        </mj-text>
+        <mj-text align="center" color="#2d2d7e" font-size="36px" padding-bottom="5px" padding-left="10px" padding-right="10px" padding-top="5px" padding="10px">
+          <strong>{{noOfDocuments}}</strong>
+        </mj-text>
+        <mj-text align="center" font-size="16px" line-height="1.5" padding-bottom="10px" padding-left="10px" padding-right="10px" padding-top="5px" padding="10px">
+          Volunteers with missing documents
+        </mj-text>
+      </mj-column>
+    </mj-section>
+    <mj-section background-color="#ffffff" padding-bottom="0px" padding-left="40px" padding-right="40px" padding-top="0px" padding="20px">
+      <mj-column padding="0">
+        <mj-divider border-color="#d3d3d3" border-width="2px" padding-bottom="10px" padding-left="0" padding-right="0" padding-top="10px" padding="10px 0"></mj-divider>
+      </mj-column>
+    </mj-section>
+    <mj-section background-color="#ffffff" padding-bottom="0px" padding-left="40px" padding-right="40px" padding-top="30px" padding="40px">
+      <mj-column padding="0">
+        <mj-button background-color="#2d2d7e" border-radius="40px" font-size="18px" line-height="1.5" padding="0px" width="100%">
+          <strong>View dashboard</strong>
+        </mj-button>
+      </mj-column>
+    </mj-section>
+    <mj-section background-color="#ffffff" padding-bottom="5px" padding-left="30px" padding-right="30px" padding-top="30px" padding="30px">
+      <mj-column padding="0">
+        <mj-text color="#2B2D42" font-size="20px" line-height="1.5" padding="10px">
+          <strong>Matthew's House</strong>
+        </mj-text>
+      </mj-column>
+    </mj-section>
+    <mj-section background-color="#fff" padding-bottom="30px" padding-left="30px" padding-right="30px" padding-top="0px" padding="30px">
+      <mj-column padding="0">
+        <mj-text color="#2B2D42" font-size="12px" line-height="1.5" padding="10px">
+          Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.<br /><br />Proident, sunt in culpa unsubscribe
+        </mj-text>
+      </mj-column>
+    </mj-section>
+  </mj-body>
+</mjml>
