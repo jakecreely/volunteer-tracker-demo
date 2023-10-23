@@ -1,47 +1,46 @@
 const cron = require('node-cron');
 const performBackup = require('./backup');
-const sendUpdateEmail = require('./email');
-const { default: axios } = require('axios');
+const { sendUpdateEmail } = require('./email');
 const { findUpcomingAwards, findUpcomingTraining, findOutstandingDocuments } = require('../controllers/volunteerController');
-const { find } = require('../models/Volunteer');
-const Volunteer = require('../models/Volunteer');
 const mailingListController = require('../controllers/mailingListController');
 
 let backupTask = cron.schedule('* * * * *', async () => { // Run every hour
     await performBackup(process.env.CONNECTION_URL);
 });
 
-let updateEmailTask = cron.schedule('* * * * *', async () => { // Run every hour
+let updateEmailTask = cron.schedule('* * * * *', async () => { // Run every minute
     // Get Mailing List - email and name
     const mailList = await mailingListController.findAll()
 
-    const days = 30
+    mailList.forEach(async ({name, emailAddress, upcomingDays}) => {
+        const upcomingAwards = await findUpcomingAwards(upcomingDays)
+        let noOfAwards = 0
+        upcomingAwards.forEach(volunteer => {
+            if (volunteer.upcomingAwards.length > 0 || volunteer.awardsNotGiven.length > 0) {
+                noOfAwards += 1
+            }
+        })
 
-    const upcomingAwards = await findUpcomingAwards(days)
-    let noOfAwards = 0
-    upcomingAwards.forEach(volunteer => {
-        if (volunteer.upcomingAwards.length > 0 || volunteer.awardsNotGiven.length > 0) {
-            noOfAwards += 1
-        }
+        const upcomingTraining = await findUpcomingTraining(upcomingDays)
+        let noOfTraining = 0
+        upcomingTraining.forEach(volunteer => {
+            if (volunteer.missingTraining.length > 0 || volunteer.overdueTraining.length > 0) {
+                noOfTraining += 1
+            }
+        })
+
+        const outstandingDocument = await findOutstandingDocuments()
+        let noOfDocuments = 0
+        outstandingDocument.forEach(volunteer => {
+            if (volunteer.outstandingDocuments.length > 0 || volunteer.missingDocuments.length > 0) {
+                noOfDocuments += 1
+            }
+        })
+
+        // Birthdays
+
+        await sendUpdateEmail(name, emailAddress, upcomingDays, noOfAwards, noOfTraining, noOfDocuments);
     })
-
-    const upcomingTraining = await findUpcomingTraining(days)
-    let noOfTraining = 0
-    upcomingTraining.forEach(volunteer => {
-        if (volunteer.missingTraining.length > 0 || volunteer.overdueTraining.length > 0) {
-            noOfTraining += 1
-        }
-    })
-
-    const outstandingDocument = await findOutstandingDocuments()
-    let noOfDocuments = 0
-    outstandingDocument.forEach(volunteer => {
-        if (volunteer.outstandingDocuments.length > 0 || volunteer.missingDocuments.length > 0) {
-            noOfDocuments += 1
-        }
-    })
-
-    await sendUpdateEmail(mailList, days, noOfAwards, noOfTraining, noOfDocuments);
 });
 
 // Configurate AWS
