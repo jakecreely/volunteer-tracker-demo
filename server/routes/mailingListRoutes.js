@@ -18,7 +18,10 @@ router.post('/', async (req, res) => {
     try {
         const tempEmail = new Email({
             name: req.body.name,
-            emailAddress: req.body.emailAddress
+            emailAddress: req.body.emailAddress,
+            frequency: req.body.frequency,
+            upcomingDays: req.body.upcomingDays,
+            subscribed: req.body.subscribed
         })
         let savedEmail = await tempEmail.save()
         res.status(HttpStatusCode.Created).send(savedEmail)
