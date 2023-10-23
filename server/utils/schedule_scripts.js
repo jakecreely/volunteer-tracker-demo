@@ -1,6 +1,7 @@
 const cron = require('node-cron');
 const performBackup = require('./backup');
 const { sendUpdateEmail } = require('./email');
+const moment = require('moment');
 const { findUpcomingAwards, findUpcomingTraining, findOutstandingDocuments } = require('../controllers/volunteerController');
 const mailingListController = require('../controllers/mailingListController');
 
@@ -12,34 +13,48 @@ let updateEmailTask = cron.schedule('* * * * *', async () => { // Run every minu
     // Get Mailing List - email and name
     const mailList = await mailingListController.findAll()
 
-    mailList.forEach(async ({name, emailAddress, upcomingDays}) => {
-        const upcomingAwards = await findUpcomingAwards(upcomingDays)
-        let noOfAwards = 0
-        upcomingAwards.forEach(volunteer => {
-            if (volunteer.upcomingAwards.length > 0 || volunteer.awardsNotGiven.length > 0) {
-                noOfAwards += 1
-            }
-        })
+    mailList.forEach(async (mail) => {
+        const { name, emailAddress, upcomingDays, lastSent, frequency } = mail
+        const lastSentDate = moment(lastSent);
+        const currentDate = moment();
 
-        const upcomingTraining = await findUpcomingTraining(upcomingDays)
-        let noOfTraining = 0
-        upcomingTraining.forEach(volunteer => {
-            if (volunteer.missingTraining.length > 0 || volunteer.overdueTraining.length > 0) {
-                noOfTraining += 1
-            }
-        })
+        const daysSinceLastSent = currentDate.diff(lastSentDate, 'days');
+        console.log(daysSinceLastSent)
+        if (daysSinceLastSent >= frequency) {
 
-        const outstandingDocument = await findOutstandingDocuments()
-        let noOfDocuments = 0
-        outstandingDocument.forEach(volunteer => {
-            if (volunteer.outstandingDocuments.length > 0 || volunteer.missingDocuments.length > 0) {
-                noOfDocuments += 1
-            }
-        })
+            const upcomingAwards = await findUpcomingAwards(upcomingDays)
+            let noOfAwards = 0
+            upcomingAwards.forEach(volunteer => {
+                if (volunteer.upcomingAwards.length > 0 || volunteer.awardsNotGiven.length > 0) {
+                    noOfAwards += 1
+                }
+            })
 
-        // Birthdays
+            const upcomingTraining = await findUpcomingTraining(upcomingDays)
+            let noOfTraining = 0
+            upcomingTraining.forEach(volunteer => {
+                if (volunteer.missingTraining.length > 0 || volunteer.overdueTraining.length > 0) {
+                    noOfTraining += 1
+                }
+            })
 
-        await sendUpdateEmail(name, emailAddress, upcomingDays, noOfAwards, noOfTraining, noOfDocuments);
+            const outstandingDocument = await findOutstandingDocuments()
+            let noOfDocuments = 0
+            outstandingDocument.forEach(volunteer => {
+                if (volunteer.outstandingDocuments.length > 0 || volunteer.missingDocuments.length > 0) {
+                    noOfDocuments += 1
+                }
+            })
+
+            // Birthdays
+
+            mail.lastSent = currentDate
+            await mail.save()
+
+            await sendUpdateEmail(name, emailAddress, upcomingDays, noOfAwards, noOfTraining, noOfDocuments);
+        } else {
+            console.log('Not time to send email yet')
+        }
     })
 });
 
