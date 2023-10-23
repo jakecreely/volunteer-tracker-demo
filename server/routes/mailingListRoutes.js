@@ -34,21 +34,21 @@ router.post('/', async (req, res) => {
     }
 })
 
-// router.get('/:id', async (req, res) => {
-//     try {
-//         let document = await Document.findOne({ _id: req.params['id'] })
-//         if (!document) {
-//             return res.status(HttpStatusCode.NotFound).send('No document found with that ID')
-//         }
-//         res.status(HttpStatusCode.Ok).send(document)
-//     } catch (err) {
-//         if (err instanceof mongoose.Error.CastError) {
-//             res.status(HttpStatusCode.BadRequest).send('Provided ID is invalid')
-//         } else {
-//             res.status(HttpStatusCode.InternalServerError).send(err.message)
-//         }
-//     }
-// })
+router.get('/:id', async (req, res) => {
+    try {
+        let fetchedEmail = await Email.findOne({ _id: req.params['id'] })
+        if (!fetchedEmail) {
+            return res.status(HttpStatusCode.NotFound).send('No email found with that ID')
+        }
+        res.status(HttpStatusCode.Ok).send(fetchedEmail)
+    } catch (err) {
+        if (err instanceof mongoose.Error.CastError) {
+            res.status(HttpStatusCode.BadRequest).send('Provided ID is invalid')
+        } else {
+            res.status(HttpStatusCode.InternalServerError).send(err.message)
+        }
+    }
+})
 
 router.put('/:id', async (req, res) => {
     try {
