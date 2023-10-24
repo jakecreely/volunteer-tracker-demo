@@ -2,7 +2,7 @@ const cron = require('node-cron');
 const performBackup = require('./backup');
 const { sendUpdateEmail } = require('./email');
 const moment = require('moment');
-const { findUpcomingAwards, findUpcomingTraining, findOutstandingDocuments } = require('../controllers/volunteerController');
+const { findUpcomingAwards, findUpcomingTraining, findOutstandingDocuments, findUpcomingBirthdays } = require('../controllers/volunteerController');
 const mailingListController = require('../controllers/mailingListController');
 
 let backupTask = cron.schedule('* * * * *', async () => { // Run every hour
@@ -47,11 +47,13 @@ let updateEmailTask = cron.schedule('* * * * *', async () => { // Run every minu
             })
 
             // Birthdays
+            const upcomingBirthdays = await findUpcomingBirthdays(upcomingDays);
+            const noOfBirthdays = upcomingBirthdays.length;
 
             mail.lastSent = currentDate
             await mail.save()
 
-            await sendUpdateEmail(name, emailAddress, upcomingDays, noOfAwards, noOfTraining, noOfDocuments);
+            await sendUpdateEmail(name, emailAddress, upcomingDays, noOfAwards, noOfTraining, noOfDocuments, noOfBirthdays);
         } else {
             console.log('Not time to send email yet')
         }
