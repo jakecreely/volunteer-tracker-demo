@@ -13,7 +13,7 @@ export function MailingListTable(props) {
     let navigate = useNavigate();
 
     return (
-        <TableContainer component={Paper} sx={{ maxWidth: 650 }}>
+        <TableContainer component={Paper}>
             <Table size="small" aria-label="simple table">
                 <TableHead>
                     <TableRow>

@@ -53,7 +53,7 @@ export function DisplayMailingListCard() {
         return (
             <Box>
                 <Grid container justifyContent={'center'}>
-                    <Grid item xs={12} md={10} lg={8}>
+                    <Grid item xs={12} md={10} lg={10}>
                         <MailingListTable mailingList={fetchedMailingList} />
                     </Grid>
                 </Grid>
