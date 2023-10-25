@@ -25,7 +25,7 @@ export const Auth0ProviderWithHistory = ({ children }) => {
       redirectUri={redirectUri}
       onRedirectCallback={onRedirectCallback}
       audience={audience}
-      scope={'openid profile email read:training	read:roles	read:documents	read:awards	generate:award-autofill	delete:volunteer	delete:training	delete:roles	delete:documents	delete:awards	read:volunteer	read:volunteers	refresh:awards	refresh:training	view:outstanding-documents	view:upcoming-awards	view:upcoming-birthdays	view:upcoming-training	write:awards	write:documents	write:roles	write:training	write:volunteer'}
+      scope={'openid profile email read:training	read:roles	read:documents	read:awards	generate:award-autofill	delete:volunteer	delete:training	delete:roles	delete:documents	delete:awards	read:volunteer	read:volunteers	refresh:awards	refresh:training	view:outstanding-documents	view:upcoming-awards	view:upcoming-birthdays	view:upcoming-training	write:awards	write:documents	write:roles	write:training	write:volunteer read:mailing-list write:mailing-list delete:mailing-list'}
     >
       {children}
     </Auth0Provider>

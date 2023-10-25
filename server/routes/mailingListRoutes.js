@@ -2,10 +2,11 @@ const express = require('express');
 const router = express.Router();
 const mongoose = require('mongoose')
 const { HttpStatusCode } = require('axios');
+const { requiredScopes } = require('express-oauth2-jwt-bearer');
 const Email = require('../models/Email');
 const mailingListController = require('../controllers/mailingListController');
 
-router.get('/', async (req, res) => {
+router.get('/', requiredScopes('read:mailing-list'), async (req, res) => {
     try {
         let mailingList = await mailingListController.findAll()
         res.status(HttpStatusCode.Ok).send(mailingList)
@@ -14,7 +15,7 @@ router.get('/', async (req, res) => {
     }
 })
 
-router.post('/', async (req, res) => {
+router.post('/', requiredScopes('write:mailing-list'), async (req, res) => {
     try {
         const tempEmail = new Email({
             name: req.body.name,
@@ -34,7 +35,7 @@ router.post('/', async (req, res) => {
     }
 })
 
-router.get('/:id', async (req, res) => {
+router.get('/:id', requiredScopes('read:mailing-list'), async (req, res) => {
     try {
         let fetchedEmail = await Email.findOne({ _id: req.params['id'] })
         if (!fetchedEmail) {
@@ -50,7 +51,7 @@ router.get('/:id', async (req, res) => {
     }
 })
 
-router.put('/:id', async (req, res) => {
+router.put('/:id', requiredScopes('write:mailing-list'), async (req, res) => {
     try {
         await Email.findOneAndUpdate({ _id: req.params['id'] }, req.body)
         let updatedEmail = await Email.findOne({ _id: req.params['id'] })
@@ -68,7 +69,7 @@ router.put('/:id', async (req, res) => {
     }
 })
 
-router.delete('/:id', async (req, res) => {
+router.delete('/:id', requiredScopes('delete:mailing-list'), async (req, res) => {
     try {
         let deletedEmail = await Email.findOneAndDelete({ _id: req.params['id'] })
         if (!deletedEmail) {
