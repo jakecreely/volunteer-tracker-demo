@@ -14,7 +14,7 @@ export const apiSlice = createApi({
                 return headers
               }, 
         }),
-    tagTypes: ['Volunteer', 'Award', 'Training', 'Role', 'Document'],
+    tagTypes: ['Volunteer', 'Award', 'Training', 'Role', 'Document', 'MailingList'],
     endpoints: (builder) => ({
         // Volunteer Endpoints
         getVolunteers: builder.query({
@@ -228,6 +228,38 @@ export const apiSlice = createApi({
                 method: 'DELETE'
             }),
             invalidatesTags: ['Document']
+        }),
+        // Mailing List Endpoints
+        getMailingList: builder.query({
+            query: () => '/mailing-list',
+            providesTags: ['MailingList']
+        }),
+        getPersonOnMailingListById: builder.query({
+            query: (id) => `/mailing-list/${id}`,
+            providesTags: ['MailingList']
+        }),
+        addPersonToMailingList: builder.mutation({
+            query: (newPerson) => ({
+                url: '/mailing-list',
+                method: 'POST',
+                body: newPerson
+            }),
+            invalidatesTags: ['MailingList']
+        }),
+        updatePersonOnMailingList: builder.mutation({
+            query: (updatedPerson) => ({
+                url: `/mailing-list/${updatedPerson._id}`,
+                method: 'PUT',
+                body: updatedPerson
+            }),
+            invalidatesTags: ['MailingList']
+        }),
+        deletePersonOnMailingList: builder.mutation({
+            query: (id) => ({
+                url: `/mailing-list/${id}`,
+                method: 'DELETE'
+            }),
+            invalidatesTags: ['MailingList']
         })
     })
 }) 
@@ -276,5 +308,12 @@ export const {
     useGetDocumentByIdQuery,
     useAddDocumentMutation,
     useUpdateDocumentMutation,
-    useDeleteDocumentMutation
+    useDeleteDocumentMutation,
+
+    // Mailing List Endpoints
+    useGetMailingListQuery,
+    useGetPersonOnMailingListByIdQuery,
+    useAddPersonToMailingListMutation,
+    useUpdatePersonOnMailingListMutation,
+    useDeletePersonOnMailingListMutation
 } = apiSlice
