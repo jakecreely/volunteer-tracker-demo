@@ -4,6 +4,7 @@ import rolesReducer from '../features/roles/roleSlice'
 import trainingReducer from '../features/training/trainingSlice'
 import documentsReducer from '../features/documents/documentsSlice'
 import awardsReducer from '../features/awards/awardsSlice'
+import mailingListReducer from '../features/mailingList/mailingListSlice'
 import { apiSlice } from '../features/api/apiSlice'
 
 export default configureStore({
@@ -13,6 +14,7 @@ export default configureStore({
     training: trainingReducer,
     documents: documentsReducer,
     awards: awardsReducer,
+    mailingList: mailingListReducer,
     [apiSlice.reducerPath]: apiSlice.reducer
   },
     middleware: (getDefaultMiddleware) =>
