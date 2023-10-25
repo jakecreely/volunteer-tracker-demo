@@ -3,6 +3,7 @@ import ListItemButton from '@mui/material/ListItemButton';
 import ListItemIcon from '@mui/material/ListItemIcon';
 import ListItemText from '@mui/material/ListItemText';
 import SettingsIcon from '@mui/icons-material/Settings';
+import EmailIcon from '@mui/icons-material/Email';
 import { useNavigate } from 'react-router-dom';
 import { Tooltip } from '@mui/material';
 
@@ -34,6 +35,7 @@ export function SecondarySidebarMenu(props) {
     return (
     <React.Fragment>
       {listSection(props.isOpen, "Import Data", <SettingsIcon/>, "/dashboard/settings")}
+      {listSection(props.isOpen, "Mailing List", <EmailIcon/>, "/dashboard/mailing-list")}
     </React.Fragment>
     )
   }

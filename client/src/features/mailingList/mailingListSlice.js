@@ -50,14 +50,14 @@ export const mailingListSlice = createSlice({
                 state.loading = false;
                 state.error = action.error.message;
             })
-            .addCase(deletePersonFromMailingList.pending, (state) => {
+            .addCase(deletePersonOnMailingList.pending, (state) => {
                 state.loading = true;
             })
-            .addCase(deletePersonFromMailingList.fulfilled, (state, action) => {
+            .addCase(deletePersonOnMailingList.fulfilled, (state, action) => {
                 state.loading = false;
                 state.mailingList = state.mailingList.filter(person => person.id !== action.payload.id)
             })
-            .addCase(deletePersonFromMailingList.rejected, (state, action) => {
+            .addCase(deletePersonOnMailingList.rejected, (state, action) => {
                 state.loading = false;
                 state.error = action.error.message;
             })
