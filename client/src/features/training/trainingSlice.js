@@ -1,5 +1,5 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit'
-import { deleteProtected, getProtected, postProtected, putProtected } from '../../services/api.services'
+import { deleteProtected, getProtected, postProtected, putProtected } from '../../lib/api.services'
 
 export const trainingSlice = createSlice({
     name: 'training',
