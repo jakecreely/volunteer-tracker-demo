@@ -9,7 +9,7 @@ let backupTask = cron.schedule('* * * * *', async () => { // Run every hour
     await performBackup(process.env.CONNECTION_URL);
 });
 
-let updateEmailTask = cron.schedule('* * * * *', async () => { // Run every minute
+let updateEmailTask = cron.schedule('0 0 * * *', async () => { // Run every day at midnight
     // Get Mailing List - email and name
     const mailList = await mailingListController.findAll()
 
