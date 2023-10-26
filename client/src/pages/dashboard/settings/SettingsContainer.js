@@ -1,6 +1,6 @@
 import { Alert, AlertTitle, Box, Button, Card, CardContent, Grid, LinearProgress, Modal, Paper, Table, TableBody, TableCell, TableContainer, TableHead, TablePagination, TableRow, Typography } from "@mui/material";
 import React, { useEffect, useState } from "react";
-import { useAddVolunteerMutation, useImportVolunteersMutation } from "../../../features/api/apiSlice";
+import { useAddVolunteerMutation, useImportVolunteersMutation } from "../../../lib/apiSlice";
 import { CreateRoleForm } from "../roles/CreateRoleForm";
 import { VolunteerProfile } from "../../profile/VolunteerProfile";
 import Title from "../../../components/Title";

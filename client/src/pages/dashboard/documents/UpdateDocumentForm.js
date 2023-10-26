@@ -3,7 +3,7 @@ import { useParams } from "react-router-dom";
 import { Box, Button, Card, FormControl, Grid, TextField } from '@mui/material';
 import { useNavigate } from "react-router-dom";
 import AlertDialog from '../../../components/AlertDialog';
-import { useDeleteDocumentMutation, useGetDocumentByIdQuery, useGetVolunteersQuery, useUpdateDocumentMutation } from '../../../features/api/apiSlice';
+import { useDeleteDocumentMutation, useGetDocumentByIdQuery, useGetVolunteersQuery, useUpdateDocumentMutation } from '../../../lib/apiSlice';
 import { LoadingTableSkeleton } from '../LoadingTableSkeleton';
 import StatusSnackbar from '../../../components/StatusSnackbar';
 

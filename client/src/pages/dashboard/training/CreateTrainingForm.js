@@ -2,7 +2,7 @@ import { Button, Card, FormControl, Grid, InputLabel, MenuItem, Select, TextFiel
 import { Box } from '@mui/system'
 import React, { useEffect, useState } from 'react'
 import { useNavigate } from "react-router-dom";
-import { useAddTrainingMutation, useGetRolesQuery } from '../../../features/api/apiSlice';
+import { useAddTrainingMutation, useGetRolesQuery } from '../../../lib/apiSlice';
 import { LoadingTableSkeleton } from '../LoadingTableSkeleton';
 import StatusSnackbar from '../../../components/StatusSnackbar';
 

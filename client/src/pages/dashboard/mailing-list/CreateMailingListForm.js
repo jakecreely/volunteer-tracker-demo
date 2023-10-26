@@ -2,7 +2,7 @@ import { Button, Card, Checkbox, FormControl, FormControlLabel, Grid, TextField 
 import { Box } from '@mui/system'
 import React, { useEffect, useState } from 'react'
 import { useNavigate } from "react-router-dom";
-import { useAddPersonToMailingListMutation } from '../../../features/api/apiSlice';
+import { useAddPersonToMailingListMutation } from '../../../lib/apiSlice';
 import StatusSnackbar from '../../../components/StatusSnackbar';
 
 export function CreateMailingListForm(props) {

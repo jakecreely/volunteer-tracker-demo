@@ -7,7 +7,7 @@ import { FilterSelect } from '../../../components/FilterSelect';
 import { ResetButton } from '../../../components/ResetButton';
 import orderBy from 'lodash/orderBy'
 import { ExpandButton } from '../../../components/ExpandButton';
-import { useGetDocumentsQuery, useGetOutstandingDocumentsQuery } from '../../../features/api/apiSlice';
+import { useGetDocumentsQuery, useGetOutstandingDocumentsQuery } from '../../../lib/apiSlice';
 import { UpcomingDocumentsTable } from './UpcomingDocumentsTable';
 import { UpcomingEmpty } from '../../../components/Empty';
 import { LoadingTableSkeleton } from '../LoadingTableSkeleton';

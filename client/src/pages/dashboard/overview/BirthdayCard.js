@@ -9,7 +9,7 @@ import Title from '../../../components/Title.js';
 import { Button, FormHelperText, Grid, Input, TableContainer } from '@mui/material';
 import { FormControl, MenuItem, InputLabel, Select } from '@mui/material'
 import { Box } from '@mui/system';
-import { useGetUpcomingVolunteerBirthdaysQuery } from '../../../features/api/apiSlice.js';
+import { useGetUpcomingVolunteerBirthdaysQuery } from '../../../lib/apiSlice.js';
 import { UpcomingEmpty } from '../../../components/Empty.js';
 import { LoadingTableSkeleton } from '../LoadingTableSkeleton.js';
 

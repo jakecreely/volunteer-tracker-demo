@@ -1,7 +1,7 @@
 import { Select, MenuItem, FormControlLabel, Checkbox, TextField, Grid, InputLabel, FormControl, InputAdornment, Typography, Divider } from '@mui/material'
 import { Box } from '@mui/system';
 import React from 'react';
-import { useGetAwardsQuery, useGetDocumentsQuery, useGetRolesQuery, useGetTrainingQuery } from '../../../features/api/apiSlice';
+import { useGetAwardsQuery, useGetDocumentsQuery, useGetRolesQuery, useGetTrainingQuery } from '../../../lib/apiSlice';
 import { AwardCard } from '../detailCards/AwardDetailCard';
 import { TrainingCard } from '../detailCards/TrainingDetailCard';
 import { DocumentCard } from '../detailCards/DocumentDetailCard';

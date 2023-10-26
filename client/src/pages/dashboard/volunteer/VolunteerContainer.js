@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { VolunteerFilterForm } from "./VolunteerFilterForm";
 import { VolunteerTable } from "../../../components/tables/VolunteerTable";
 import Box from '@mui/material/Box';
-import { useGetRolesQuery, useGetVolunteersQuery } from "../../../features/api/apiSlice";
+import { useGetRolesQuery, useGetVolunteersQuery } from "../../../lib/apiSlice";
 import { LoadingTableSkeleton } from "../LoadingTableSkeleton";
 import { Button, Grid, Typography } from "@mui/material";
 import { useNavigate } from "react-router-dom";

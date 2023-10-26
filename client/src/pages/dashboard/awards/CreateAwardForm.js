@@ -2,7 +2,7 @@ import { Button, Card, FormControl, Grid, TextField } from '@mui/material'
 import { Box } from '@mui/system'
 import React, { useEffect, useState } from 'react'
 import { useNavigate } from "react-router-dom";
-import { useAddAwardMutation } from '../../../features/api/apiSlice';
+import { useAddAwardMutation } from '../../../lib/apiSlice';
 import StatusSnackbar from '../../../components/StatusSnackbar';
 
 export function CreateAwardForm(props) {

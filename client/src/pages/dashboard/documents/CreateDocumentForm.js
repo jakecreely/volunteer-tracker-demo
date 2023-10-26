@@ -2,7 +2,7 @@ import { Button, Card, FormControl, Grid, TextField } from '@mui/material'
 import { Box } from '@mui/system'
 import React, { useEffect, useState } from 'react'
 import { useNavigate } from "react-router-dom";
-import { useAddDocumentMutation } from '../../../features/api/apiSlice';
+import { useAddDocumentMutation } from '../../../lib/apiSlice';
 import StatusSnackbar from '../../../components/StatusSnackbar';
 
 export function CreateDocumentForm(props) {

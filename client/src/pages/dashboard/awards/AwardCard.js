@@ -7,7 +7,7 @@ import { UpcomingAwardsTable } from './UpcomingAwardsTable';
 import { FilterSelect } from '../../../components/FilterSelect';
 import { ResetButton } from '../../../components/ResetButton';
 import { ExpandButton } from '../../../components/ExpandButton';
-import { useGetAwardsQuery, useGetUpcomingAwardsQuery } from '../../../features/api/apiSlice';
+import { useGetAwardsQuery, useGetUpcomingAwardsQuery } from '../../../lib/apiSlice';
 import { UpcomingEmpty } from '../../../components/Empty';
 import { LoadingTableSkeleton } from '../LoadingTableSkeleton';
 

@@ -1,6 +1,6 @@
 import { Box, Button, Grid, Typography } from '@mui/material'
 import React, { useEffect, useState } from 'react'
-import { useGetDocumentsQuery } from '../../../features/api/apiSlice'
+import { useGetDocumentsQuery } from '../../../lib/apiSlice'
 import { DocumentTable } from '../../../components/tables/DocumentTable'
 import { LoadingTableSkeleton } from '../LoadingTableSkeleton'
 import { useNavigate, useSearchParams } from 'react-router-dom'

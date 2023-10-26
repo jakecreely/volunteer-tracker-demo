@@ -5,7 +5,7 @@ import trainingReducer from '../features/training/trainingSlice'
 import documentsReducer from '../features/documents/documentsSlice'
 import awardsReducer from '../features/awards/awardsSlice'
 import mailingListReducer from '../features/mailingList/mailingListSlice'
-import { apiSlice } from '../features/api/apiSlice'
+import { apiSlice } from '../lib/apiSlice'
 
 export default configureStore({
   reducer: {

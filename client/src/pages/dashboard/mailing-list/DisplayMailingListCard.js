@@ -1,7 +1,7 @@
 import { Box, Button, Grid, Typography } from '@mui/material'
 import React, { useEffect, useState } from 'react'
 import { TrainingTable } from '../../../components/tables/TrainingTable'
-import { useGetMailingListQuery, useGetTrainingQuery } from '../../../features/api/apiSlice'
+import { useGetMailingListQuery, useGetTrainingQuery } from '../../../lib/apiSlice'
 import { LoadingTableSkeleton } from '../LoadingTableSkeleton'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import StatusSnackbar from '../../../components/StatusSnackbar'

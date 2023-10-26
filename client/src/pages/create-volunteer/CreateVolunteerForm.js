@@ -3,7 +3,7 @@ import { useNavigate, useParams } from "react-router-dom"
 import { Button, Container, Box, FormControl, Card, Grid, CardContent, Snackbar, Alert } from "@mui/material"
 import { CreateCard } from "./CreateCard"
 import { CreateDetailCard } from "./CreateDetailCard"
-import { useAddVolunteerMutation, useGetAwardsQuery, useGetDocumentsQuery, useGetRolesQuery, useGetTrainingQuery } from "../../features/api/apiSlice"
+import { useAddVolunteerMutation, useGetAwardsQuery, useGetDocumentsQuery, useGetRolesQuery, useGetTrainingQuery } from "../../lib/apiSlice"
 import { ProfileSkeleton } from "../profile/ProfileSkeleton"
 import StatusSnackbar from "../../components/StatusSnackbar"
 

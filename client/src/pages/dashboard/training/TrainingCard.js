@@ -7,7 +7,7 @@ import orderBy from 'lodash/orderBy'
 import { FilterSelect } from '../../../components/FilterSelect';
 import { ResetButton } from '../../../components/ResetButton';
 import { ExpandButton } from '../../../components/ExpandButton';
-import { useGetTrainingQuery, useGetUpcomingTrainingQuery } from '../../../features/api/apiSlice';
+import { useGetTrainingQuery, useGetUpcomingTrainingQuery } from '../../../lib/apiSlice';
 import { UpcomingEmpty } from '../../../components/Empty';
 import { LoadingTableSkeleton } from '../LoadingTableSkeleton';
 

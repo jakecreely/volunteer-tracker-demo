@@ -3,7 +3,7 @@ import { useParams } from "react-router-dom";
 import { Box, Button, Card, Chip, FormControl, Grid, InputLabel, MenuItem, Select, TextField } from '@mui/material';
 import { useNavigate } from "react-router-dom";
 import AlertDialog from '../../../components/AlertDialog';
-import { useDeleteTrainingMutation, useGetRolesQuery, useGetTrainingByIdQuery, useGetVolunteersQuery, useUpdateTrainingMutation } from '../../../features/api/apiSlice';
+import { useDeleteTrainingMutation, useGetRolesQuery, useGetTrainingByIdQuery, useGetVolunteersQuery, useUpdateTrainingMutation } from '../../../lib/apiSlice';
 import { LoadingTableSkeleton } from '../LoadingTableSkeleton';
 import StatusSnackbar from '../../../components/StatusSnackbar';
 
