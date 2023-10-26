@@ -5,7 +5,7 @@ const moment = require('moment');
 const { findUpcomingAwards, findUpcomingTraining, findOutstandingDocuments, findUpcomingBirthdays } = require('../controllers/volunteerController');
 const mailingListController = require('../controllers/mailingListController');
 
-let backupTask = cron.schedule('* * * * *', async () => { // Run every hour
+let backupTask = cron.schedule('0 0 * * *', async () => {// Run every day at midnight
     await performBackup(process.env.CONNECTION_URL);
 });
 
