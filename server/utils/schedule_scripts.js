@@ -1,6 +1,6 @@
 const cron = require('node-cron');
 const performBackup = require('./backup');
-const { sendUpdateEmail } = require('./email');
+const { sendUpdateEmail } = require('./emails/upcomingEmailHandler');
 const moment = require('moment');
 const { findUpcomingAwards, findUpcomingTraining, findOutstandingDocuments, findUpcomingBirthdays } = require('../controllers/volunteerController');
 const mailingListController = require('../controllers/mailingListController');
@@ -18,9 +18,7 @@ let updateEmailTask = cron.schedule('* * * * *', async () => { // Run every minu
         if (subscribed) {
             const lastSentDate = moment(lastSent);
             const currentDate = moment();
-
             const daysSinceLastSent = currentDate.diff(lastSentDate, 'days');
-            console.log(daysSinceLastSent)
             if (daysSinceLastSent >= frequency) {
 
                 const upcomingAwards = await findUpcomingAwards(upcomingDays)
@@ -54,21 +52,16 @@ let updateEmailTask = cron.schedule('* * * * *', async () => { // Run every minu
                 mail.lastSent = currentDate
                 await mail.save()
 
+                console.log(`Sending email to ${name}`)
                 await sendUpdateEmail(name, emailAddress, upcomingDays, noOfAwards, noOfTraining, noOfDocuments, noOfBirthdays);
             } else {
-                console.log('Not time to send email yet')
+                console.log(`User ${name} has already been sent an email in the last ${frequency} days on ${lastSent}`)
             }
+        } else {
+            console.log(`User ${name} is not subscribed to emails`)
         }
     })
 });
-
-// Configurate AWS
-// Set up template - createtemplateemail api - https://htmlemail.io/inline/ this can be used to update the template to what is required
-// Call API - can redux be used or just normal fetch
-// Update template with new information
-// Send template email to number of users - where is the mailing list stored. 
-
-//  https://www.getvero.com/templates/product-summary/ - MJML Template
 
 module.exports = {
     startBackup: () => {

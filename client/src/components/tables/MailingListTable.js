@@ -19,9 +19,9 @@ export function MailingListTable(props) {
                     <TableRow>
                         <TableCell>Name</TableCell>
                         <TableCell>Email Address</TableCell>
-                        <TableCell>Frequency</TableCell>
-                        <TableCell>Upcoming Days Amount</TableCell>
-                        <TableCell>Is Subscribed</TableCell>
+                        <TableCell>Email Frequency (Days)</TableCell>
+                        <TableCell>Days To Search Ahead By</TableCell>
+                        <TableCell>Subscribed</TableCell>
                         <TableCell align="right">
                             <Button variant="outlined" size="small" onClick={() => navigate("/dashboard/mailing-list/add")}>
                                 Add Person

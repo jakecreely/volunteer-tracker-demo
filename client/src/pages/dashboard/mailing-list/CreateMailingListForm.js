@@ -159,7 +159,7 @@ export function CreateMailingListForm(props) {
                                         <TextField
                                             id="upcomingDays"
                                             name="upcomingDays"
-                                            label="Upcoming Days"
+                                            label="Days To Search Ahead By"
                                             type="number"
                                             size="small"
                                             required
