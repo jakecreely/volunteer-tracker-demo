@@ -5,7 +5,7 @@ import { ProfileSkeleton } from "./ProfileSkeleton"
 import { useGetAwardsQuery, useGetDocumentsQuery, useGetRolesQuery, useGetTrainingQuery, useGetUpcomingAwardsByVolunteerQuery, useGetUpcomingTrainingByVolunteerQuery, useGetVolunteerByIdQuery, useUpdateVolunteerMutation } from "../../features/api/apiSlice"
 import { EditProfileDetails } from './profileDetails/EditProfileDetails'
 import { ViewProfileDetails } from "./profileDetails/ViewProfileDetails"
-import StatusSnackbar from "../../components/alerts/StatusSnackbar"
+import StatusSnackbar from "../../components/StatusSnackbar"
 
 
 export function VolunteerProfile(props) {

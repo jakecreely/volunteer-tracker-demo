@@ -4,7 +4,7 @@ import { useGetRolesQuery } from '../../../features/api/apiSlice'
 import { RoleTable } from '../../../components/tables/RoleTable'
 import { LoadingTableSkeleton } from '../LoadingTableSkeleton'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import StatusSnackbar from '../../../components/alerts/StatusSnackbar'
+import StatusSnackbar from '../../../components/StatusSnackbar'
 
 export function DisplayRoleCard() {
     const navigate = useNavigate()

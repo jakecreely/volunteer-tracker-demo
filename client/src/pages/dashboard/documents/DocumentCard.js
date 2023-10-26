@@ -3,10 +3,10 @@ import Box from '@mui/material/Box';
 import Title from '../../../components/Title';
 import { useNavigate } from 'react-router-dom';
 import { TableContainer, Paper, Grid, Collapse } from '@mui/material'
-import { FilterSelect } from '../../../components/filter/FilterSelect';
-import { ResetButton } from '../../../components/filter/ResetButton';
+import { FilterSelect } from '../../../components/FilterSelect';
+import { ResetButton } from '../../../components/ResetButton';
 import orderBy from 'lodash/orderBy'
-import { ExpandButton } from '../../../components/navigation/ExpandButton';
+import { ExpandButton } from '../../../components/ExpandButton';
 import { useGetDocumentsQuery, useGetOutstandingDocumentsQuery } from '../../../features/api/apiSlice';
 import { UpcomingDocumentsTable } from './UpcomingDocumentsTable';
 import { UpcomingEmpty } from '../../../components/Empty';

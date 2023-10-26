@@ -2,10 +2,10 @@ import React, { useEffect, useState } from 'react';
 import { useParams } from "react-router-dom";
 import { Box, Button, Card, Checkbox, Chip, FormControl, FormControlLabel, Grid, InputLabel, MenuItem, Select, TextField } from '@mui/material';
 import { useNavigate } from "react-router-dom";
-import AlertDialog from '../../../components/alerts/AlertDialog';
+import AlertDialog from '../../../components/AlertDialog';
 import { useDeletePersonOnMailingListMutation, useGetPersonOnMailingListByIdQuery, useUpdatePersonOnMailingListMutation } from '../../../features/api/apiSlice';
 import { LoadingTableSkeleton } from '../LoadingTableSkeleton';
-import StatusSnackbar from '../../../components/alerts/StatusSnackbar';
+import StatusSnackbar from '../../../components/StatusSnackbar';
 
 export function UpdateMailingListForm(props) {
     let navigate = useNavigate();

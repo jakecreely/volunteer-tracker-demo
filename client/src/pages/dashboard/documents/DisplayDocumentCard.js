@@ -4,7 +4,7 @@ import { useGetDocumentsQuery } from '../../../features/api/apiSlice'
 import { DocumentTable } from '../../../components/tables/DocumentTable'
 import { LoadingTableSkeleton } from '../LoadingTableSkeleton'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import StatusSnackbar from '../../../components/alerts/StatusSnackbar'
+import StatusSnackbar from '../../../components/StatusSnackbar'
 
 export function DisplayDocumentCard() {
     const navigate = useNavigate()

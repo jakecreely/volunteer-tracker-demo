@@ -4,7 +4,7 @@ import { AwardTable } from '../../../components/tables/AwardTable'
 import { useGetAwardsQuery } from '../../../features/api/apiSlice'
 import { LoadingTableSkeleton } from '../LoadingTableSkeleton'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import StatusSnackbar from '../../../components/alerts/StatusSnackbar'
+import StatusSnackbar from '../../../components/StatusSnackbar'
 
 export function DisplayAwardCard(props) {
     const navigate = useNavigate()

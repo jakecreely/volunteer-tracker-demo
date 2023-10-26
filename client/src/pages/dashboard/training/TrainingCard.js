@@ -4,9 +4,9 @@ import Title from '../../../components/Title';
 import { TableContainer, Paper, Grid, Collapse } from '@mui/material'
 import { UpcomingTrainingTable } from './UpcomingTrainingTable';
 import orderBy from 'lodash/orderBy'
-import { FilterSelect } from '../../../components/filter/FilterSelect';
-import { ResetButton } from '../../../components/filter/ResetButton';
-import { ExpandButton } from '../../../components/navigation/ExpandButton';
+import { FilterSelect } from '../../../components/FilterSelect';
+import { ResetButton } from '../../../components/ResetButton';
+import { ExpandButton } from '../../../components/ExpandButton';
 import { useGetTrainingQuery, useGetUpcomingTrainingQuery } from '../../../features/api/apiSlice';
 import { UpcomingEmpty } from '../../../components/Empty';
 import { LoadingTableSkeleton } from '../LoadingTableSkeleton';

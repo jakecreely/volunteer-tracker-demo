@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react'
 import { useNavigate } from "react-router-dom";
 import { useAddTrainingMutation, useGetRolesQuery } from '../../../features/api/apiSlice';
 import { LoadingTableSkeleton } from '../LoadingTableSkeleton';
-import StatusSnackbar from '../../../components/alerts/StatusSnackbar';
+import StatusSnackbar from '../../../components/StatusSnackbar';
 
 export function CreateTrainingForm(props) {
     let navigate = useNavigate();

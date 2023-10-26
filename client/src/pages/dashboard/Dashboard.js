@@ -12,8 +12,8 @@ import IconButton from '@mui/material/IconButton';
 import Container from '@mui/material/Container';
 import MenuIcon from '@mui/icons-material/Menu';
 import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
-import { SidebarMenu } from '../../components/navigation/SidebarMenu';
-import { SecondarySidebarMenu } from '../../components/navigation/SecondarySidebarMenu'
+import { SidebarMenu } from '../../components/SidebarMenu';
+import { SecondarySidebarMenu } from '../../components/SecondarySidebarMenu'
 import { Routes, Route } from "react-router-dom";
 import { OverviewContent } from './overview/OverviewContent';
 import { TrainingContainer } from './training/TrainingContainer';

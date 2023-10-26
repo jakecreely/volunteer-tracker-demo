@@ -4,7 +4,7 @@ import { TrainingTable } from '../../../components/tables/TrainingTable'
 import { useGetTrainingQuery } from '../../../features/api/apiSlice'
 import { LoadingTableSkeleton } from '../LoadingTableSkeleton'
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import StatusSnackbar from '../../../components/alerts/StatusSnackbar'
+import StatusSnackbar from '../../../components/StatusSnackbar'
 
 export function DisplayTrainingCard() {
     let navigate = useNavigate();

@@ -3,7 +3,7 @@ import { Box } from '@mui/system'
 import React, { useEffect, useState } from 'react'
 import { useNavigate } from "react-router-dom";
 import { useAddRoleMutation } from '../../../features/api/apiSlice';
-import StatusSnackbar from '../../../components/alerts/StatusSnackbar';
+import StatusSnackbar from '../../../components/StatusSnackbar';
 
 export function CreateRoleForm(props) {
 
