@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Table, TableHead, TableRow, TableCell, TableBody, Button, TablePagination, Skeleton, Box } from '@mui/material'
-import { SortableCell } from '../../../components/tables/SortableCell';
+import { SortableCell } from '../../../components/SortableCell';
 
 export default function UpcomingAwardsTable(props) {
     const navigate = useNavigate()

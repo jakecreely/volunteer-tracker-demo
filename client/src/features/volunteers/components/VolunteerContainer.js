@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { VolunteerFilterForm } from "./VolunteerFilterForm";
-import { VolunteerTable } from "../../../components/tables/VolunteerTable";
+import { VolunteerTable } from "./VolunteerTable";
 import Box from '@mui/material/Box';
 import { useGetRolesQuery, useGetVolunteersQuery } from "../../../lib/apiSlice";
 import { LoadingTableSkeleton } from "../../../components/LoadingTableSkeleton";
