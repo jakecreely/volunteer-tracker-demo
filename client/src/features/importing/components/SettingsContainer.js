@@ -4,7 +4,7 @@ import { useAddVolunteerMutation, useImportVolunteersMutation } from "../../../l
 import { CreateRoleForm } from "../../roles";
 import { VolunteerProfile } from "../../volunteers/components/VolunteerProfile";
 import Title from "../../../components/Title";
-import StatusSnackbar from "../../../components/StatusSnackbar";
+import { StatusSnackbar } from "../../../components/StatusSnackbar";
 
 export function SettingsContainer() {
 

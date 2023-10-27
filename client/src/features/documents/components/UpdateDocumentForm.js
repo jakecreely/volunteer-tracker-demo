@@ -5,7 +5,7 @@ import { useNavigate } from "react-router-dom";
 import AlertDialog from '../../../components/AlertDialog';
 import { useDeleteDocumentMutation, useGetDocumentByIdQuery, useGetVolunteersQuery, useUpdateDocumentMutation } from '../../../lib/apiSlice';
 import { LoadingTableSkeleton } from '../../../components/LoadingTableSkeleton'
-import StatusSnackbar from '../../../components/StatusSnackbar';
+import { StatusSnackbar } from '../../../components/StatusSnackbar';
 
 export default function UpdateDocumentForm(props) {
     let navigate = useNavigate();

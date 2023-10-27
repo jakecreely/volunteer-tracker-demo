@@ -1,6 +1,6 @@
 import { Alert, Grid, Snackbar } from "@mui/material";
 
-export default function StatusSnackbar(props) {
+export function StatusSnackbar(props) {
     return (
         <Snackbar open={true} autoHideDuration={6000} anchorOrigin={{ vertical: "bottom", horizontal: "right" }}>
             <Alert severity={props.statusType} sx={{ width: '100%' }} >

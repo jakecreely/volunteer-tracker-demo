@@ -5,7 +5,7 @@ import { useNavigate } from "react-router-dom";
 import AlertDialog from '../../../components/AlertDialog';
 import { useDeleteAwardMutation, useGetAwardByIdQuery, useGetVolunteersQuery, useUpdateAwardMutation } from '../../../lib/apiSlice';
 import { LoadingTableSkeleton } from '../../../components/LoadingTableSkeleton';
-import StatusSnackbar from '../../../components/StatusSnackbar';
+import { StatusSnackbar } from '../../../components/StatusSnackbar';
 
 export default function UpdateAwardForm(props) {
     let navigate = useNavigate();

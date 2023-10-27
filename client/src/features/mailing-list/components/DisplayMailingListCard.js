@@ -4,7 +4,7 @@ import { TrainingTable } from '../../training/components/TrainingTable'
 import { useGetMailingListQuery, useGetTrainingQuery } from '../../../lib/apiSlice'
 import { LoadingTableSkeleton } from '../../../components/LoadingTableSkeleton';
 import { useNavigate, useSearchParams } from 'react-router-dom'
-import StatusSnackbar from '../../../components/StatusSnackbar'
+import { StatusSnackbar } from '../../../components/StatusSnackbar'
 import MailingListTable from './MailingListTable'
 
 export default function DisplayMailingListCard() {

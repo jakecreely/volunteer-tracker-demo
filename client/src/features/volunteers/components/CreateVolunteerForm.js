@@ -5,7 +5,7 @@ import { CreateCard } from "./CreateCard"
 import { CreateDetailCard } from "./CreateDetailCard"
 import { useAddVolunteerMutation, useGetAwardsQuery, useGetDocumentsQuery, useGetRolesQuery, useGetTrainingQuery } from "../../../lib/apiSlice"
 import { ProfileSkeleton } from "./ProfileSkeleton"
-import StatusSnackbar from "../../../components/StatusSnackbar"
+import { StatusSnackbar } from "../../../components/StatusSnackbar"
 
 export function CreateVolunteerForm(props) {
 

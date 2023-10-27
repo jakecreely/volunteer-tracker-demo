@@ -5,7 +5,7 @@ import { useNavigate } from "react-router-dom";
 import AlertDialog from '../../../components/AlertDialog';
 import { useDeleteRoleMutation, useGetRoleByIdQuery, useGetVolunteersQuery, useUpdateRoleMutation } from '../../../lib/apiSlice';
 import { LoadingTableSkeleton } from '../../../components/LoadingTableSkeleton';
-import StatusSnackbar from '../../../components/StatusSnackbar';
+import { StatusSnackbar } from '../../../components/StatusSnackbar';
 
 export default function UpdateRoleForm(props) {
     let navigate = useNavigate();

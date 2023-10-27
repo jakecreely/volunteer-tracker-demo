@@ -1,9 +1,9 @@
 import { Button, Card, FormControl, Grid, TextField } from '@mui/material'
 import { Box } from '@mui/system'
-import React, { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from "react-router-dom";
 import { useAddRoleMutation } from '../../../lib/apiSlice';
-import StatusSnackbar from '../../../components/StatusSnackbar';
+import { StatusSnackbar } from '../../../components/StatusSnackbar';
 
 export default function CreateRoleForm(props) {
 

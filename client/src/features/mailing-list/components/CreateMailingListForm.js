@@ -3,7 +3,7 @@ import { Box } from '@mui/system'
 import React, { useEffect, useState } from 'react'
 import { useNavigate } from "react-router-dom";
 import { useAddPersonToMailingListMutation } from '../../../lib/apiSlice';
-import StatusSnackbar from '../../../components/StatusSnackbar';
+import { StatusSnackbar } from '../../../components/StatusSnackbar';
 
 export default function CreateMailingListForm(props) {
     let navigate = useNavigate();
