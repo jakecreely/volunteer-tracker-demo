@@ -8,9 +8,9 @@ import { ResetButton } from '../../../components/ResetButton';
 import orderBy from 'lodash/orderBy'
 import { ExpandButton } from '../../../components/ExpandButton';
 import { useGetDocumentsQuery, useGetOutstandingDocumentsQuery } from '../../../lib/apiSlice';
-import { UpcomingDocumentsTable } from './UpcomingDocumentsTable';
+import UpcomingDocumentsTable from './UpcomingDocumentsTable';
 import { UpcomingEmpty } from '../../../components/Empty';
-import { LoadingTableSkeleton } from '../LoadingTableSkeleton';
+import { LoadingTableSkeleton } from '../../../pages/dashboard/LoadingTableSkeleton'
 
 export default function DocumentCard(props) {
 

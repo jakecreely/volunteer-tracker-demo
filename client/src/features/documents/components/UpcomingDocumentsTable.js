@@ -2,7 +2,7 @@ import * as React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Table, TableHead, TableRow, TableCell, TableBody, Button, TablePagination, Skeleton } from '@mui/material'
 
-export function UpcomingDocumentsTable(props) {
+export default function UpcomingDocumentsTable(props) {
     const navigate = useNavigate()
 
     const [page, setPage] = React.useState(0);

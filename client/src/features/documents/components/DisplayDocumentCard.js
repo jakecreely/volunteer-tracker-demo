@@ -1,12 +1,12 @@
 import { Box, Button, Grid, Typography } from '@mui/material'
 import React, { useEffect, useState } from 'react'
 import { useGetDocumentsQuery } from '../../../lib/apiSlice'
-import { DocumentTable } from '../../../components/tables/DocumentTable'
-import { LoadingTableSkeleton } from '../LoadingTableSkeleton'
+import DocumentTable from './DocumentTable'
+import { LoadingTableSkeleton } from '../../../pages/dashboard/LoadingTableSkeleton'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import StatusSnackbar from '../../../components/StatusSnackbar'
 
-export function DisplayDocumentCard() {
+export default function DisplayDocumentCard() {
     const navigate = useNavigate()
     const [searchParams, setSearchParams] = useSearchParams()
     const [feedbackDisplay, setFeedbackDisplay] = useState(null)

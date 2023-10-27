@@ -5,7 +5,7 @@ import { useNavigate } from "react-router-dom";
 import { useAddDocumentMutation } from '../../../lib/apiSlice';
 import StatusSnackbar from '../../../components/StatusSnackbar';
 
-export function CreateDocumentForm(props) {
+export default function CreateDocumentForm(props) {
 
     const [
         createDocument,

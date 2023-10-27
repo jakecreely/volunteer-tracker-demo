@@ -1,7 +1,7 @@
-import { createSlice, createAsyncThunk } from '@reduxjs/toolkit'
-import { deleteProtected, getProtected, postProtected, putProtected } from '../../lib/apiRequests'
+import { createSlice } from '@reduxjs/toolkit'
+import { getDocuments, addDocument, updateDocument, deleteDocument } from '../api/documentsApi';
 
-export const documentsSlice = createSlice({
+const documentsSlice = createSlice({
     name: 'documents',
     initialState: {
         documents: [],
@@ -64,28 +64,8 @@ export const documentsSlice = createSlice({
     },
 })
 
-export const getDocuments = createAsyncThunk('documents/getDocuments', async () => {
-    const response = await getProtected('/documents')
-    return response
-})
+const selectDocuments = state => state.documents.documents
 
-export const addDocument = createAsyncThunk('documents/addDocument', async (document) => {
-    const response = await postProtected('/documents', document)
-    return response
-})
-
-export const updateDocument = createAsyncThunk('documents/updateDocument', async (document) => {
-    const response = await putProtected(`/document/${document.id}`, document)
-    return response
-})
-
-export const deleteDocument = createAsyncThunk('documents/deleteDocument', async (document) => {
-    const response = await deleteProtected(`/documents/${document.id}`)
-    return response
-})
-
-export const selectDocuments = state => state.documents.documents
-
-export const selectDocumentById = (state, documentId) => state.documents.documents.find(document => document.id === documentId)
+const selectDocumentById = (state, documentId) => state.documents.documents.find(document => document.id === documentId)
 
 export default documentsSlice.reducer

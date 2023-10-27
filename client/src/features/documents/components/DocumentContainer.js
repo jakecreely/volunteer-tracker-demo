@@ -1,10 +1,10 @@
 import { Box } from "@mui/material";
-import { DisplayDocumentCard } from "./DisplayDocumentCard";
-import { UpdateDocumentForm } from "./UpdateDocumentForm";
-import { CreateDocumentForm } from "./CreateDocumentForm";
+import DisplayDocumentCard from "./DisplayDocumentCard";
+import UpdateDocumentForm from "./UpdateDocumentForm";
+import CreateDocumentForm from "./CreateDocumentForm";
 import { Route, Routes } from "react-router-dom";
 
-export function DocumentContainer(props) {
+export default function DocumentContainer(props) {
     return (
         <Box p={3}>
             <Routes>

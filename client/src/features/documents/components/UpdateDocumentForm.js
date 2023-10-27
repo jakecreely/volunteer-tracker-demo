@@ -4,10 +4,10 @@ import { Box, Button, Card, FormControl, Grid, TextField } from '@mui/material';
 import { useNavigate } from "react-router-dom";
 import AlertDialog from '../../../components/AlertDialog';
 import { useDeleteDocumentMutation, useGetDocumentByIdQuery, useGetVolunteersQuery, useUpdateDocumentMutation } from '../../../lib/apiSlice';
-import { LoadingTableSkeleton } from '../LoadingTableSkeleton';
+import { LoadingTableSkeleton } from '../../../pages/dashboard/LoadingTableSkeleton'
 import StatusSnackbar from '../../../components/StatusSnackbar';
 
-export function UpdateDocumentForm(props) {
+export default function UpdateDocumentForm(props) {
     let navigate = useNavigate();
 
     const { id } = useParams();

@@ -9,7 +9,7 @@ import Paper from '@mui/material/Paper';
 import { Button } from '@mui/material';
 import { useNavigate } from "react-router-dom";
 
-export function DocumentTable(props) {
+export default function DocumentTable(props) {
     let navigate = useNavigate();
 
     return (
