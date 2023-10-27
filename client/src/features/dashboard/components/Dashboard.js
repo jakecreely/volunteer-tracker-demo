@@ -12,23 +12,23 @@ import IconButton from '@mui/material/IconButton';
 import Container from '@mui/material/Container';
 import MenuIcon from '@mui/icons-material/Menu';
 import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
-import { SidebarMenu } from '../../components/SidebarMenu';
-import { SecondarySidebarMenu } from '../../components/SecondarySidebarMenu'
+import { SidebarMenu } from '../../../components/SidebarMenu';
+import { SecondarySidebarMenu } from '../../../components/SecondarySidebarMenu'
 import { Routes, Route } from "react-router-dom";
-import { OverviewContent } from './overview/OverviewContent';
-import { TrainingContainer } from '../../features/training';
-import { VolunteerContainer } from '../../features/volunteers/components/VolunteerContainer';
-import { AwardContainer } from '../../features/awards';
-import { DocumentContainer } from '../../features/documents';
-import { VolunteerProfile } from '../../features/volunteers/components/VolunteerProfile'
-import { CreateVolunteerForm } from '../../features/volunteers/components/CreateVolunteerForm';
-import { Copyright } from '../../components/Copyright';
-import { RoleContainer } from '../../features/roles';
-import LogoutButton from '../login/LogoutButton';
-import LoginButton from '../login/LoginButton';
+import { OverviewContent } from './OverviewContent';
+import { TrainingContainer } from '../../training';
+import { VolunteerContainer } from '../../volunteers/components/VolunteerContainer';
+import { AwardContainer } from '../../awards';
+import { DocumentContainer } from '../../documents';
+import { VolunteerProfile } from '../../volunteers/components/VolunteerProfile'
+import { CreateVolunteerForm } from '../../volunteers/components/CreateVolunteerForm';
+import { Copyright } from '../../../components/Copyright';
+import { RoleContainer } from '../../roles';
+import LogoutButton from '../../../pages/login/LogoutButton';
+import LoginButton from '../../../pages/login/LoginButton';
 import { useAuth0 } from '@auth0/auth0-react';
-import { SettingsContainer } from './settings/SettingsContainer';
-import { MailingListContainer } from '../../features/mailing-list'
+import { SettingsContainer } from '../../../pages/dashboard/settings/SettingsContainer';
+import { MailingListContainer } from '../../mailing-list'
 
 const drawerWidth = 200;
 

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Routes, Route, Navigate, useSearchParams } from "react-router-dom";
-import Dashboard from './pages/dashboard/Dashboard'
-import { NotFoundPage } from './pages/NotFoundPage';
+import Dashboard from './features/dashboard/components/Dashboard'
+import { NotFoundPage } from './components/NotFoundPage';
 import { Card, Grid, LinearProgress } from '@mui/material';
 import LoginButton from './pages/login/LoginButton';
 import { useAuth0 } from '@auth0/auth0-react';

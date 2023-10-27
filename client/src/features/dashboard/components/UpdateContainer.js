@@ -2,7 +2,7 @@ import { AppBar, Container, Toolbar, Typography, Menu, MenuItem, Grid, Button, T
 import SearchIcon from '@mui/icons-material/Search';
 import RefreshIcon from '@mui/icons-material/Refresh';
 import CloseIcon from '@mui/icons-material/Close';
-import { apiSlice } from '../../lib/apiSlice';
+import { apiSlice } from '../../../lib/apiSlice';
 import { useEffect, useState } from 'react';
 import { useDispatch } from 'react-redux';
 
