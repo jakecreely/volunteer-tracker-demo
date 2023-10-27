@@ -1,7 +1,7 @@
 import Container from '@mui/material/Container';
 import Grid from '@mui/material/Grid';
 import Paper from '@mui/material/Paper';
-import BirthdayCard from '../../../pages/dashboard/overview/BirthdayCard'
+import BirthdayCard from '../../birthdays/components/BirthdayCard'
 import { UpdateContainer } from './UpdateContainer';
 import TrainingCard from '../../training/components/TrainingCard';
 import { AwardCard } from '../../awards';
