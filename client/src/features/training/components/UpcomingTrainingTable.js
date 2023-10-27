@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Table, TableHead, TableRow, TableCell, TableBody, Button, TablePagination, Skeleton } from '@mui/material'
 import { SortableCell } from '../../../components/tables/SortableCell';
 
-export function UpcomingTrainingTable(props) {
+export default function UpcomingTrainingTable(props) {
     const navigate = useNavigate()
     const moment = require('moment');
 

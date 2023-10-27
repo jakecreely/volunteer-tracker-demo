@@ -16,7 +16,7 @@ import { SidebarMenu } from '../../components/SidebarMenu';
 import { SecondarySidebarMenu } from '../../components/SecondarySidebarMenu'
 import { Routes, Route } from "react-router-dom";
 import { OverviewContent } from './overview/OverviewContent';
-import { TrainingContainer } from './training/TrainingContainer';
+import { TrainingContainer } from '../../features/training';
 import { VolunteerContainer } from './volunteer/VolunteerContainer';
 import { AwardContainer } from '../../features/awards';
 import { DocumentContainer } from '../../features/documents';

@@ -1,7 +1,7 @@
-import { createSlice, createAsyncThunk } from '@reduxjs/toolkit'
-import { deleteProtected, getProtected, postProtected, putProtected } from '../../lib/apiRequests'
+import { createSlice } from '@reduxjs/toolkit'
+import { addTraining, deleteTraining, getTraining, updateTraining } from '../api/trainingApi';
 
-export const trainingSlice = createSlice({
+const trainingSlice = createSlice({
     name: 'training',
     initialState: {
         training: [],
@@ -64,28 +64,8 @@ export const trainingSlice = createSlice({
     },
 })
 
-export const getTraining = createAsyncThunk('training/getTraining', async () => {
-    const response = await getProtected('/training')
-    return response
-})
+const selectTraining = state => state.training.training
 
-export const addTraining = createAsyncThunk('training/addTraining', async (training) => {
-    const response = await postProtected('/training', training)
-    return response
-})
-
-export const updateTraining = createAsyncThunk('training/updateTraining', async (training) => {
-    const response = await putProtected(`/training/${training.id}`, training)
-    return response
-})
-
-export const deleteTraining = createAsyncThunk('training/deleteTraining', async (training) => {
-    const response = await deleteProtected(`/training/${training.id}`)
-    return response
-})
-
-export const selectTraining = state => state.training.training
-
-export const selectTrainingById = (state, trainingId) => state.training.training.find(training => training.id === trainingId)
+const selectTrainingById = (state, trainingId) => state.training.training.find(training => training.id === trainingId)
 
 export default trainingSlice.reducer

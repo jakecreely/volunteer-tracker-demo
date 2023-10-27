@@ -3,10 +3,10 @@ import { Box } from '@mui/system'
 import React, { useEffect, useState } from 'react'
 import { useNavigate } from "react-router-dom";
 import { useAddTrainingMutation, useGetRolesQuery } from '../../../lib/apiSlice';
-import { LoadingTableSkeleton } from '../LoadingTableSkeleton';
+import { LoadingTableSkeleton } from '../../../pages/dashboard/LoadingTableSkeleton';
 import StatusSnackbar from '../../../components/StatusSnackbar';
 
-export function CreateTrainingForm(props) {
+export default function CreateTrainingForm(props) {
     let navigate = useNavigate();
 
     const {

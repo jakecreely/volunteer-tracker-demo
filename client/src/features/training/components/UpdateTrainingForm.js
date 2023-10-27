@@ -4,10 +4,10 @@ import { Box, Button, Card, Chip, FormControl, Grid, InputLabel, MenuItem, Selec
 import { useNavigate } from "react-router-dom";
 import AlertDialog from '../../../components/AlertDialog';
 import { useDeleteTrainingMutation, useGetRolesQuery, useGetTrainingByIdQuery, useGetVolunteersQuery, useUpdateTrainingMutation } from '../../../lib/apiSlice';
-import { LoadingTableSkeleton } from '../LoadingTableSkeleton';
+import { LoadingTableSkeleton } from '../../../pages/dashboard/LoadingTableSkeleton';
 import StatusSnackbar from '../../../components/StatusSnackbar';
 
-export function UpdateTrainingForm(props) {
+export default function UpdateTrainingForm(props) {
     let navigate = useNavigate();
 
     const { id } = useParams();

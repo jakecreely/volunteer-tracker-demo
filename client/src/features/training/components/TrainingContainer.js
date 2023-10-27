@@ -1,10 +1,10 @@
 import { Box, Grid } from "@mui/material";
 import { Route, Routes } from "react-router-dom";
-import { CreateTrainingForm } from "./CreateTrainingForm";
-import { UpdateTrainingForm } from "./UpdateTrainingForm";
-import { DisplayTrainingCard } from "./DisplayTrainingCard"
+import CreateTrainingForm from "./CreateTrainingForm";
+import UpdateTrainingForm from "./UpdateTrainingForm";
+import DisplayTrainingCard from "./DisplayTrainingCard"
 
-export function TrainingContainer(props) {
+export default function TrainingContainer(props) {
 
     return (
         <Box p={3}>

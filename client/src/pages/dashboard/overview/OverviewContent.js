@@ -3,7 +3,7 @@ import Grid from '@mui/material/Grid';
 import Paper from '@mui/material/Paper';
 import BirthdayCard from './BirthdayCard'
 import { UpdateContainer } from '../UpdateContainer';
-import TrainingCard from '../training/TrainingCard';
+import TrainingCard from '../../../features/training/components/TrainingCard';
 import { AwardCard } from '../../../features/awards';
 import { DocumentCard } from '../../../features/documents';
 import { useSearchParams } from 'react-router-dom';

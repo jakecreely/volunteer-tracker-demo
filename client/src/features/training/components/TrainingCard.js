@@ -2,14 +2,14 @@ import * as React from 'react';
 import Box from '@mui/material/Box';
 import Title from '../../../components/Title';
 import { TableContainer, Paper, Grid, Collapse } from '@mui/material'
-import { UpcomingTrainingTable } from './UpcomingTrainingTable';
+import UpcomingTrainingTable from './UpcomingTrainingTable';
 import orderBy from 'lodash/orderBy'
 import { FilterSelect } from '../../../components/FilterSelect';
 import { ResetButton } from '../../../components/ResetButton';
 import { ExpandButton } from '../../../components/ExpandButton';
 import { useGetTrainingQuery, useGetUpcomingTrainingQuery } from '../../../lib/apiSlice';
 import { UpcomingEmpty } from '../../../components/Empty';
-import { LoadingTableSkeleton } from '../LoadingTableSkeleton';
+import { LoadingTableSkeleton } from '../../../pages/dashboard/LoadingTableSkeleton';
 
 export default function TrainingCard(props) {
 

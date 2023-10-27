@@ -9,7 +9,7 @@ import Paper from '@mui/material/Paper';
 import { Button } from '@mui/material';
 import { useNavigate } from "react-router-dom";
 
-export function TrainingTable(props) {
+export default function TrainingTable(props) {
   let navigate = useNavigate();
 
   return (
