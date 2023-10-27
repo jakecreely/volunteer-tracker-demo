@@ -2,7 +2,7 @@ import { Box, Button, Grid, Typography } from '@mui/material'
 import React, { useEffect, useState } from 'react'
 import { useGetRolesQuery } from '../../../lib/apiSlice'
 import { RoleTable } from '../../../components/tables/RoleTable'
-import { LoadingTableSkeleton } from '../LoadingTableSkeleton'
+import { LoadingTableSkeleton } from '../../../pages/dashboard/LoadingTableSkeleton'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import StatusSnackbar from '../../../components/StatusSnackbar'
 

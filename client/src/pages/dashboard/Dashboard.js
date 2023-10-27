@@ -23,7 +23,7 @@ import { DocumentContainer } from './documents/DocumentContainer';
 import { VolunteerProfile } from '../profile/VolunteerProfile'
 import { CreateVolunteerForm } from '../create-volunteer/CreateVolunteerForm';
 import { Copyright } from '../../components/Copyright';
-import { RoleContainer } from './roles/RoleContainer';
+import { RoleContainer } from '../../features/roles/components/RoleContainer';
 import LogoutButton from '../login/LogoutButton';
 import LoginButton from '../login/LoginButton';
 import { useAuth0 } from '@auth0/auth0-react';
