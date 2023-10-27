@@ -1,33 +1,22 @@
 import * as React from 'react';
-import { styled } from '@mui/material/styles';
-import CssBaseline from '@mui/material/CssBaseline';
-import MuiDrawer from '@mui/material/Drawer';
-import Box from '@mui/material/Box';
+import { Routes, Route } from "react-router-dom";
+import { styled, CssBaseline, Box, Toolbar, List, Typography, Divider, IconButton, Container } from '@mui/material';
 import MuiAppBar from '@mui/material/AppBar';
-import Toolbar from '@mui/material/Toolbar';
-import List from '@mui/material/List';
-import Typography from '@mui/material/Typography';
-import Divider from '@mui/material/Divider';
-import IconButton from '@mui/material/IconButton';
-import Container from '@mui/material/Container';
+import MuiDrawer from '@mui/material/Drawer';
 import MenuIcon from '@mui/icons-material/Menu';
 import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
 import { SidebarMenu } from '../../../components/SidebarMenu';
 import { SecondarySidebarMenu } from '../../../components/SecondarySidebarMenu'
-import { Routes, Route } from "react-router-dom";
 import { OverviewContent } from './OverviewContent';
 import { TrainingContainer } from '../../training';
-import { VolunteerContainer } from '../../volunteers/components/VolunteerContainer';
 import { AwardContainer } from '../../awards';
 import { DocumentContainer } from '../../documents';
-import { VolunteerProfile } from '../../volunteers/components/VolunteerProfile'
-import { CreateVolunteerForm } from '../../volunteers/components/CreateVolunteerForm';
+import { VolunteerProfile, CreateVolunteerForm, VolunteerContainer } from '../../volunteers'
 import { Copyright } from '../../../components/Copyright';
 import { RoleContainer } from '../../roles';
-import { LogoutButton } from '../../../features/auth';
-import { LoginButton } from '../../../features/auth'
+import { LoginButton, LogoutButton } from '../../auth';
 import { useAuth0 } from '@auth0/auth0-react';
-import { SettingsContainer } from '../../importing/components/SettingsContainer';
+import { SettingsContainer } from '../../importing';
 import { MailingListContainer } from '../../mailing-list'
 
 const drawerWidth = 200;
