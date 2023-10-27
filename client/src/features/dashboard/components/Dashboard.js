@@ -24,8 +24,8 @@ import { VolunteerProfile } from '../../volunteers/components/VolunteerProfile'
 import { CreateVolunteerForm } from '../../volunteers/components/CreateVolunteerForm';
 import { Copyright } from '../../../components/Copyright';
 import { RoleContainer } from '../../roles';
-import LogoutButton from '../../../pages/login/LogoutButton';
-import LoginButton from '../../../pages/login/LoginButton';
+import { LogoutButton } from '../../../features/auth';
+import { LoginButton } from '../../../features/auth'
 import { useAuth0 } from '@auth0/auth0-react';
 import { SettingsContainer } from '../../importing/components/SettingsContainer';
 import { MailingListContainer } from '../../mailing-list'
