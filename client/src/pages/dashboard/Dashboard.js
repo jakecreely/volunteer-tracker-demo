@@ -17,11 +17,11 @@ import { SecondarySidebarMenu } from '../../components/SecondarySidebarMenu'
 import { Routes, Route } from "react-router-dom";
 import { OverviewContent } from './overview/OverviewContent';
 import { TrainingContainer } from '../../features/training';
-import { VolunteerContainer } from './volunteer/VolunteerContainer';
+import { VolunteerContainer } from '../../features/volunteers/components/VolunteerContainer';
 import { AwardContainer } from '../../features/awards';
 import { DocumentContainer } from '../../features/documents';
-import { VolunteerProfile } from '../profile/VolunteerProfile'
-import { CreateVolunteerForm } from '../create-volunteer/CreateVolunteerForm';
+import { VolunteerProfile } from '../../features/volunteers/components/VolunteerProfile'
+import { CreateVolunteerForm } from '../../features/volunteers/components/CreateVolunteerForm';
 import { Copyright } from '../../components/Copyright';
 import { RoleContainer } from '../../features/roles';
 import LogoutButton from '../login/LogoutButton';

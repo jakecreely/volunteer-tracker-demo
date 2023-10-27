@@ -169,14 +169,6 @@ export function VolunteerForm(props) {
         formatData()
     }
 
-    if (isLoading) {
-        return (
-            <div>
-                ... Loading ...
-            </div>
-        )
-    }
-
         return (
             <Container maxWidth="md">
                 <Box

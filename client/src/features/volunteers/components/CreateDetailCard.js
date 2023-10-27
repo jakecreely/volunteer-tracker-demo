@@ -1,10 +1,10 @@
 import { Select, MenuItem, FormControlLabel, Checkbox, TextField, FormLabel, FormGroup, Grid, InputLabel, FormControl, Card, Typography, CardContent, Button, InputAdornment } from '@mui/material'
 import { Box } from '@mui/system';
 import React from 'react';
-import { useAutoFillAwardsMutation } from '../../lib/apiSlice';
-import { DocumentCard } from '../profile/detailCards/DocumentDetailCard';
-import { TrainingCard } from '../profile/detailCards/TrainingDetailCard';
-import { AwardCard } from '../profile/detailCards/AwardDetailCard';
+import { useAutoFillAwardsMutation } from '../../../lib/apiSlice';
+import { DocumentCard } from './DocumentDetailCard';
+import { TrainingCard } from './TrainingDetailCard';
+import { AwardCard } from './AwardDetailCard';
 
 export function CreateDetailCard(props) {
 

@@ -1,5 +1,5 @@
 import { configureStore } from '@reduxjs/toolkit'
-import volunteersReducer from '../features/volunteers/volunteerSlice'
+import { volunteersReducer } from '../features/volunteers'
 import { rolesReducer } from '../features/roles'
 import { trainingReducer } from '../features/training'
 import { documentsReducer } from '../features/documents'

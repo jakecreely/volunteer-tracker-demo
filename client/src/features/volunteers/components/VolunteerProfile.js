@@ -2,10 +2,10 @@ import React, { useEffect, useState } from "react"
 import { useParams } from "react-router-dom"
 import { Button, Container, Box, FormControl, Card, Grid, CardContent, Snackbar, Alert } from "@mui/material"
 import { ProfileSkeleton } from "./ProfileSkeleton"
-import { useGetAwardsQuery, useGetDocumentsQuery, useGetRolesQuery, useGetTrainingQuery, useGetUpcomingAwardsByVolunteerQuery, useGetUpcomingTrainingByVolunteerQuery, useGetVolunteerByIdQuery, useUpdateVolunteerMutation } from "../../lib/apiSlice"
-import { EditProfileDetails } from './profileDetails/EditProfileDetails'
-import { ViewProfileDetails } from "./profileDetails/ViewProfileDetails"
-import StatusSnackbar from "../../components/StatusSnackbar"
+import { useGetAwardsQuery, useGetDocumentsQuery, useGetRolesQuery, useGetTrainingQuery, useGetUpcomingAwardsByVolunteerQuery, useGetUpcomingTrainingByVolunteerQuery, useGetVolunteerByIdQuery, useUpdateVolunteerMutation } from "../../../lib/apiSlice"
+import { EditProfileDetails } from './EditProfileDetails'
+import { ViewProfileDetails } from "./ViewProfileDetails"
+import StatusSnackbar from "../../../components/StatusSnackbar"
 
 
 export function VolunteerProfile(props) {

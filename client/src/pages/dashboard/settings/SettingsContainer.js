@@ -2,7 +2,7 @@ import { Alert, AlertTitle, Box, Button, Card, CardContent, Grid, LinearProgress
 import React, { useEffect, useState } from "react";
 import { useAddVolunteerMutation, useImportVolunteersMutation } from "../../../lib/apiSlice";
 import { CreateRoleForm } from "../../../features/roles";
-import { VolunteerProfile } from "../../profile/VolunteerProfile";
+import { VolunteerProfile } from "../../../features/volunteers/components/VolunteerProfile";
 import Title from "../../../components/Title";
 import StatusSnackbar from "../../../components/StatusSnackbar";
 

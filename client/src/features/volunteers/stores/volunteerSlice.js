@@ -1,7 +1,7 @@
-import { createSlice, createAsyncThunk } from '@reduxjs/toolkit'
-import { deleteProtected, getProtected, postProtected, putProtected } from '../../lib/apiRequests'
+import { createSlice } from '@reduxjs/toolkit'
+import { getVolunteers, addVolunteer, updateVolunteer, deleteVolunteer } from '../api/volunteerApi';
 
-export const volunteersSlice = createSlice({
+const volunteersSlice = createSlice({
     name: 'volunteers',
     initialState: {
         volunteers: [],
@@ -64,28 +64,8 @@ export const volunteersSlice = createSlice({
     },
 })
 
-export const getVolunteers = createAsyncThunk('volunteers/getVolunteers', async () => {
-    const response = await getProtected('/volunteers')
-    return response
-})
+const selectVolunteers = state => state.volunteers.volunteers
 
-export const addVolunteer = createAsyncThunk('volunteers/addVolunteer', async (volunteer) => {
-    const response = await postProtected('/volunteers', volunteer)
-    return response
-})
-
-export const updateVolunteer = createAsyncThunk('volunteers/updateVolunteer', async (volunteer) => {
-    const response = await putProtected(`/volunteers/${volunteer.id}`, volunteer)
-    return response
-})
-
-export const deleteVolunteer = createAsyncThunk('volunteers/deleteVolunteer', async (volunteer) => {
-    const response = await deleteProtected(`/volunteers/${volunteer.id}`)
-    return response
-})
-
-export const selectVolunteers = state => state.volunteers.volunteers
-
-export const selectVolunteerById = (state, volunteerId) => state.volunteers.volunteers.find(volunteer => volunteer.id === volunteerId)
+const selectVolunteerById = (state, volunteerId) => state.volunteers.volunteers.find(volunteer => volunteer.id === volunteerId)
 
 export default volunteersSlice.reducer
