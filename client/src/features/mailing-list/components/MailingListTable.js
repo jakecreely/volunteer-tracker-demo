@@ -9,7 +9,7 @@ import Paper from '@mui/material/Paper';
 import { Button } from '@mui/material';
 import { useNavigate } from "react-router-dom";
 
-export function MailingListTable(props) {
+export default function MailingListTable(props) {
     let navigate = useNavigate();
 
     return (

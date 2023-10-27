@@ -2,12 +2,12 @@ import { Box, Button, Grid, Typography } from '@mui/material'
 import React, { useEffect, useState } from 'react'
 import { TrainingTable } from '../../../components/tables/TrainingTable'
 import { useGetMailingListQuery, useGetTrainingQuery } from '../../../lib/apiSlice'
-import { LoadingTableSkeleton } from '../LoadingTableSkeleton'
+import { LoadingTableSkeleton } from '../../../pages/dashboard/LoadingTableSkeleton';
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import StatusSnackbar from '../../../components/StatusSnackbar'
-import { MailingListTable } from '../../../components/tables/MailingListTable'
+import MailingListTable from './MailingListTable'
 
-export function DisplayMailingListCard() {
+export default function DisplayMailingListCard() {
     let navigate = useNavigate();
     const [searchParams, setSearchParams] = useSearchParams();
     const [feedbackDisplay, setFeedbackDisplay] = useState(null)

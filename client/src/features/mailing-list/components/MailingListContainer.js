@@ -1,10 +1,10 @@
 import { Box } from "@mui/material";
 import { Route, Routes } from "react-router-dom";
-import { DisplayMailingListCard } from "./DisplayMailingListCard"
-import { UpdateMailingListForm } from "./UpdateMailingListForm";
-import { CreateMailingListForm } from "./CreateMailingListForm";
+import DisplayMailingListCard from "./DisplayMailingListCard"
+import UpdateMailingListForm from "./UpdateMailingListForm";
+import CreateMailingListForm from "./CreateMailingListForm";
 
-export function MailingListContainer(props) {
+export default function MailingListContainer(props) {
 
     return (
         <Box p={3}>

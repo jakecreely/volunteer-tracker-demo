@@ -5,7 +5,7 @@ import { useNavigate } from "react-router-dom";
 import { useAddPersonToMailingListMutation } from '../../../lib/apiSlice';
 import StatusSnackbar from '../../../components/StatusSnackbar';
 
-export function CreateMailingListForm(props) {
+export default function CreateMailingListForm(props) {
     let navigate = useNavigate();
 
     const [

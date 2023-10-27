@@ -1,7 +1,7 @@
-import { createSlice, createAsyncThunk } from '@reduxjs/toolkit'
-import { deleteProtected, getProtected, postProtected, putProtected } from '../../lib/apiRequests'
+import { createSlice } from '@reduxjs/toolkit'
+import { getMailingList, addPersonToMailingList, updatePersonOnMailingList, deletePersonOnMailingList } from '../api/mailingListApi';
 
-export const mailingListSlice = createSlice({
+const mailingListSlice = createSlice({
     name: 'mailing-list',
     initialState: {
         mailingList: [],
@@ -64,28 +64,8 @@ export const mailingListSlice = createSlice({
     },
 })
 
-export const getMailingList = createAsyncThunk('mailing-list/getMailingList', async () => {
-    const response = await getProtected('/mailing-list')
-    return response
-})
+const selectMailingList = state => state.mailingList.mailingList
 
-export const addPersonToMailingList = createAsyncThunk('mailing-list/addPerson', async (person) => {
-    const response = await postProtected('/mailing-list', person)
-    return response
-})
-
-export const updatePersonOnMailingList = createAsyncThunk('mailing-list/updatePerson', async (person) => {
-    const response = await putProtected(`/mailing-list/${person.id}`, person)
-    return response
-})
-
-export const deletePersonOnMailingList = createAsyncThunk('mailing-list/deletePerson', async (person) => {
-    const response = await deleteProtected(`/mailing-list/${person.id}`)
-    return response
-})
-
-export const selectMailingList = state => state.mailingList.mailingList
-
-export const selectPersonById = (state, personId) => state.mailingList.mailingList.find(person => person.id === personId)
+const selectPersonById = (state, personId) => state.mailingList.mailingList.find(person => person.id === personId)
 
 export default mailingListSlice.reducer

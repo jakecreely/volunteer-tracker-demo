@@ -2,9 +2,9 @@ import { configureStore } from '@reduxjs/toolkit'
 import volunteersReducer from '../features/volunteers/volunteerSlice'
 import { rolesReducer } from '../features/roles'
 import trainingReducer from '../features/training/trainingSlice'
-import documentsReducer from '../features/documents/stores/documentsSlice'
+import { documentsReducer } from '../features/documents'
 import { awardsReducer } from '../features/awards'
-import mailingListReducer from '../features/mailingList/mailingListSlice'
+import { mailingListReducer } from '../features/mailing-list'
 import { apiSlice } from '../lib/apiSlice'
 
 export default configureStore({
