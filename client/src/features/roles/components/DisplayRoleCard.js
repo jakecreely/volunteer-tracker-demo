@@ -1,17 +1,15 @@
 import { Box, Button, Grid, Typography } from '@mui/material'
-import React, { useEffect, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useGetRolesQuery } from '../../../lib/apiSlice'
-import RoleTable from './RoleTable'
+import { RoleTable } from './RoleTable'
 import { LoadingTableSkeleton } from '../../../components/LoadingTableSkeleton'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { StatusSnackbar } from '../../../components/StatusSnackbar'
 
-export default function DisplayRoleCard() {
+export function DisplayRoleCard() {
     const navigate = useNavigate()
-
-    let [searchParams, setSearchParams] = useSearchParams();
-    let [feedbackDisplay, setFeedbackDisplay] = useState(null)
-
+    const [searchParams] = useSearchParams();
+    const [feedbackDisplay, setFeedbackDisplay] = useState(null)
     const {
         data: fetchedRoles,
         isLoading: fetchedRolesLoading,

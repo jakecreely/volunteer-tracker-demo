@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useParams } from "react-router-dom";
 import { Box, Button, Card, FormControl, Grid, TextField } from '@mui/material';
 import { useNavigate } from "react-router-dom";
@@ -7,11 +7,11 @@ import { useDeleteRoleMutation, useGetRoleByIdQuery, useGetVolunteersQuery, useU
 import { LoadingTableSkeleton } from '../../../components/LoadingTableSkeleton';
 import { StatusSnackbar } from '../../../components/StatusSnackbar';
 
-export default function UpdateRoleForm(props) {
-    let navigate = useNavigate();
+export function UpdateRoleForm() {
+    const navigate = useNavigate();
     const { id } = useParams();
     const [isRoleDeleted, setIsRoleDeleted] = useState(false)
-    let [role, setRole] = useState({})
+    const [role, setRole] = useState({})
     const [open, setOpen] = useState(false);
     const [feedbackDisplay, setFeedbackDisplay] = useState(null)
 

@@ -1,11 +1,15 @@
 import { Button, Card, FormControl, Grid, TextField } from '@mui/material'
 import { Box } from '@mui/system'
 import { useEffect, useState } from 'react'
-import { useNavigate } from "react-router-dom";
 import { useAddRoleMutation } from '../../../lib/apiSlice';
 import { StatusSnackbar } from '../../../components/StatusSnackbar';
 
-export default function CreateRoleForm(props) {
+export function CreateRoleForm(props) {
+    const [role, setRole] = useState({
+        name: "",
+    })
+
+    const [feedbackDisplay, setFeedbackDisplay] = useState(null)
 
     const [
         createRole,
@@ -16,14 +20,6 @@ export default function CreateRoleForm(props) {
             error: createErrorData
         }
     ] = useAddRoleMutation()
-
-    let navigate = useNavigate();
-
-    let [role, setRole] = useState({
-        name: "",
-    })
-
-    let [feedbackDisplay, setFeedbackDisplay] = useState(null)
 
     useEffect(() => {
         if (props.role) {
