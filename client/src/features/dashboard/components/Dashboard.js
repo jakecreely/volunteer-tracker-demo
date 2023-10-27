@@ -27,7 +27,7 @@ import { RoleContainer } from '../../roles';
 import LogoutButton from '../../../pages/login/LogoutButton';
 import LoginButton from '../../../pages/login/LoginButton';
 import { useAuth0 } from '@auth0/auth0-react';
-import { SettingsContainer } from '../../../pages/dashboard/settings/SettingsContainer';
+import { SettingsContainer } from '../../importing/components/SettingsContainer';
 import { MailingListContainer } from '../../mailing-list'
 
 const drawerWidth = 200;
