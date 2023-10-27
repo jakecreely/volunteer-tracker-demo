@@ -1,7 +1,7 @@
 import { createSlice } from '@reduxjs/toolkit'
 import { addRole, getRoles, updateRole, deleteRole } from '../api/roleApi';
 
-export const roleSlice = createSlice({
+const roleSlice = createSlice({
     name: 'roles',
     initialState: {
         roles: [],
@@ -65,8 +65,8 @@ export const roleSlice = createSlice({
 })
 
 // Check the usage of selectors
-export const selectRoles = state => state.roles.roles
+const selectRoles = state => state.roles.roles
 
-export const selectRoleById = (state, roleId) => state.roles.roles.find(role => role.id === roleId)
+const selectRoleById = (state, roleId) => state.roles.roles.find(role => role.id === roleId)
 
 export default roleSlice.reducer

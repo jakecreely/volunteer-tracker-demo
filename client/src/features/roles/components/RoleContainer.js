@@ -1,10 +1,10 @@
 import { Box } from "@mui/material";
-import { DisplayRoleCard } from "./DisplayRoleCard";
-import { CreateRoleForm } from "./CreateRoleForm";
+import DisplayRoleCard from "./DisplayRoleCard";
+import CreateRoleForm from "./CreateRoleForm";
+import UpdateRoleForm from "./UpdateRoleForm";
 import { Route, Routes, useNavigate } from "react-router-dom";
-import { UpdateRoleForm } from "./UpdateRoleForm";
 
-export function RoleContainer(props) {
+export default function RoleContainer(props) {
 
     const navigate = useNavigate()
 

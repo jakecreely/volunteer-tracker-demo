@@ -5,7 +5,7 @@ import { useNavigate } from "react-router-dom";
 import { useAddRoleMutation } from '../../../lib/apiSlice';
 import StatusSnackbar from '../../../components/StatusSnackbar';
 
-export function CreateRoleForm(props) {
+export default function CreateRoleForm(props) {
 
     const [
         createRole,

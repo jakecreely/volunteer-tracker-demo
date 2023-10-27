@@ -7,7 +7,7 @@ import { useDeleteRoleMutation, useGetRoleByIdQuery, useGetVolunteersQuery, useU
 import { LoadingTableSkeleton } from '../../../pages/dashboard/LoadingTableSkeleton';
 import StatusSnackbar from '../../../components/StatusSnackbar';
 
-export function UpdateRoleForm(props) {
+export default function UpdateRoleForm(props) {
     let navigate = useNavigate();
     const { id } = useParams();
     const [isRoleDeleted, setIsRoleDeleted] = useState(false)
