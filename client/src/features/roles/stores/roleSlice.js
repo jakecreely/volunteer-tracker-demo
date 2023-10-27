@@ -1,5 +1,5 @@
-import { createSlice, createAsyncThunk } from '@reduxjs/toolkit'
-import { deleteProtected, getProtected, postProtected, putProtected } from '../../lib/apiRequests'
+import { createSlice } from '@reduxjs/toolkit'
+import { addRole, getRoles, updateRole, deleteRole } from '../api/roleApi';
 
 export const roleSlice = createSlice({
     name: 'roles',
@@ -25,14 +25,14 @@ export const roleSlice = createSlice({
                 state.error = action.error.message;
                 state.status = 'rejected'
             })
-            .addCase(addRoles.pending, (state) => {
+            .addCase(addRole.pending, (state) => {
                 state.loading = true;
             })
-            .addCase(addRoles.fulfilled, (state, action) => {
+            .addCase(addRole.fulfilled, (state, action) => {
                 state.loading = false;
                 state.roles.push(action.payload);
             })
-            .addCase(addRoles.rejected, (state, action) => {
+            .addCase(addRole.rejected, (state, action) => {
                 state.loading = false;
                 state.error = action.error.message;
             })
@@ -64,26 +64,7 @@ export const roleSlice = createSlice({
     },
 })
 
-export const getRoles = createAsyncThunk('roles/getRoles', async () => {
-    const response = await getProtected('/roles')
-    return response
-})
-
-export const addRoles = createAsyncThunk('roles/addRole', async (role) => {
-    const response = await postProtected('/roles', role)
-    return response
-})
-
-export const updateRole = createAsyncThunk('roles/updateRole', async (role) => {
-    const response = await putProtected(`/roles/${role.id}`, role)
-    return response
-})
-
-export const deleteRole = createAsyncThunk('roles/deleteRole', async (role) => {
-    const response = await deleteProtected(`/roles/${role.id}`)
-    return response
-})
-
+// Check the usage of selectors
 export const selectRoles = state => state.roles.roles
 
 export const selectRoleById = (state, roleId) => state.roles.roles.find(role => role.id === roleId)

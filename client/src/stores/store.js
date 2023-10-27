@@ -1,6 +1,6 @@
 import { configureStore } from '@reduxjs/toolkit'
 import volunteersReducer from '../features/volunteers/volunteerSlice'
-import rolesReducer from '../features/roles/roleSlice'
+import rolesReducer from '../features/roles/stores/roleSlice'
 import trainingReducer from '../features/training/trainingSlice'
 import documentsReducer from '../features/documents/documentsSlice'
 import awardsReducer from '../features/awards/awardsSlice'
