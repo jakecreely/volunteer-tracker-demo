@@ -4,7 +4,7 @@ import { Box, Button, Card, Checkbox, Chip, FormControl, FormControlLabel, Grid,
 import { useNavigate } from "react-router-dom";
 import AlertDialog from '../../../components/AlertDialog';
 import { useDeletePersonOnMailingListMutation, useGetPersonOnMailingListByIdQuery, useUpdatePersonOnMailingListMutation } from '../../../lib/apiSlice';
-import { LoadingTableSkeleton } from '../../../pages/dashboard/LoadingTableSkeleton';
+import { LoadingTableSkeleton } from '../../../components/LoadingTableSkeleton';
 import StatusSnackbar from '../../../components/StatusSnackbar';
 
 export default function UpdateMailingListForm(props) {

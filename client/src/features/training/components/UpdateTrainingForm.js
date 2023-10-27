@@ -4,7 +4,7 @@ import { Box, Button, Card, Chip, FormControl, Grid, InputLabel, MenuItem, Selec
 import { useNavigate } from "react-router-dom";
 import AlertDialog from '../../../components/AlertDialog';
 import { useDeleteTrainingMutation, useGetRolesQuery, useGetTrainingByIdQuery, useGetVolunteersQuery, useUpdateTrainingMutation } from '../../../lib/apiSlice';
-import { LoadingTableSkeleton } from '../../../pages/dashboard/LoadingTableSkeleton';
+import { LoadingTableSkeleton } from '../../../components/LoadingTableSkeleton';
 import StatusSnackbar from '../../../components/StatusSnackbar';
 
 export default function UpdateTrainingForm(props) {

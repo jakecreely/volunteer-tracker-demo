@@ -11,7 +11,7 @@ import { FormControl, MenuItem, InputLabel, Select } from '@mui/material'
 import { Box } from '@mui/system';
 import { useGetUpcomingVolunteerBirthdaysQuery } from '../../../lib/apiSlice.js';
 import { UpcomingEmpty } from '../../../components/Empty.js';
-import { LoadingTableSkeleton } from '../LoadingTableSkeleton.js';
+import { LoadingTableSkeleton } from '../../../components/LoadingTableSkeleton.js';
 
 export default function BirthdayCard(props) {
 

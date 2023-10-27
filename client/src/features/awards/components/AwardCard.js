@@ -9,7 +9,7 @@ import { ResetButton } from '../../../components/ResetButton';
 import { ExpandButton } from '../../../components/ExpandButton';
 import { useGetAwardsQuery, useGetUpcomingAwardsQuery } from '../../../lib/apiSlice';
 import { UpcomingEmpty } from '../../../components/Empty';
-import { LoadingTableSkeleton } from '../../../pages/dashboard/LoadingTableSkeleton';
+import { LoadingTableSkeleton } from '../../../components/LoadingTableSkeleton';
 
 export default function AwardCard(props) {
 

@@ -2,7 +2,7 @@ import { Box, Button, Grid, Typography } from '@mui/material'
 import React, { useEffect, useState } from 'react'
 import { AwardTable } from '../../../features/awards'
 import { useGetAwardsQuery } from '../../../lib/apiSlice'
-import { LoadingTableSkeleton } from '../../../pages/dashboard/LoadingTableSkeleton';
+import { LoadingTableSkeleton } from '../../../components/LoadingTableSkeleton';
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import StatusSnackbar from '../../../components/StatusSnackbar'
 

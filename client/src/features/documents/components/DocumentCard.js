@@ -10,7 +10,7 @@ import { ExpandButton } from '../../../components/ExpandButton';
 import { useGetDocumentsQuery, useGetOutstandingDocumentsQuery } from '../../../lib/apiSlice';
 import UpcomingDocumentsTable from './UpcomingDocumentsTable';
 import { UpcomingEmpty } from '../../../components/Empty';
-import { LoadingTableSkeleton } from '../../../pages/dashboard/LoadingTableSkeleton'
+import { LoadingTableSkeleton } from '../../../components/LoadingTableSkeleton'
 
 export default function DocumentCard(props) {
 
