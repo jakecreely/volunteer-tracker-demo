@@ -5,7 +5,7 @@ import { useNavigate } from "react-router-dom";
 import { useAddAwardMutation } from '../../../lib/apiSlice';
 import StatusSnackbar from '../../../components/StatusSnackbar';
 
-export function CreateAwardForm(props) {
+export default function CreateAwardForm(props) {
 
     const [
         createAward,

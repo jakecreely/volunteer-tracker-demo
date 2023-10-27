@@ -2,11 +2,11 @@ import { Box, Button, Grid, Typography } from '@mui/material'
 import React, { useEffect, useState } from 'react'
 import { AwardTable } from '../../../components/tables/AwardTable'
 import { useGetAwardsQuery } from '../../../lib/apiSlice'
-import { LoadingTableSkeleton } from '../LoadingTableSkeleton'
+import { LoadingTableSkeleton } from '../../../pages/dashboard/LoadingTableSkeleton';
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import StatusSnackbar from '../../../components/StatusSnackbar'
 
-export function DisplayAwardCard(props) {
+export default function DisplayAwardCard(props) {
     const navigate = useNavigate()
     const [searchParams, setSearchParams] = useSearchParams()
     const [feedbackDisplay, setFeedbackDisplay] = useState(null)

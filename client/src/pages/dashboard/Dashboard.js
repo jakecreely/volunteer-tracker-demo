@@ -18,7 +18,7 @@ import { Routes, Route } from "react-router-dom";
 import { OverviewContent } from './overview/OverviewContent';
 import { TrainingContainer } from './training/TrainingContainer';
 import { VolunteerContainer } from './volunteer/VolunteerContainer';
-import { AwardContainer } from './awards/AwardContainer';
+import { AwardContainer } from '../../features/awards';
 import { DocumentContainer } from './documents/DocumentContainer';
 import { VolunteerProfile } from '../profile/VolunteerProfile'
 import { CreateVolunteerForm } from '../create-volunteer/CreateVolunteerForm';

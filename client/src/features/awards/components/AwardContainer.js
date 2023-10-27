@@ -1,10 +1,10 @@
-import { Box, Grid } from "@mui/material";
+import { Box } from "@mui/material";
 import { Route, Routes } from "react-router-dom";
-import { CreateAwardForm } from "./CreateAwardForm";
-import { DisplayAwardCard } from "./DisplayAwardsCard";
-import { UpdateAwardForm } from "./UpdateAwardForm";
+import CreateAwardForm from "./CreateAwardForm";
+import DisplayAwardCard from "./DisplayAwardsCard";
+import UpdateAwardForm from "./UpdateAwardForm";
 
-export function AwardContainer(props) {
+export default function AwardContainer(props) {
     return (
         <Box p={3}>
             <Routes>

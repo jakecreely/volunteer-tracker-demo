@@ -3,13 +3,13 @@ import Box from '@mui/material/Box';
 import Title from '../../../components/Title';
 import { TableContainer, Paper, Grid, Collapse } from '@mui/material'
 import orderBy from 'lodash/orderBy'
-import { UpcomingAwardsTable } from './UpcomingAwardsTable';
+import UpcomingAwardsTable from './UpcomingAwardsTable';
 import { FilterSelect } from '../../../components/FilterSelect';
 import { ResetButton } from '../../../components/ResetButton';
 import { ExpandButton } from '../../../components/ExpandButton';
 import { useGetAwardsQuery, useGetUpcomingAwardsQuery } from '../../../lib/apiSlice';
 import { UpcomingEmpty } from '../../../components/Empty';
-import { LoadingTableSkeleton } from '../LoadingTableSkeleton';
+import { LoadingTableSkeleton } from '../../../pages/dashboard/LoadingTableSkeleton';
 
 export default function AwardCard(props) {
 

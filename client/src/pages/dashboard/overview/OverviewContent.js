@@ -4,7 +4,7 @@ import Paper from '@mui/material/Paper';
 import BirthdayCard from './BirthdayCard'
 import { UpdateContainer } from '../UpdateContainer';
 import TrainingCard from '../training/TrainingCard';
-import AwardCard from '../awards/AwardCard';
+import AwardCard from '../../../features/awards/components/AwardCard';
 import DocumentCard from '../documents/DocumentCard';
 import { useSearchParams } from 'react-router-dom';
 import { useEffect } from 'react';

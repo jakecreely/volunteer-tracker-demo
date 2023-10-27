@@ -3,7 +3,7 @@ import volunteersReducer from '../features/volunteers/volunteerSlice'
 import { rolesReducer } from '../features/roles'
 import trainingReducer from '../features/training/trainingSlice'
 import documentsReducer from '../features/documents/documentsSlice'
-import awardsReducer from '../features/awards/awardsSlice'
+import { awardsReducer } from '../features/awards'
 import mailingListReducer from '../features/mailingList/mailingListSlice'
 import { apiSlice } from '../lib/apiSlice'
 

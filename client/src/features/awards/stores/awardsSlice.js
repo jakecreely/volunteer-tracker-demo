@@ -1,7 +1,7 @@
-import { createSlice, createAsyncThunk } from '@reduxjs/toolkit'
-import { deleteProtected, getProtected, postProtected, putProtected } from '../../lib/apiRequests'
+import { createSlice } from '@reduxjs/toolkit'
+import { addAward, getAwards, updateAward, deleteAward } from '../api/awardsApi';
 
-export const awardsSlice = createSlice({
+const awardsSlice = createSlice({
     name: 'awards',
     initialState: {
         awards: [],
@@ -64,28 +64,8 @@ export const awardsSlice = createSlice({
     },
 })
 
-export const getAwards = createAsyncThunk('awards/getAwards', async () => {
-    const response = await getProtected('/awards')
-    return response
-})
+const selectAwards = state => state.awards.awards
 
-export const addAward = createAsyncThunk('awards/addAward', async (award) => {
-    const response = await postProtected('/awards', award)
-    return response
-})
-
-export const updateAward = createAsyncThunk('awards/updateAward', async (award) => {
-    const response = await putProtected(`/awards/${award.id}`, award)
-    return response
-})
-
-export const deleteAward = createAsyncThunk('awards/deleteAward', async (award) => {
-    const response = await deleteProtected(`/awards/${award.id}`)
-    return response
-})
-
-export const selectAwards = state => state.awards.awards
-
-export const selectAwardById = (state, awardId) => state.awards.awards.find(award => award.id === awardId)
+const selectAwardById = (state, awardId) => state.awards.awards.find(award => award.id === awardId)
 
 export default awardsSlice.reducer
