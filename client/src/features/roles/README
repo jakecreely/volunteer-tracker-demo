@@ -1,0 +1,9 @@
+Re-structing the frontend side of the project
+Routes folder
+    - Stores the CRUD operations that are going to be routes e.g. Retrieving a list of all roles
+    
+Update redux hooks to better variable names
+Use the custom feedback display hooks for crud operations
+Seperate components where possible
+Extract variables in props if not many props being passed
+Put layout into containers

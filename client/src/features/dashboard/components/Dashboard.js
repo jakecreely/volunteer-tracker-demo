@@ -13,7 +13,7 @@ import { AwardContainer } from '../../awards';
 import { DocumentContainer } from '../../documents';
 import { VolunteerProfile, CreateVolunteerForm, VolunteerContainer } from '../../volunteers'
 import { Copyright } from '../../../components/Copyright';
-import { RoleContainer } from '../../roles';
+import { RoleRoutes } from '../../roles';
 import { LoginButton, LogoutButton } from '../../auth';
 import { useAuth0 } from '@auth0/auth0-react';
 import { SettingsContainer } from '../../importing';
@@ -163,7 +163,7 @@ function DashboardContent(props) {
             <Route path="/training/*" element={<TrainingContainer setUpdate={props.setUpdate} volunteers={props.volunteers} training={props.training} />} />
             <Route path="/awards/*" element={<AwardContainer setUpdate={props.setUpdate} volunteers={props.volunteers} awards={props.awards} />} />
             <Route path="/documents/*" element={<DocumentContainer />} />
-            <Route path="/roles/*" element={<RoleContainer />} />
+            <Route path="/roles/*" element={<RoleRoutes />} />
             <Route path="/settings" element={<SettingsContainer />} />
             <Route path="/mailing-list/*" element={<MailingListContainer setUpdate={props.setUpdate} />} />
           </Routes>

@@ -1,7 +1,7 @@
 import { Alert, AlertTitle, Box, Button, Card, CardContent, Grid, LinearProgress, Modal, Paper, Table, TableBody, TableCell, TableContainer, TableHead, TablePagination, TableRow, Typography } from "@mui/material";
 import React, { useEffect, useState } from "react";
 import { useAddVolunteerMutation, useImportVolunteersMutation } from "../../../lib/apiSlice";
-import { CreateRoleForm } from "../../roles";
+import { CreateRole } from "../../roles";
 import { VolunteerProfile } from "../../volunteers/components/VolunteerProfile";
 import Title from "../../../components/Title";
 import { StatusSnackbar } from "../../../components/StatusSnackbar";
@@ -618,7 +618,7 @@ function RoleModal(props) {
                 aria-describedby="child-modal-description"
             >
                 <Box p={3}>
-                    <CreateRoleForm role={props.role} handleSuccess={() => handleSuccess()} />
+                    <CreateRole role={props.role} handleSuccess={() => handleSuccess()} />
                 </Box>
             </Modal>
         </React.Fragment>
