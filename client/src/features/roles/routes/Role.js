@@ -55,34 +55,29 @@ export const Role = () => {
         error: fetchedVolunteersErrorData
     } = useGetVolunteersQuery()
 
+    const updateFeedbackDisplay = useUpdateFeedbackDisplay('Role', isUpdatingRole, updateRoleSuccess, updateRoleFailed, updateRoleErrorData)
+    const deleteFeedbackDisplay = useDeleteFeedbackDisplay('Role', isDeletingRole, deleteRoleSuccess, deleteRoleFailed, deleteRoleErrorData)
+
     useEffect(() => {
         if (fetchedRoleSuccess) {
             setRole(fetchedRole)
         }
     }, [fetchedRoleSuccess])
 
-    const updateFeedbackDisplay = useUpdateFeedbackDisplay('Role', isUpdatingRole, updateRoleSuccess, updateRoleFailed, updateRoleErrorData)
-    const deleteFeedbackDisplay = useDeleteFeedbackDisplay('Role', isDeletingRole, deleteRoleSuccess, deleteRoleFailed, deleteRoleErrorData)
+    useEffect(() => {
+        if (updateRoleSuccess) {
+            navigate('/dashboard/roles?updated=true')
+        }
+    }, [updateRoleSuccess])
 
     const handleNameChange = (e) => {
-        setRole(prev => {
-            return {
-                ...prev,
-                name: e.target.value
-            }
-        })
+        setRole(prev => ({...prev, name: e.target.value}))
     }
 
     const handleSubmit = async (e) => {
         e.preventDefault()
         updateRole(role)
     }
-
-    useEffect(() => {
-        if (updateRoleSuccess) {
-            navigate('/dashboard/roles?updated=true')
-        }
-    }, [updateRoleSuccess])
 
     const handleDelete = async (e) => {
         const seeIfRoleIsUsedByVolunteer = () => {
@@ -116,7 +111,6 @@ export const Role = () => {
             navigate('/dashboard/roles?deleted=true')
         }
     }, [deleteRoleSuccess])
-
 
     if (isFetchingRole || isFetchingVolunteers) return (<LoadingTableSkeleton />)
 

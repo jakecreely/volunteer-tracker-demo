@@ -31,7 +31,7 @@ export const useFeedbackDisplay = (messages, isLoading, isSuccess, isError, erro
     } else {
       setFeedbackDisplay(null);
     }
-  }, [isLoading, isSuccess, isError, error]);
+  }, [isLoading, isSuccess, isError, error, loadingMessage, successMessage, errorMessage]);
 
   return feedbackDisplay;
 };
