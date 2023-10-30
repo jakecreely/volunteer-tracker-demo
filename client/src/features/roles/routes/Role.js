@@ -3,7 +3,7 @@ import { useParams } from "react-router-dom";
 import { Box, Button, Card, FormControl, Grid, TextField } from '@mui/material';
 import { useNavigate } from "react-router-dom";
 import AlertDialog from '../../../components/AlertDialog';
-import { useDeleteRoleMutation, useGetRoleByIdQuery, useGetVolunteersQuery, useUpdateRoleMutation } from '../../../lib/apiSlice';
+import { useDeleteRoleMutation, useGetRoleByIdQuery, useGetRolesWithVolunteerUsageQuery, useGetVolunteersQuery, useUpdateRoleMutation } from '../../../lib/apiSlice';
 import { LoadingTableSkeleton } from '../../../components/LoadingTableSkeleton';
 import { RoleContainer } from '../components/RoleContainer';
 import { useUpdateFeedbackDisplay } from '../../../hooks/useUpdateFeedbackDisplay';
@@ -55,6 +55,16 @@ export const Role = () => {
         error: fetchedVolunteersErrorData
     } = useGetVolunteersQuery()
 
+    const {
+        data: fetchedRolesWithVolunteerUsage,
+        isLoading: isFetchingRolesWithVolunteerUsage,
+        isSuccess: fetchedRolesWithVolunteerUsageSuccess,
+        isError: fetchedRolesWithVolunteerUsageFailed,
+        error: fetchedRolesWithVolunteerUsageErrorData
+    } = useGetRolesWithVolunteerUsageQuery(id, {
+        skip: deleteRoleSuccess || isRoleDeleted
+    })
+
     const updateFeedbackDisplay = useUpdateFeedbackDisplay('Role', isUpdatingRole, updateRoleSuccess, updateRoleFailed, updateRoleErrorData)
     const deleteFeedbackDisplay = useDeleteFeedbackDisplay('Role', isDeletingRole, deleteRoleSuccess, deleteRoleFailed, deleteRoleErrorData)
 
@@ -71,7 +81,7 @@ export const Role = () => {
     }, [updateRoleSuccess])
 
     const handleNameChange = (e) => {
-        setRole(prev => ({...prev, name: e.target.value}))
+        setRole(prev => ({ ...prev, name: e.target.value }))
     }
 
     const handleSubmit = async (e) => {
@@ -80,29 +90,14 @@ export const Role = () => {
     }
 
     const handleDelete = async (e) => {
-        const seeIfRoleIsUsedByVolunteer = () => {
-            let volunteersUsingRole = fetchedVolunteers.filter(volunteer => {
-                let roleIds = []
-                volunteer.roles.map(volunteerRole => {
-                    if (volunteerRole.roleId === id) {
-                        roleIds.push(id)
-                    }
-                })
-                return roleIds.includes(id)
-            })
-
-            if (volunteersUsingRole.length > 0) {
-                return true;
+        if (fetchedRolesWithVolunteerUsageSuccess) {
+            if (fetchedRolesWithVolunteerUsage.isVolunteerUsingRole) {
+                setOpen(true);
+                return
             } else {
-                return false;
+                deleteRole(id)
+                setIsRoleDeleted(true)
             }
-        }
-
-        if (!seeIfRoleIsUsedByVolunteer()) {
-            deleteRole(id)
-            setIsRoleDeleted(true)
-        } else {
-            setOpen(true);
         }
     }
 
@@ -114,9 +109,9 @@ export const Role = () => {
 
     if (isFetchingRole || isFetchingVolunteers) return (<LoadingTableSkeleton />)
 
-    if (fetchedVolunteersFailed) return (<BasicError error={fetchedVolunteersErrorData.data}/>)
+    if (fetchedVolunteersFailed) return (<BasicError error={fetchedVolunteersErrorData.data} />)
 
-    if (fetchedRoleFailed) return (<BasicError error={fetchedRoleErrorData.data}/>)
+    if (fetchedRoleFailed) return (<BasicError error={fetchedRoleErrorData.data} />)
 
     if (fetchedRoleSuccess && fetchedVolunteersSuccess) {
         return (

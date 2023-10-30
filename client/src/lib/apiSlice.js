@@ -78,7 +78,7 @@ export const apiSlice = createApi({
                 method: 'PUT',
                 body: updatedVolunteer
             }),
-            invalidatesTags: ['Volunteer']
+            invalidatesTags: ['Volunteer', 'Role'] // Role is used to for the volunteer usage on the roles page
         }),
         deleteVolunteer: builder.mutation({
             query: (id) => ({
@@ -168,6 +168,10 @@ export const apiSlice = createApi({
         // Roles Endpoints
         getRoles: builder.query({
             query: () => '/roles',
+            providesTags: ['Role']
+        }),
+        getRolesWithVolunteerUsage: builder.query({
+            query: (id) => `/roles/${id}/volunteer-usage`,
             providesTags: ['Role']
         }),
         getRoleById: builder.query({
@@ -298,6 +302,7 @@ export const {
 
     // Roles Endpoints
     useGetRolesQuery,
+    useGetRolesWithVolunteerUsageQuery,
     useGetRoleByIdQuery,
     useAddRoleMutation,
     useUpdateRoleMutation,
