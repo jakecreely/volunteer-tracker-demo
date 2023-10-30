@@ -107,11 +107,13 @@ export const Role = () => {
         }
     }, [deleteRoleSuccess])
 
-    if (isFetchingRole || isFetchingVolunteers) return (<LoadingTableSkeleton />)
+    if (isFetchingRole || isFetchingVolunteers || isFetchingRolesWithVolunteerUsage) return (<LoadingTableSkeleton />)
 
     if (fetchedVolunteersFailed) return (<BasicError error={fetchedVolunteersErrorData.data} />)
 
     if (fetchedRoleFailed) return (<BasicError error={fetchedRoleErrorData.data} />)
+
+    if (fetchedRolesWithVolunteerUsageFailed) return (<BasicError error={fetchedRolesWithVolunteerUsageErrorData.data} />)
 
     if (fetchedRoleSuccess && fetchedVolunteersSuccess) {
         return (
