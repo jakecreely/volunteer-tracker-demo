@@ -71,6 +71,7 @@ async function performBackup(connection_url) {
     } finally {
         console.log("Copying data complete. Closing connection.")
         await client.close();
+        process.exit();
     }
 }
 
