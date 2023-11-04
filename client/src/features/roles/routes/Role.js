@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react';
-import { useParams } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 import { Box, Button, Card, FormControl, Grid, TextField } from '@mui/material';
-import { useNavigate } from "react-router-dom";
-import AlertDialog from '../../../components/AlertDialog';
-import { useDeleteRoleMutation, useGetRoleByIdQuery, useGetRolesWithVolunteerUsageQuery, useGetVolunteersQuery, useUpdateRoleMutation } from '../../../lib/apiSlice';
+import { AlertDialog } from '../../../components/AlertDialog';
+import { useDeleteRoleMutation, useGetRoleByIdQuery, useGetRolesWithVolunteerUsageQuery, useUpdateRoleMutation } from '../../../lib/apiSlice';
 import { LoadingTableSkeleton } from '../../../components/LoadingTableSkeleton';
 import { RoleContainer } from '../components/RoleContainer';
 import { useUpdateFeedbackDisplay } from '../../../hooks/useUpdateFeedbackDisplay';
@@ -48,14 +47,6 @@ export const Role = () => {
     })
 
     const {
-        data: fetchedVolunteers,
-        isLoading: isFetchingVolunteers,
-        isSuccess: fetchedVolunteersSuccess,
-        isError: fetchedVolunteersFailed,
-        error: fetchedVolunteersErrorData
-    } = useGetVolunteersQuery()
-
-    const {
         data: fetchedRolesWithVolunteerUsage,
         isLoading: isFetchingRolesWithVolunteerUsage,
         isSuccess: fetchedRolesWithVolunteerUsageSuccess,
@@ -80,6 +71,12 @@ export const Role = () => {
         }
     }, [updateRoleSuccess])
 
+    useEffect(() => {
+        if (deleteRoleSuccess) {
+            navigate('/dashboard/roles?deleted=true')
+        }
+    }, [deleteRoleSuccess])
+
     const handleNameChange = (e) => {
         setRole(prev => ({ ...prev, name: e.target.value }))
     }
@@ -101,21 +98,11 @@ export const Role = () => {
         }
     }
 
-    useEffect(() => {
-        if (deleteRoleSuccess) {
-            navigate('/dashboard/roles?deleted=true')
-        }
-    }, [deleteRoleSuccess])
-
-    if (isFetchingRole || isFetchingVolunteers || isFetchingRolesWithVolunteerUsage) return (<LoadingTableSkeleton />)
-
-    if (fetchedVolunteersFailed) return (<BasicError error={fetchedVolunteersErrorData.data} />)
-
+    if (isFetchingRole || isFetchingRolesWithVolunteerUsage) return (<LoadingTableSkeleton />)
     if (fetchedRoleFailed) return (<BasicError error={fetchedRoleErrorData.data} />)
-
     if (fetchedRolesWithVolunteerUsageFailed) return (<BasicError error={fetchedRolesWithVolunteerUsageErrorData.data} />)
 
-    if (fetchedRoleSuccess && fetchedVolunteersSuccess) {
+    if (fetchedRoleSuccess && fetchedRolesWithVolunteerUsageSuccess) {
         return (
             <RoleContainer>
                 <AlertDialog

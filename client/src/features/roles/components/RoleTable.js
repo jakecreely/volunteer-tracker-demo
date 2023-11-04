@@ -27,7 +27,9 @@ export function RoleTable({ roles }) {
                                 {row.name}
                             </TableCell>
                             <TableCell component="th" scope="row" align="right">
-                                <Button variant="outlined" size="small" onClick={() => navigate("/dashboard/roles/update/" + row._id)}>Update</Button>
+                                <Button variant="outlined" size="small" onClick={() => navigate(`/dashboard/roles/update/${row._id}`)}>
+                                    Update
+                                </Button>
                             </TableCell>
                         </TableRow>
                     ))}

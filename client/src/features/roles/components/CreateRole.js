@@ -5,30 +5,34 @@ import { useAddRoleMutation } from '../../../lib/apiSlice';
 import { useNavigate } from 'react-router-dom';
 import { RoleContainer } from './RoleContainer';
 import { useCreateFeedbackDisplay } from '../../../hooks/useCreateFeedbackDisplay';
+import { LoadingTableSkeleton } from '../../../components/LoadingTableSkeleton';
+import { BasicError } from '../../../components/BasicError';
 
 export function CreateRole({ passedRole }) {
     const navigate = useNavigate()
-    const [role, setRole] = useState({
-        name: ""
-    })
+    const [role, setRole] = useState({name: ""})
 
     const [
         createRole,
         {
-            isLoading: isCreating,
-            isError: createError,
-            isSuccess: createSuccess,
-            error: createErrorData
+            isLoading: isCreatingRole,
+            isSuccess: createRoleSuccess,
+            isError: createRoleFailed,
+            error: deleteRoleErrorData
         }
     ] = useAddRoleMutation()
-
-    const feedbackDisplay = useCreateFeedbackDisplay('Role', isCreating, createSuccess, createError, createErrorData)
 
     useEffect(() => {
         if (passedRole) {
             setRole(passedRole)
         }
     }, [passedRole])
+
+    useEffect(() => {
+        if (createRoleSuccess) {
+            navigate('/dashboard/roles?created=true')
+        }
+    }, [createRoleSuccess])
 
     const handleNameChange = (e) => {
         setRole(prev => ({...prev, name: e.target.value}))
@@ -38,12 +42,11 @@ export function CreateRole({ passedRole }) {
         e.preventDefault()
         createRole(role)
     }
+    
+    const feedbackDisplay = useCreateFeedbackDisplay('Role', isCreatingRole, createRoleSuccess, createRoleFailed, deleteRoleErrorData)
 
-    useEffect(() => {
-        if (createSuccess) {
-            navigate('/dashboard/roles?created=true')
-        }
-    }, [createSuccess])
+    if (isCreatingRole) return (<LoadingTableSkeleton />)
+    if (createRoleFailed) return (<BasicError error={deleteRoleErrorData.data} />)
 
     return (
         <RoleContainer>

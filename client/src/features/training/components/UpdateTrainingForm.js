@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useParams } from "react-router-dom";
 import { Box, Button, Card, Chip, FormControl, Grid, InputLabel, MenuItem, Select, TextField } from '@mui/material';
 import { useNavigate } from "react-router-dom";
-import AlertDialog from '../../../components/AlertDialog';
+import { AlertDialog } from '../../../components/AlertDialog';
 import { useDeleteTrainingMutation, useGetRolesQuery, useGetTrainingByIdQuery, useGetVolunteersQuery, useUpdateTrainingMutation } from '../../../lib/apiSlice';
 import { LoadingTableSkeleton } from '../../../components/LoadingTableSkeleton';
 import { StatusSnackbar } from '../../../components/StatusSnackbar';
