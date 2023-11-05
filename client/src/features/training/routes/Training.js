@@ -7,6 +7,8 @@ import { LoadingTableSkeleton } from '../../../components/LoadingTableSkeleton';
 import { useUpdateFeedbackDisplay } from '../../../hooks/useUpdateFeedbackDisplay';
 import { useDeleteFeedbackDisplay } from '../../../hooks/useDeleteFeedbackDisplay';
 import { BasicError } from '../../../components/BasicError';
+import { TrainingContainer } from '../components/TrainingContainer';
+import { formatExcludedRoles } from '../utils/format';
 
 export function Training() {
     const navigate = useNavigate();
@@ -112,28 +114,13 @@ export function Training() {
 
     const handleSubmit = async (e) => {
         e.preventDefault()
-
-        let localTraining = JSON.parse(JSON.stringify(training))
-
-        const formatExcludedRoles = async (localTraining) => {
-            localTraining.excludedRoles = fetchedRoles.filter(role => {
-                return selectedExcludedRoles.includes(role.name)
-            })
-
-            localTraining.excludedRoles = localTraining.excludedRoles.map(role => {
-                return {
-                    roleId: role._id,
-                    name: role.name
-                }
-            })
-        }
-
-        await formatExcludedRoles(localTraining)
-
-        updateTraining(localTraining)
+        let trainingToSubmit = JSON.parse(JSON.stringify(training))
+        const formattedTrainingToSubmit = await formatExcludedRoles(fetchedRoles, trainingToSubmit, selectedExcludedRoles)
+        updateTraining(formattedTrainingToSubmit)
     }
 
     const handleDelete = async (e) => {
+        e.preventDefault()
         if (fetchedTrainingWithVolunteerUsageSuccess) {
             if (fetchedTrainingWithVolunteerUsage.isVolunteerUsingTraining) {
                 setOpen(true);
@@ -152,110 +139,106 @@ export function Training() {
 
     if (trainingSuccess && fetchedTrainingSuccess && fetchedRoles && fetchedTrainingWithVolunteerUsageSuccess) {
         return (
-            <Box>
-                <Grid container justifyContent={'center'} >
-                    <AlertDialog
-                        open={open}
-                        setOpen={() => setOpen(!open)}
-                        title="Unable to Delete Training"
-                        message="Looks like this training is being used by one or more volunteers. Please remove this training from the volunteers before deleting it."
-                        closeMessage="Close"
-                    />
-                    <Grid item xs={12} md={6}>
-                        <Card>
-                            <Box
-                                component="form"
-                                onSubmit={handleSubmit}
-                            >
-                                <FormControl>
-                                    <Grid container justifyContent={'center'} p={2} spacing={2}>
-                                        <Grid item xs={10}>
-                                            <TextField
-                                                id="name"
-                                                name="name"
-                                                label="Name"
-                                                required
-                                                size="small"
-                                                fullWidth
-                                                value={training.name}
-                                                onChange={(e) => handleNameChange(e)}
-                                            />
-                                        </Grid>
-                                        <Grid item xs={10}>
-                                            <TextField
-                                                id="renewalFrequency"
-                                                name="renewalFrequency"
-                                                label="Length (Years)"
-                                                type="number"
-                                                size="small"
-                                                required
-                                                fullWidth
-                                                value={training.renewalFrequency}
-                                                onChange={(e) => handleRenewalFrequencyChange(e)}
-                                            />
-                                        </Grid>
-                                        <Grid item xs={10}>
-                                            <FormControl fullWidth>
-                                                <InputLabel id="excludedRoles" size="small">Roles Excluded From Training</InputLabel>
-                                                <Select
-                                                    multiple
-                                                    id="excludedRoles"
-                                                    name="excludedRoles"
-                                                    labelId='excludedRoles-helper-text'
-                                                    value={selectedExcludedRoles}
-                                                    onChange={(e) => handleExcludedRolesChange(e)}
-                                                    size="small"
-                                                    label="Roles Excluded From Training"
-                                                    displayEmpty
-                                                    renderValue={(selected) => <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
-                                                        {selected.map((value, index) => {
-                                                            if (selected.length === 0) {
-                                                                return (
-                                                                    <div key={0}>No Excluded Roles</div>
-                                                                )
-                                                            }
-                                                            else if (index === selected.length - 1) {
-                                                                return (
-                                                                    <div key={value}>{value}</div>
-                                                                )
-                                                            } else {
-                                                                return (
-                                                                    <div key={value}>{value + ", "}</div>
-                                                                )
-                                                            }
-                                                        })}
-                                                    </Box>}
-                                                    fullWidth
-                                                >
-                                                    {fetchedRolesSuccess && fetchedRoles.map((role) => {
+            <TrainingContainer>
+                <AlertDialog
+                    open={open}
+                    setOpen={() => setOpen(!open)}
+                    title="Unable to Delete Training"
+                    message="Looks like this training is being used by one or more volunteers. Please remove this training from the volunteers before deleting it."
+                    closeMessage="Close"
+                />
+                <Card>
+                    <Box
+                        component="form"
+                        onSubmit={handleSubmit}
+                    >
+                        <FormControl>
+                            <Grid container justifyContent={'center'} p={2} spacing={2}>
+                                <Grid item xs={10}>
+                                    <TextField
+                                        id="name"
+                                        name="name"
+                                        label="Name"
+                                        required
+                                        size="small"
+                                        fullWidth
+                                        value={training.name}
+                                        onChange={(e) => handleNameChange(e)}
+                                    />
+                                </Grid>
+                                <Grid item xs={10}>
+                                    <TextField
+                                        id="renewalFrequency"
+                                        name="renewalFrequency"
+                                        label="Length (Years)"
+                                        type="number"
+                                        size="small"
+                                        required
+                                        fullWidth
+                                        value={training.renewalFrequency}
+                                        onChange={(e) => handleRenewalFrequencyChange(e)}
+                                    />
+                                </Grid>
+                                <Grid item xs={10}>
+                                    <FormControl fullWidth>
+                                        <InputLabel id="excludedRoles" size="small">Roles Excluded From Training</InputLabel>
+                                        <Select
+                                            multiple
+                                            id="excludedRoles"
+                                            name="excludedRoles"
+                                            labelId='excludedRoles-helper-text'
+                                            value={selectedExcludedRoles}
+                                            onChange={(e) => handleExcludedRolesChange(e)}
+                                            size="small"
+                                            label="Roles Excluded From Training"
+                                            displayEmpty
+                                            renderValue={(selected) => <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
+                                                {selected.map((value, index) => {
+                                                    if (selected.length === 0) {
                                                         return (
-                                                            <MenuItem key={role._id} value={role.name}>
-                                                                {role.name}
-                                                            </MenuItem>
+                                                            <div key={0}>No Excluded Roles</div>
                                                         )
-                                                    })}
-                                                </Select>
-                                            </FormControl>
-                                        </Grid>
-                                        <Grid item sx={{ textAlign: 'center' }} xs={6}>
-                                            <Button variant="outlined" type="submit">
-                                                Update
-                                            </Button>
-                                        </Grid>
-                                        <Grid item sx={{ textAlign: 'center' }} xs={6}>
-                                            <Button variant="outlined" onClick={handleDelete}>
-                                                Delete
-                                            </Button>
-                                        </Grid>
-                                    </Grid>
-                                </FormControl>
-                            </Box>
-                        </Card>
-                    </Grid>
-                </Grid>
+                                                    }
+                                                    else if (index === selected.length - 1) {
+                                                        return (
+                                                            <div key={value}>{value}</div>
+                                                        )
+                                                    } else {
+                                                        return (
+                                                            <div key={value}>{value + ", "}</div>
+                                                        )
+                                                    }
+                                                })}
+                                            </Box>}
+                                            fullWidth
+                                        >
+                                            {fetchedRolesSuccess && fetchedRoles.map((role) => {
+                                                return (
+                                                    <MenuItem key={role._id} value={role.name}>
+                                                        {role.name}
+                                                    </MenuItem>
+                                                )
+                                            })}
+                                        </Select>
+                                    </FormControl>
+                                </Grid>
+                                <Grid item sx={{ textAlign: 'center' }} xs={6}>
+                                    <Button variant="outlined" type="submit">
+                                        Update
+                                    </Button>
+                                </Grid>
+                                <Grid item sx={{ textAlign: 'center' }} xs={6}>
+                                    <Button variant="outlined" onClick={handleDelete}>
+                                        Delete
+                                    </Button>
+                                </Grid>
+                            </Grid>
+                        </FormControl>
+                    </Box>
+                </Card>
                 {updateFeedbackDisplay}
                 {deleteFeedbackDisplay}
-            </Box>
+            </TrainingContainer>
         )
     }
 }

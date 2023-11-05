@@ -11,7 +11,7 @@ import { useGetTrainingQuery, useGetUpcomingTrainingQuery } from '../../../lib/a
 import { UpcomingEmpty } from '../../../components/Empty';
 import { LoadingTableSkeleton } from '../../../components/LoadingTableSkeleton';
 
-export default function TrainingCard(props) {
+export function UpcomingTrainingCard(props) {
 
     const [sorting, setSorting] = React.useState({ columnToSort: '', sortDirection: '' })
     const [defaultDirection, setDefaultDirection] = React.useState('asc')
@@ -140,7 +140,7 @@ export default function TrainingCard(props) {
             <Box p={2}>
                 <Grid container paddingBottom={1} justifyContent="space-between">
                     <Grid item>
-                        <Title>{props.title}</Title>
+                        <Title>Upcoming Training</Title>
                     </Grid>
                     <Grid item>
                         <ExpandButton expanded={expanded} setExpanded={setExpanded} />
