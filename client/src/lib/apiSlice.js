@@ -78,7 +78,7 @@ export const apiSlice = createApi({
                 method: 'PUT',
                 body: updatedVolunteer
             }),
-            invalidatesTags: ['Volunteer', 'Role'] // Role is used to for the volunteer usage on the roles page
+            invalidatesTags: ['Volunteer', 'Role', 'Training'] // Role is used to for the volunteer usage on the roles page
         }),
         deleteVolunteer: builder.mutation({
             query: (id) => ({
@@ -136,6 +136,10 @@ export const apiSlice = createApi({
         // Training Endpoints
         getTraining: builder.query({
             query: () => '/training',
+            providesTags: ['Training']
+        }),
+        getTrainingWithVolunteerUsage: builder.query({
+            query: (id) => `/training/${id}/volunteer-usage`,
             providesTags: ['Training']
         }),
         getTrainingById: builder.query({
@@ -296,6 +300,7 @@ export const {
     // Training Endpoints
     useGetTrainingQuery,
     useGetTrainingByIdQuery,
+    useGetTrainingWithVolunteerUsageQuery,
     useAddTrainingMutation,
     useUpdateTrainingMutation,
     useDeleteTrainingMutation,

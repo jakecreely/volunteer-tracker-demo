@@ -4,6 +4,7 @@ const mongoose = require('mongoose')
 const Training = require('../models/Training');
 const { HttpStatusCode } = require('axios');
 const { requiredScopes } = require('express-oauth2-jwt-bearer');
+const trainingController = require('../controllers/trainingController');
 
 
 router.get('/', requiredScopes('read:training'), async (req, res) => {
@@ -82,6 +83,16 @@ router.delete('/:id', requiredScopes('delete:training'), async (req, res) => {
         } else {
             res.status(HttpStatusCode.InternalServerError).send(err.message)
         }
+    }
+})
+
+router.get('/:id/volunteer-usage', requiredScopes('read:training'), async (req, res) => {
+    try {
+        const id = req.params['id']
+        const trainingsWithUsage = await trainingController.getVolunteersUsage(id)
+        res.status(HttpStatusCode.Ok).send(trainingsWithUsage)
+    } catch (err) {
+        res.status(HttpStatusCode.InternalServerError).send(err.message)
     }
 })
 

@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Box, Button, Card, FormControl, Grid, InputLabel, MenuItem, Select, TextField } from '@mui/material';
 import { useNavigate, useParams } from "react-router-dom";
 import { AlertDialog } from '../../../components/AlertDialog';
-import { useDeleteTrainingMutation, useGetRolesQuery, useGetTrainingByIdQuery, useGetVolunteersQuery, useUpdateTrainingMutation } from '../../../lib/apiSlice';
+import { useDeleteTrainingMutation, useGetRolesQuery, useGetTrainingByIdQuery, useGetTrainingWithVolunteerUsageQuery, useGetVolunteersQuery, useUpdateTrainingMutation } from '../../../lib/apiSlice';
 import { LoadingTableSkeleton } from '../../../components/LoadingTableSkeleton';
 import { useUpdateFeedbackDisplay } from '../../../hooks/useUpdateFeedbackDisplay';
 import { useDeleteFeedbackDisplay } from '../../../hooks/useDeleteFeedbackDisplay';
@@ -48,20 +48,22 @@ export function Training() {
     })
 
     const {
-        data: fetchedVolunteers,
-        isLoading: isFetchingVolunteers,
-        isSuccess: fetchedVolunteersSuccess,
-        isError: fetchedVolunteersFailed,
-        error: fetchedVolunteersErrorData
-    } = useGetVolunteersQuery()
-
-    const {
         data: fetchedRoles,
         isLoading: isFetchingRoles,
         isSuccess: fetchedRolesSuccess,
         isError: fetchedRolesFailed,
         error: fetchedRolesErrorData
     } = useGetRolesQuery()
+
+    const {
+        data: fetchedTrainingWithVolunteerUsage,
+        isLoading: fetchingTrainingWithVolunteerUsage,
+        isSuccess: fetchedTrainingWithVolunteerUsageSuccess,
+        isError: fetchedRolesWithVolunteerUsageFailed,
+        error: fetchedRolesWithVolunteerUsageErrorData
+    } = useGetTrainingWithVolunteerUsageQuery(id, {
+        skip: deleteTrainingSuccess || isTrainingDeleted
+    })
 
     const updateFeedbackDisplay = useUpdateFeedbackDisplay('Training', isUpdatingTraining, updateTrainingSuccess, updateTrainingFailed, updateTrainingErrorData)
     const deleteFeedbackDisplay = useDeleteFeedbackDisplay('Training', isDeletingTraining, deleteTrainingSuccess, deleteTrainingFailed, deleteTrainingErrorData)
@@ -132,39 +134,23 @@ export function Training() {
     }
 
     const handleDelete = async (e) => {
-        const seeIfTrainingIsUsedByVolunteers = () => {
-            let volunteersUsingTraining = fetchedVolunteers.filter(volunteer => {
-                let trainingIds = []
-                volunteer.training.map(volunteerTraining => {
-                    if (volunteerTraining.trainingId === id) {
-                        trainingIds.push(id)
-                    }
-                })
-                return trainingIds.includes(id)
-            })
-
-            if (volunteersUsingTraining.length > 0) {
-                return true;
+        if (fetchedTrainingWithVolunteerUsageSuccess) {
+            if (fetchedTrainingWithVolunteerUsage.isVolunteerUsingTraining) {
+                setOpen(true);
+                return;
             } else {
-                return false;
+                deleteTraining(id)
+                setIsTrainingDeleted(true)
             }
-        }
-
-        e.preventDefault()
-        if (!seeIfTrainingIsUsedByVolunteers()) {
-            deleteTraining(id)
-            setIsTrainingDeleted(true)
-        } else {
-            setOpen(true);
         }
     }
 
-    if (isFetchingTraining || isFetchingVolunteers || isFetchingRoles) return (<LoadingTableSkeleton />)
+    if (isFetchingTraining || isFetchingRoles || fetchingTrainingWithVolunteerUsage) return (<LoadingTableSkeleton />)
     if (fetchedTrainingFailed) return (<BasicError error={fetchedTrainingErrorData.data} />)
-    if (fetchedVolunteersFailed) return (<BasicError error={fetchedVolunteersErrorData.data} />)
     if (fetchedRolesFailed) return (<BasicError error={fetchedRolesErrorData.data} />)
+    if (fetchedRolesWithVolunteerUsageFailed) return (<BasicError error={fetchedRolesWithVolunteerUsageErrorData.data} />)
 
-    if (trainingSuccess && fetchedTrainingSuccess && fetchedVolunteersSuccess && fetchedRoles) {
+    if (trainingSuccess && fetchedTrainingSuccess && fetchedRoles && fetchedTrainingWithVolunteerUsageSuccess) {
         return (
             <Box>
                 <Grid container justifyContent={'center'} >
