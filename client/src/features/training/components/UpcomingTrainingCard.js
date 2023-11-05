@@ -1,38 +1,40 @@
-import * as React from 'react';
 import Box from '@mui/material/Box';
 import Title from '../../../components/Title';
 import { TableContainer, Paper, Grid, Collapse } from '@mui/material'
-import UpcomingTrainingTable from './UpcomingTrainingTable';
+import { UpcomingTrainingTable } from './UpcomingTrainingTable';
 import orderBy from 'lodash/orderBy'
 import { FilterSelect } from '../../../components/FilterSelect';
 import { ResetButton } from '../../../components/ResetButton';
 import { ExpandButton } from '../../../components/ExpandButton';
 import { useGetTrainingQuery, useGetUpcomingTrainingQuery } from '../../../lib/apiSlice';
 import { UpcomingEmpty } from '../../../components/Empty';
-import { LoadingTableSkeleton } from '../../../components/LoadingTableSkeleton';
+import { useEffect, useState } from 'react';
+import { BasicError } from '../../../components/BasicError';
 
 export function UpcomingTrainingCard(props) {
-
-    const [sorting, setSorting] = React.useState({ columnToSort: '', sortDirection: '' })
-    const [defaultDirection, setDefaultDirection] = React.useState('asc')
-    const [selectedTraining, setSelectedTraining] = React.useState([])
-    const [filteredTraining, setFilteredTraining] = React.useState([])
-    const [formattedTraining, setFormattedTraining] = React.useState([])
-    const [expanded, setExpanded] = React.useState(true);
+    const [sorting, setSorting] = useState({ columnToSort: '', sortDirection: '' })
+    const [selectedTraining, setSelectedTraining] = useState([])
+    const [filteredTraining, setFilteredTraining] = useState([])
+    const [formattedTraining, setFormattedTraining] = useState([])
+    const [expanded, setExpanded] = useState(true);
+    const defaultDirection = 'asc'
+    const defaultColumn = 'training.completedOn'
 
     // Get the upcoming training data, refetch when the filterTime prop changes
     const {
         data: upcomingTraining,
-        isLoading: upcomingTrainingLoading,
+        isLoading: fetchingUpcomingTraining,
         isSuccess: upcomingTrainingSuccess,
+        isError: upcomingTrainingFailed,
         error: upcomingTrainingError
     } = useGetUpcomingTrainingQuery(props.filterTime)
 
     // Get the training data
     const {
         data: fetchedTraining,
-        isLoading: fetchedTrainingLoading,
+        isLoading: fetchingTraining,
         isSuccess: fetchedTrainingSuccess,
+        isError: fetchedTrainingFailed,
         error: fetchedTrainingError
     } = useGetTrainingQuery()
 
@@ -40,7 +42,7 @@ export function UpcomingTrainingCard(props) {
     const handleSortChange = (column) => {
         // If the column is already in the array, reverse it's direction
         if (sorting.columnToSort === column) {
-            let sortDirection = sorting.sortDirection === 'asc' ? 'desc' : 'asc'
+            const sortDirection = sorting.sortDirection === 'asc' ? 'desc' : 'asc'
             setSorting({ columnToSort: column, sortDirection })
         } else {
             // If the column clicked is not the same as the chosen one
@@ -50,7 +52,7 @@ export function UpcomingTrainingCard(props) {
 
     // When the upcoming training data is successfully fetched, format it for the table
     // Each row of the table needs to have a volunteer and a training (missing or outstanding)
-    React.useEffect(() => {
+    useEffect(() => {
         // Once the data is fetched, format it for the table
         if (upcomingTrainingSuccess) {
             let formattedUpcomingTraining = []
@@ -77,14 +79,14 @@ export function UpcomingTrainingCard(props) {
         }
     }, [upcomingTraining])
 
-    React.useEffect(() => {
+    useEffect(() => {
         // If fetched upcoming then set the default sorting
         if (upcomingTrainingSuccess) {
-            setSorting({ columnToSort: 'training.completedOn', sortDirection: 'asc' })
+            setSorting({ columnToSort: defaultColumn, sortDirection: defaultDirection })
         }
     }, [upcomingTrainingSuccess])
 
-    React.useEffect(() => {
+    useEffect(() => {
         //Filter the upcoming training based on selected values
         const filterBasedOnSelectedTraining = async (upcomingTraining) => {
             let filteredData = []
@@ -98,7 +100,7 @@ export function UpcomingTrainingCard(props) {
 
         // Order the upcoming training based on the selected column and direction
         const orderData = async (upcomingTraining) => {
-            let orderedData = orderBy(upcomingTraining, sorting.columnToSort, sorting.sortDirection)
+            const orderedData = orderBy(upcomingTraining, sorting.columnToSort, sorting.sortDirection)
             return orderedData
         }
 
@@ -107,16 +109,16 @@ export function UpcomingTrainingCard(props) {
             if (upcomingTrainingSuccess && formattedTraining.length > 0) {
                 // If has trainining has been selected
                 if (selectedTraining.length > 0) {
-                    let filteredBasedOnSelectedTraining = await filterBasedOnSelectedTraining(formattedTraining)
+                    const filteredBasedOnSelectedTraining = await filterBasedOnSelectedTraining(formattedTraining)
                     if (sorting.columnToSort !== '') {
-                        let orderedData = await orderData(filteredBasedOnSelectedTraining)
+                        const orderedData = await orderData(filteredBasedOnSelectedTraining)
                         setFilteredTraining(orderedData)
                     } else {
                         setFilteredTraining(filteredBasedOnSelectedTraining)
                     }
                 } else {
                     if (sorting.columnToSort !== '') {
-                        let orderedData = await orderData(formattedTraining)
+                        const orderedData = await orderData(formattedTraining)
                         setFilteredTraining(orderedData)
                     } else {
                         setFilteredTraining(formattedTraining)
@@ -135,58 +137,54 @@ export function UpcomingTrainingCard(props) {
         setSelectedTraining([])
     }
 
+    if (upcomingTrainingFailed) return (<BasicError error={upcomingTrainingError} />)
+    if (fetchedTrainingFailed) return (<BasicError error={fetchedTrainingError} />)
+
     return (
-        <React.Fragment>
-            <Box p={2}>
-                <Grid container paddingBottom={1} justifyContent="space-between">
+        <Box p={2}>
+            <Grid container paddingBottom={1} justifyContent="space-between">
+                <Grid item>
+                    <Title>Upcoming Training</Title>
+                </Grid>
+                <Grid item>
+                    <ExpandButton expanded={expanded} setExpanded={setExpanded} />
+                </Grid>
+            </Grid>
+            <Collapse in={expanded} unmountOnExit>
+                <Grid container spacing={2} paddingBottom={2}>
                     <Grid item>
-                        <Title>Upcoming Training</Title>
+                        {fetchedTrainingSuccess ?
+                            <FilterSelect
+                                options={[]}
+                                selected={[]}
+                                emptyLabel="All Training"
+                                disabled
+                            />
+                            :
+                            <FilterSelect
+                                options={fetchedTraining}
+                                selected={selectedTraining}
+                                emptyLabel="All Training"
+                                handleSelectedChange={(e) => handleSelectedTrainingChange(e)}
+                            />
+                        }
                     </Grid>
                     <Grid item>
-                        <ExpandButton expanded={expanded} setExpanded={setExpanded} />
+                        {<ResetButton handleReset={() => handleReset()} />}
                     </Grid>
                 </Grid>
-                <Collapse in={expanded} unmountOnExit>
-                    <Grid container spacing={2} paddingBottom={2}>
-                        <Grid item>
-                            {fetchedTrainingLoading ?
-                                <FilterSelect
-                                    options={[]}
-                                    selected={[]}
-                                    emptyLabel="All Training"
-                                    disabled
-                                />
-                                :
-                                <FilterSelect
-                                    options={fetchedTraining}
-                                    selected={selectedTraining}
-                                    emptyLabel="All Training"
-                                    handleSelectedChange={(e) => handleSelectedTrainingChange(e)}
-                                />
-                            }
-                        </Grid>
-                        <Grid item>
-                            {!fetchedTrainingError && <ResetButton handleReset={() => handleReset()} />}
-                        </Grid>
-                    </Grid>
-                    {upcomingTrainingSuccess ?
-                        (filteredTraining && filteredTraining.length > 0 ?
-                        <TableContainer component={Paper}>
-                            <UpcomingTrainingTable
-                                sorting={sorting}
-                                handleSortChange={handleSortChange}
-                                filteredData={filteredTraining}
-                                loading={upcomingTrainingLoading}
-                            />
-                        </TableContainer>
-                        : <UpcomingEmpty message="No training upcoming in the given timeframe" />
-                        )
-                        : upcomingTrainingError ?
-                        "Error fetching upcoming training. Please try again later." :
-                        <LoadingTableSkeleton />
-                    }
-                </Collapse>
-            </Box>
-        </React.Fragment>
+                {upcomingTrainingSuccess && (filteredTraining && filteredTraining.length > 0 ?
+                    <TableContainer component={Paper}>
+                        <UpcomingTrainingTable
+                            sorting={sorting}
+                            handleSortChange={handleSortChange}
+                            filteredData={filteredTraining}
+                            loading={fetchingUpcomingTraining}
+                        />
+                    </TableContainer>
+                    : <UpcomingEmpty message="No training upcoming in the given timeframe" />
+                )}
+            </Collapse>
+        </Box>
     );
 }
