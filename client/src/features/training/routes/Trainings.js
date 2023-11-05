@@ -1,21 +1,23 @@
-import { Box, Button, Grid, Typography } from '@mui/material'
-import React, { useEffect, useState } from 'react'
-import TrainingTable from './TrainingTable'
+import { TrainingTable } from '../components/TrainingTable'
 import { useGetTrainingQuery } from '../../../lib/apiSlice'
 import { LoadingTableSkeleton } from '../../../components/LoadingTableSkeleton'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { useSearchParams } from 'react-router-dom'
+import { BasicError } from '../../../components/BasicError'
+import { TrainingContainer } from '../components/TrainingContainer'
+import { useEffect, useState } from 'react'
 import { StatusSnackbar } from '../../../components/StatusSnackbar'
+import { NoTrainings } from '../components/NoTrainings'
 
-export default function DisplayTrainingCard() {
-    let navigate = useNavigate();
-    const [searchParams, setSearchParams] = useSearchParams();
+export function Trainings() {
     const [feedbackDisplay, setFeedbackDisplay] = useState(null)
+    const [searchParams] = useSearchParams();
 
     const {
         data: fetchedTraining,
-        isLoading: fetchedTrainingLoading,
+        isLoading: isFetchingTraining,
         isSuccess: fetchedTrainingSuccess,
-        error: fetchedTrainingError
+        isError: fetchedTrainingFailed,
+        error: fetchedTrainingErrorData
     } = useGetTrainingQuery()
 
     useEffect(() => {
@@ -45,33 +47,21 @@ export default function DisplayTrainingCard() {
         }
     }, [searchParams])
 
-    if (fetchedTrainingLoading) return (<LoadingTableSkeleton />)
-    if (fetchedTrainingError) return (<div>Error fetching training. Please try again later.</div>)
+    if (isFetchingTraining) return (<LoadingTableSkeleton />)
+    if (fetchedTrainingFailed) return (<BasicError error={fetchedTrainingErrorData.data} />)
 
     if (fetchedTrainingSuccess && fetchedTraining.length > 0) {
         return (
-            <Box>
-                <Grid container justifyContent={'center'}>
-                    <Grid item xs={12} md={10} lg={8}>
-                        <TrainingTable training={fetchedTraining} />
-                    </Grid>
-                </Grid>
+            <TrainingContainer>
+                <TrainingTable training={fetchedTraining} />
                 {feedbackDisplay}
-            </Box>
+            </TrainingContainer>
         )
     } else {
         return (
-            <Grid container justifyContent={'center'}>
-                <Grid item xs={12} md={10} lg={8}>
-                    <Box sx={{ textAlign: 'center', p: 2 }}>
-                        <Typography variant='body'>No Training. Why not add one!</Typography>
-                        <br /> <br />
-                        <Button variant="outlined" onClick={() => navigate("/dashboard/training/create")}>
-                            Create Training
-                        </Button>
-                    </Box>
-                </Grid>
-            </Grid>
+            <TrainingContainer>
+                <NoTrainings />
+            </TrainingContainer>
         )
     }
 }

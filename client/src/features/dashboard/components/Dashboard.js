@@ -8,7 +8,7 @@ import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
 import { SidebarMenu } from '../../../components/SidebarMenu';
 import { SecondarySidebarMenu } from '../../../components/SecondarySidebarMenu'
 import { OverviewContent } from './OverviewContent';
-import { TrainingContainer } from '../../training';
+import { TrainingRoutes } from '../../training';
 import { AwardContainer } from '../../awards';
 import { DocumentContainer } from '../../documents';
 import { VolunteerProfile, CreateVolunteerForm, VolunteerContainer } from '../../volunteers'
@@ -160,7 +160,7 @@ function DashboardContent(props) {
             <Route path="/volunteers" element={<VolunteerContainer volunteers={props.volunteers} roles={props.roles} />} />
             <Route path="/volunteer/:id" element={<VolunteerProfile setUpdate={props.setUpdate} fetchedAwards={props.awards} fetchedTraining={props.training} fetchedRoles={props.roles} />} />
             <Route path="/volunteers/create" element={<CreateVolunteerForm setUpdate={props.setUpdate} fetchedAwards={props.awards} fetchedTraining={props.training} fetchedRoles={props.roles} />} />
-            <Route path="/training/*" element={<TrainingContainer setUpdate={props.setUpdate} volunteers={props.volunteers} training={props.training} />} />
+            <Route path="/training/*" element={<TrainingRoutes setUpdate={props.setUpdate} volunteers={props.volunteers} training={props.training} />} />
             <Route path="/awards/*" element={<AwardContainer setUpdate={props.setUpdate} volunteers={props.volunteers} awards={props.awards} />} />
             <Route path="/documents/*" element={<DocumentContainer />} />
             <Route path="/roles/*" element={<RoleRoutes />} />
