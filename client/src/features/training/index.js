@@ -1,4 +1,3 @@
-export * from "./components/CreateTraining"
 export * from "./components/UpcomingTrainingCard"
 export * from "./routes/TrainingRoutes"
 export * from "./components/TrainingTable"

@@ -1,15 +1,14 @@
 import Box from '@mui/material/Box';
-import Title from '../../../components/Title';
 import { TableContainer, Paper, Grid, Collapse } from '@mui/material'
 import { UpcomingTrainingTable } from './UpcomingTrainingTable';
 import orderBy from 'lodash/orderBy'
 import { FilterSelect } from '../../../components/FilterSelect';
 import { ResetButton } from '../../../components/ResetButton';
-import { ExpandButton } from '../../../components/ExpandButton';
 import { useGetTrainingQuery, useGetUpcomingTrainingQuery } from '../../../lib/apiSlice';
 import { UpcomingEmpty } from '../../../components/Empty';
 import { useEffect, useState } from 'react';
 import { BasicError } from '../../../components/BasicError';
+import { UpcomingTitle } from '../../../components/UpcomingTitle';
 
 export function UpcomingTrainingCard(props) {
     const [sorting, setSorting] = useState({ columnToSort: '', sortDirection: '' })
@@ -142,49 +141,69 @@ export function UpcomingTrainingCard(props) {
 
     return (
         <Box p={2}>
-            <Grid container paddingBottom={1} justifyContent="space-between">
-                <Grid item>
-                    <Title>Upcoming Training</Title>
-                </Grid>
-                <Grid item>
-                    <ExpandButton expanded={expanded} setExpanded={setExpanded} />
-                </Grid>
-            </Grid>
+            <UpcomingTitle title="Upcoming Training" expanded={expanded} setExpanded={setExpanded} />
             <Collapse in={expanded} unmountOnExit>
-                <Grid container spacing={2} paddingBottom={2}>
-                    <Grid item>
-                        {fetchedTrainingSuccess ?
-                            <FilterSelect
-                                options={[]}
-                                selected={[]}
-                                emptyLabel="All Training"
-                                disabled
-                            />
-                            :
-                            <FilterSelect
-                                options={fetchedTraining}
-                                selected={selectedTraining}
-                                emptyLabel="All Training"
-                                handleSelectedChange={(e) => handleSelectedTrainingChange(e)}
-                            />
-                        }
-                    </Grid>
-                    <Grid item>
-                        {<ResetButton handleReset={() => handleReset()} />}
-                    </Grid>
-                </Grid>
-                {upcomingTrainingSuccess && (filteredTraining && filteredTraining.length > 0 ?
-                    <TableContainer component={Paper}>
-                        <UpcomingTrainingTable
-                            sorting={sorting}
-                            handleSortChange={handleSortChange}
-                            filteredData={filteredTraining}
-                            loading={fetchingUpcomingTraining}
-                        />
-                    </TableContainer>
-                    : <UpcomingEmpty message="No training upcoming in the given timeframe" />
-                )}
+                <FilterSelectionContainer
+                    fetchedTrainingSuccess={fetchedTrainingSuccess}
+                    fetchedTraining={fetchedTraining}
+                    selectedTraining={selectedTraining}
+                    handleSelectedTrainingChange={handleSelectedTrainingChange}
+                    handleReset={handleReset}
+                />
+                <UpcomingTrainingDisplay 
+                    filteredTraining={filteredTraining}
+                    sorting={sorting}
+                    handleSortChange={handleSortChange}
+                    fetchingUpcomingTraining={fetchingUpcomingTraining}
+                />
             </Collapse>
         </Box>
     );
+}
+
+function FilterSelectionContainer(props) {
+    let filterSelect = null
+    if (props.fetchedTrainingSuccess) {
+        filterSelect = <FilterSelect
+            options={props.fetchedTraining}
+            selected={props.selectedTraining}
+            emptyLabel="All Training"
+            handleSelectedChange={(e) => props.handleSelectedTrainingChange(e)}
+        />
+    } else {
+        filterSelect = <FilterSelect
+            options={[]}
+            selected={[]}
+            emptyLabel="All Training"
+            disabled
+        />
+    }
+
+    return (
+        <Grid container spacing={2} paddingBottom={2}>
+            <Grid item>
+                {filterSelect}
+            </Grid>
+            <Grid item>
+                {<ResetButton handleReset={() => props.handleReset()} />}
+            </Grid>
+        </Grid>
+    )
+}
+
+function UpcomingTrainingDisplay(props) {
+    if (props.filteredTraining && props.filteredTraining.length > 0) {
+        return (
+            <TableContainer component={Paper}>
+                <UpcomingTrainingTable
+                    sorting={props.sorting}
+                    handleSortChange={props.handleSortChange}
+                    filteredData={props.filteredTraining}
+                    loading={props.fetchingUpcomingTraining}
+                />
+            </TableContainer>
+        )
+    } else {
+        return <UpcomingEmpty message="No training upcoming in the given timeframe" />
+    }
 }
