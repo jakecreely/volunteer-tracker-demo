@@ -1,7 +1,7 @@
 import Container from '@mui/material/Container';
 import Grid from '@mui/material/Grid';
 import Paper from '@mui/material/Paper';
-import BirthdayCard from '../../birthdays/components/BirthdayCard'
+import { UpcomingBirthdayCard } from '../../birthdays'
 import { UpdateContainer } from './UpdateContainer';
 import { UpcomingTrainingCard } from '../../training';
 import { UpcomingAwardCard } from '../../awards';
@@ -62,7 +62,7 @@ export function OverviewContent(props) {
           <Grid item xs={12} md={12} lg={4}>
             <Grid item xs={12}>
               <Paper sx={{ p: 2, display: 'flex', flexDirection: 'column' }}>
-                <BirthdayCard handleBirthdaySubmit={props.handleBirthdaySubmit} birthdayLength={props.birthdayLength} birthdays={props.birthdays} setBirthdayLength={props.setBirthdayLength} />
+                <UpcomingBirthdayCard handleBirthdaySubmit={props.handleBirthdaySubmit} birthdayLength={props.birthdayLength} birthdays={props.birthdays} setBirthdayLength={props.setBirthdayLength} />
               </Paper>
             </Grid>
           </Grid>
