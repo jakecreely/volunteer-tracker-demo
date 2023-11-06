@@ -78,7 +78,7 @@ export const apiSlice = createApi({
                 method: 'PUT',
                 body: updatedVolunteer
             }),
-            invalidatesTags: ['Volunteer', 'Role', 'Training', 'Award'] // Role is used to for the volunteer usage on the roles page
+            invalidatesTags: ['Volunteer', 'Role', 'Training', 'Award', 'Document'] // Role is used to for the volunteer usage on the roles page
         }),
         deleteVolunteer: builder.mutation({
             query: (id) => ({
@@ -218,6 +218,10 @@ export const apiSlice = createApi({
             query: (id) => `/documents/${id}`,
             providesTags: ['Document']
         }),
+        getDocumentWithVolunteerUsage: builder.query({
+            query: (id) => `/documents/${id}/volunteer-usage`,
+            providesTags: ['Document']
+        }),
         addDocument: builder.mutation({
             query: (newDocument) => ({
                 url: '/documents',
@@ -321,6 +325,7 @@ export const {
     // Documents Endpoints
     useGetDocumentsQuery,
     useGetDocumentByIdQuery,
+    useGetDocumentWithVolunteerUsageQuery,
     useAddDocumentMutation,
     useUpdateDocumentMutation,
     useDeleteDocumentMutation,

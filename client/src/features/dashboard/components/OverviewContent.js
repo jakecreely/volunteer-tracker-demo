@@ -5,7 +5,7 @@ import BirthdayCard from '../../birthdays/components/BirthdayCard'
 import { UpdateContainer } from './UpdateContainer';
 import { UpcomingTrainingCard } from '../../training';
 import { UpcomingAwardCard } from '../../awards';
-import { DocumentCard } from '../../documents';
+import { OutstandingDocumentsCard } from '../../documents';
 import { useSearchParams } from 'react-router-dom';
 import { useEffect } from 'react';
 
@@ -53,7 +53,7 @@ export function OverviewContent(props) {
                     flexDirection: 'column',
                   }}
                 >
-                  <DocumentCard title="Oustanding Documents" />
+                  <OutstandingDocumentsCard />
                 </Paper>
               </Grid>
               {/* Recent Orders */}

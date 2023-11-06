@@ -10,7 +10,7 @@ import { SecondarySidebarMenu } from '../../../components/SecondarySidebarMenu'
 import { OverviewContent } from './OverviewContent';
 import { TrainingRoutes } from '../../training';
 import { AwardRoutes } from '../../awards';
-import { DocumentContainer } from '../../documents';
+import { DocumentRoutes } from '../../documents';
 import { VolunteerProfile, CreateVolunteerForm, VolunteerContainer } from '../../volunteers'
 import { Copyright } from '../../../components/Copyright';
 import { RoleRoutes } from '../../roles';
@@ -162,7 +162,7 @@ function DashboardContent(props) {
             <Route path="/volunteers/create" element={<CreateVolunteerForm setUpdate={props.setUpdate} fetchedAwards={props.awards} fetchedTraining={props.training} fetchedRoles={props.roles} />} />
             <Route path="/training/*" element={<TrainingRoutes setUpdate={props.setUpdate} volunteers={props.volunteers} training={props.training} />} />
             <Route path="/awards/*" element={<AwardRoutes setUpdate={props.setUpdate} volunteers={props.volunteers} awards={props.awards} />} />
-            <Route path="/documents/*" element={<DocumentContainer />} />
+            <Route path="/documents/*" element={<DocumentRoutes />} />
             <Route path="/roles/*" element={<RoleRoutes />} />
             <Route path="/settings" element={<SettingsContainer />} />
             <Route path="/mailing-list/*" element={<MailingListContainer setUpdate={props.setUpdate} />} />
