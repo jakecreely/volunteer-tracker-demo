@@ -78,7 +78,7 @@ export const apiSlice = createApi({
                 method: 'PUT',
                 body: updatedVolunteer
             }),
-            invalidatesTags: ['Volunteer', 'Role', 'Training'] // Role is used to for the volunteer usage on the roles page
+            invalidatesTags: ['Volunteer', 'Role', 'Training', 'Award'] // Role is used to for the volunteer usage on the roles page
         }),
         deleteVolunteer: builder.mutation({
             query: (id) => ({
@@ -102,6 +102,10 @@ export const apiSlice = createApi({
         }),
         getAwardById: builder.query({
             query: (id) => `/awards/${id}`,
+            providesTags: ['Award']
+        }),
+        getAwardsWithVolunteerUsage: builder.query({
+            query: (id) => `/awards/${id}/volunteer-usage`,
             providesTags: ['Award']
         }),
         addAward: builder.mutation({
@@ -292,6 +296,7 @@ export const {
     // Award Endpoints
     useGetAwardsQuery,
     useGetAwardByIdQuery,
+    useGetAwardsWithVolunteerUsageQuery,
     useAddAwardMutation,
     useUpdateAwardMutation,
     useDeleteAwardMutation,

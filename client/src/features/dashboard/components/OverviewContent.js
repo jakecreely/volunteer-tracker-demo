@@ -3,8 +3,8 @@ import Grid from '@mui/material/Grid';
 import Paper from '@mui/material/Paper';
 import BirthdayCard from '../../birthdays/components/BirthdayCard'
 import { UpdateContainer } from './UpdateContainer';
-import { UpcomingTrainingCard } from '../../training/components/UpcomingTrainingCard';
-import { AwardCard } from '../../awards';
+import { UpcomingTrainingCard } from '../../training';
+import { UpcomingAwardCard } from '../../awards';
 import { DocumentCard } from '../../documents';
 import { useSearchParams } from 'react-router-dom';
 import { useEffect } from 'react';
@@ -43,7 +43,7 @@ export function OverviewContent(props) {
                     flexDirection: 'column',
                   }}
                 >
-                  <AwardCard title="Upcoming Awards" filterTime={props.filterTime} />
+                  <UpcomingAwardCard filterTime={props.filterTime} />
                 </Paper>
               </Grid>
               <Grid item xs={1} md={1} lg={1}>

@@ -1,6 +1,5 @@
 import { Box, Button, Grid, Typography } from '@mui/material'
 import React, { useEffect, useState } from 'react'
-import { TrainingTable } from '../../training/components/TrainingTable'
 import { useGetMailingListQuery, useGetTrainingQuery } from '../../../lib/apiSlice'
 import { LoadingTableSkeleton } from '../../../components/LoadingTableSkeleton';
 import { useNavigate, useSearchParams } from 'react-router-dom'
