@@ -1,16 +1,13 @@
 import React, { useEffect, useState } from "react"
 import { useParams } from "react-router-dom"
 import { Button, Container, Box, FormControl, Card, Grid, CardContent, Snackbar, Alert } from "@mui/material"
-import { ProfileSkeleton } from "./ProfileSkeleton"
+import { ProfileSkeleton } from "../components/ProfileSkeleton"
 import { useGetAwardsQuery, useGetDocumentsQuery, useGetRolesQuery, useGetTrainingQuery, useGetUpcomingAwardsByVolunteerQuery, useGetUpcomingTrainingByVolunteerQuery, useGetVolunteerByIdQuery, useUpdateVolunteerMutation } from "../../../lib/apiSlice"
-import { EditProfileDetails } from './EditProfileDetails'
-import { ViewProfileDetails } from "./ViewProfileDetails"
-import { StatusSnackbar } from "../../../components/StatusSnackbar"
+import { EditProfile } from '../components/EditProfile'
+import { ViewProfile } from "../components/ViewProfile"
+import { useUpdateFeedbackDisplay } from "../../../hooks/useUpdateFeedbackDisplay"
 
-
-export function VolunteerProfile(props) {
-
-
+export function Volunteer(props) {
     // Can either be passed a volunteer or an id
     const { passedVolunteer } = props;
     const { id } = useParams()
@@ -18,8 +15,6 @@ export function VolunteerProfile(props) {
     const [isEditing, setIsEditing] = useState(props.isEditing || false)
     const [selectedTraining, setSelectedTraining] = useState([])
     const [selectedAwards, setSelectedAwards] = useState([])
-
-    const [feedbackDisplay, setFeedbackDisplay] = useState(null)
 
     const [initialVolunteer, setInitialVolunteer] = useState('')
     const [formVolunteer, setFormVolunteer] = useState('')
@@ -221,44 +216,9 @@ export function VolunteerProfile(props) {
 
     useEffect(() => {
         if (updateSuccess) {
-            setFeedbackDisplay(
-                <StatusSnackbar
-                    statusTitle={"Volunteer Saved Successfully"}
-                    anchorVertical={'bottom'}
-                    anchorHorizontal={'right'}
-                    statusType={"success"}
-                />
-            )
             setIsEditing(false)
         }
     }, [updateSuccess])
-
-    useEffect(() => {
-        if (isUpdating) {
-            setFeedbackDisplay(
-                <StatusSnackbar
-                    statusTitle={"Saving Volunteer... Do Not Refresh Page"}
-                    anchorVertical={'bottom'}
-                    anchorHorizontal={'right'}
-                    statusType={"info"}
-                />
-            )
-        }
-    }, [isUpdating])
-
-    useEffect(() => {
-        if (updateError) {
-            setFeedbackDisplay(
-                <StatusSnackbar 
-                    statusTitle={"Volunteer Save Failed!"} 
-                    errorMessage={updateErrorData.data} 
-                    anchorVertical={'bottom'}
-                    anchorHorizontal={'right'}
-                    statusType={"error"}
-                />
-            )
-        }
-    }, [updateError])
 
     const handleSubmit = async (e) => {
         e.preventDefault()
@@ -278,7 +238,6 @@ export function VolunteerProfile(props) {
             getSelectedTraining()
         } else if (value === true) {
             setIsEditing(value)
-            setFeedbackDisplay(null)
         }
     }
 
@@ -455,6 +414,8 @@ export function VolunteerProfile(props) {
         setFormVolunteer(prev => ({ ...prev, training: data }))
     }
 
+    const feedbackDisplay = useUpdateFeedbackDisplay("Volunteer", isUpdating, updateSuccess, updateError, updateErrorData)
+
     if (volunteerLoading || fetchedAwardsLoading || fetchedRolesLoading || fetchedDocumentsLoading || fetchedTrainingLoading || upcomingAwardsLoading || upcomingTrainingLoading) {
         return (<Box maxWidth="md" sx={{ m: 2, p: 3, margin: "auto" }}>
             <ProfileSkeleton />
@@ -466,7 +427,7 @@ export function VolunteerProfile(props) {
                     <CardContent>
                         {isEditing ?
                             <FormControl>
-                                <EditProfileDetails
+                                <EditProfile
                                     initialVolunteer={initialVolunteer}
                                     editedVolunteer={formVolunteer}
                                     selectedAwards={selectedAwards}
@@ -504,7 +465,7 @@ export function VolunteerProfile(props) {
                             </FormControl>
                             :
                             <Box>
-                                <ViewProfileDetails
+                                <ViewProfile
                                     volunteer={initialVolunteer}
                                     selectedAwards={selectedAwards}
                                     selectedTraining={selectedTraining}

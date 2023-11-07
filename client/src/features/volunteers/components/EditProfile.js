@@ -2,12 +2,12 @@ import { Select, MenuItem, FormControlLabel, Checkbox, TextField, FormLabel, For
 import { Box } from '@mui/system';
 import React from 'react';
 import { useGetAwardsQuery, useGetDocumentsQuery, useGetRolesQuery, useGetTrainingQuery } from '../../../lib/apiSlice';
-import { AwardCard } from './AwardDetailCard';
-import { TrainingCard } from './TrainingDetailCard';
-import { DocumentCard } from './DocumentDetailCard';
+import { AwardCard } from './AwardCard';
+import { TrainingCard } from './TrainingCard';
+import { DocumentCard } from './DocumentCard';
 const moment = require('moment')
 
-export function EditProfileDetails(props) {
+export function EditProfile(props) {
 
     const {
         data: fetchedAwards,

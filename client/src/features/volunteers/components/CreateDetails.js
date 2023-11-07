@@ -2,11 +2,11 @@ import { Select, MenuItem, FormControlLabel, Checkbox, TextField, FormLabel, For
 import { Box } from '@mui/system';
 import React from 'react';
 import { useAutoFillAwardsMutation } from '../../../lib/apiSlice';
-import { DocumentCard } from './DocumentDetailCard';
-import { TrainingCard } from './TrainingDetailCard';
-import { AwardCard } from './AwardDetailCard';
+import { DocumentCard } from './DocumentCard';
+import { TrainingCard } from './TrainingCard';
+import { AwardCard } from './AwardCard';
 
-export function CreateDetailCard(props) {
+export function CreateDetails(props) {
 
     const moment = require('moment');
 

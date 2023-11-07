@@ -2,7 +2,7 @@ import { Alert, AlertTitle, Box, Button, Card, CardContent, Grid, LinearProgress
 import React, { useEffect, useState } from "react";
 import { useAddVolunteerMutation, useImportVolunteersMutation } from "../../../lib/apiSlice";
 import { CreateRole } from "../../roles";
-import { VolunteerProfile } from "../../volunteers/components/VolunteerProfile";
+import { Volunteer } from "../../volunteers";
 import Title from "../../../components/Title";
 import { StatusSnackbar } from "../../../components/StatusSnackbar";
 
@@ -568,7 +568,7 @@ function VolunteerModal(props) {
                         })
                     }
                 </Box>
-                {props.data && <VolunteerProfile
+                {props.data && <Volunteer
                     isEditing={true}
                     passedVolunteer={props.data.volunteer}
                     handleAwardChange={props.handleAwardChange}

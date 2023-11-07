@@ -82,7 +82,7 @@ export function VolunteerTable(props) {
                   <TableCell align="right">{moment(row.birthday).format("DD-MM-YYYY")}</TableCell>
                   <TableCell align="right">{moment(row.startDate).format("DD-MM-YYYY")}</TableCell>
                   <TableCell align="right">{row.breakDuration} Days</TableCell>
-                  <TableCell align="right"><Button variant="outlined" size="small" onClick={() => navigate(`/dashboard/volunteer/${row._id}`)}>View Profile</Button></TableCell>
+                  <TableCell align="right"><Button variant="outlined" size="small" onClick={() => navigate(`/dashboard/volunteers/${row._id}`)}>View Profile</Button></TableCell>
                 </TableRow>
                 <TableRow key={row._id + "sub"}>
                   <TableCell style={{ paddingBottom: 0, paddingTop: 0 }} colSpan={6}>

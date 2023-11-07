@@ -1,13 +1,12 @@
 import React, { useEffect, useState } from "react"
 import { useNavigate, useParams } from "react-router-dom"
 import { Button, Container, Box, FormControl, Card, Grid, CardContent, Snackbar, Alert } from "@mui/material"
-import { CreateCard } from "./CreateCard"
-import { CreateDetailCard } from "./CreateDetailCard"
+import { CreateDetailCard, CreateDetails } from "./CreateDetails"
 import { useAddVolunteerMutation, useGetAwardsQuery, useGetDocumentsQuery, useGetRolesQuery, useGetTrainingQuery } from "../../../lib/apiSlice"
 import { ProfileSkeleton } from "./ProfileSkeleton"
 import { StatusSnackbar } from "../../../components/StatusSnackbar"
 
-export function CreateVolunteerForm(props) {
+export function CreateVolunteer(props) {
 
     const [
         createVolunteer,
@@ -329,7 +328,7 @@ export function CreateVolunteerForm(props) {
                 <Card >
                     <CardContent>
                         <FormControl>
-                            <CreateDetailCard
+                            <CreateDetails
                                 fetchedAwards={fetchedAwards}
                                 selectedAwards={selectedAwards}
                                 handleSelectedAwardChange={(e) => handleSelectedAwardChange(e)}
