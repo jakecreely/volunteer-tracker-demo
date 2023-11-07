@@ -17,7 +17,7 @@ import { RoleRoutes } from '../../roles';
 import { LoginButton, LogoutButton } from '../../auth';
 import { useAuth0 } from '@auth0/auth0-react';
 import { SettingsContainer } from '../../importing';
-import { MailingListContainer } from '../../mailing-list'
+import { MailingListRoutes } from '../../mailing-list'
 
 const drawerWidth = 200;
 
@@ -165,7 +165,7 @@ function DashboardContent(props) {
             <Route path="/documents/*" element={<DocumentRoutes />} />
             <Route path="/roles/*" element={<RoleRoutes />} />
             <Route path="/settings" element={<SettingsContainer />} />
-            <Route path="/mailing-list/*" element={<MailingListContainer setUpdate={props.setUpdate} />} />
+            <Route path="/mailing-list/*" element={<MailingListRoutes setUpdate={props.setUpdate} />} />
           </Routes>
         </Box>
         <Box
