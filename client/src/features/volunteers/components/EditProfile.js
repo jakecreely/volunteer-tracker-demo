@@ -1,42 +1,12 @@
-import { Select, MenuItem, FormControlLabel, Checkbox, TextField, FormLabel, FormGroup, Grid, InputLabel, FormControl, InputAdornment } from '@mui/material'
+import { Select, MenuItem, TextField, Grid, InputLabel, FormControl, InputAdornment } from '@mui/material'
 import { Box } from '@mui/system';
 import React from 'react';
-import { useGetAwardsQuery, useGetDocumentsQuery, useGetRolesQuery, useGetTrainingQuery } from '../../../lib/apiSlice';
 import { AwardCard } from './AwardCard';
 import { TrainingCard } from './TrainingCard';
 import { DocumentCard } from './DocumentCard';
 const moment = require('moment')
 
 export function EditProfile(props) {
-
-    const {
-        data: fetchedAwards,
-        isLoading: fetchedAwardsLoading,
-        isSuccess: fetchedAwardsSuccess,
-        error: fetchedAwardsError
-    } = useGetAwardsQuery()
-
-    const {
-        data: fetchedTraining,
-        isLoading: fetchedTrainingLoading,
-        isSuccess: fetchedTrainingSuccess,
-        error: fetchedTrainingError
-    } = useGetTrainingQuery()
-
-    const {
-        data: fetchedRoles,
-        isLoading: fetchedRolesLoading,
-        isSuccess: fetchedRolesSuccess,
-        error: fetchedRolesError
-    } = useGetRolesQuery()
-
-    const {
-        data: fetchedDocuments,
-        isLoading: fetchedDocumentsLoading,
-        isSuccess: fetchedDocumentsSuccess,
-        error: fetchedDocumentsError
-    } = useGetDocumentsQuery()
-
     if (props.editedVolunteer && props.initialVolunteer && props.upcomingAwards) {
         let filteredAwards = props.editedVolunteer.awards.filter(elem => {
             return props.selectedAwards.includes(elem.name)
@@ -135,7 +105,7 @@ export function EditProfile(props) {
                                 </Box>
                             }}
                         >
-                            {fetchedRolesSuccess && fetchedRoles.map((role) => {
+                            {props.fetchedRoles.map((role) => {
                                 return (
                                     <MenuItem value={role.name} key={role._id}>{role.name}</MenuItem>
                                 )
@@ -155,8 +125,7 @@ export function EditProfile(props) {
                         justifyContent="center" // Center content horizontally
                         alignItems="center" // Center content vertically
                     >
-                        {/* TODO: This should be like the other, dropdown whatever is selected has been provided */}
-                        {fetchedDocuments.map(document => {
+                        {props.fetchedDocuments.map(document => {
                             // find the document in the volunteer object
                             let foundDocument = props.editedVolunteer.documents.find(elem => {
                                 return elem.name === document.name
@@ -172,23 +141,7 @@ export function EditProfile(props) {
                                         handleChange={props.handleDocumentChange}
                                     />
                                 </Grid>
-                                // <Grid
-                                //     item
-                                //     xs={6}
-                                // >
-                                //     <FormControlLabel
-                                //         label={document.name}
-                                //         labelPlacement={'end'}
-                                //         control={
-                                //             <Checkbox
-                                //                 checked={foundDocument ? foundDocument.isProvided : false}
-                                //                 name={document.name}
-                                //                 id={document.name}
-                                //                 onChange={(e) => props.handleDocumentChange(e)}
-                                //             />
-                                //         }
-                                //     />
-                                // </Grid>
+
                             )
                         }
                         )}
@@ -224,7 +177,7 @@ export function EditProfile(props) {
                                 </Box>
                             }}
                         >
-                            {fetchedAwardsSuccess && fetchedAwards.map(award => {
+                            {props.fetchedAwards.map(award => {
                                 return <MenuItem value={award.name} key={award._id}>{award.name}</MenuItem>
                             })}
                         </Select>
@@ -287,7 +240,7 @@ export function EditProfile(props) {
                                 </Box>
                             }}
                         >
-                            {fetchedTrainingSuccess && fetchedTraining.map((training) => {
+                            {props.fetchedTraining.map((training) => {
                                 return <MenuItem value={training.name} key={training._id}>{training.name}</MenuItem>
                             })}
                         </Select>

@@ -1,43 +1,13 @@
-import { Select, MenuItem, FormControlLabel, Checkbox, TextField, Grid, InputLabel, FormControl, InputAdornment, Typography, Divider } from '@mui/material'
+import { Select, MenuItem, TextField, Grid, InputLabel, FormControl, InputAdornment } from '@mui/material'
 import { Box } from '@mui/system';
 import React from 'react';
-import { useGetAwardsQuery, useGetDocumentsQuery, useGetRolesQuery, useGetTrainingQuery } from '../../../lib/apiSlice';
 import { AwardCard } from './AwardCard';
 import { TrainingCard } from './TrainingCard';
 import { DocumentCard } from './DocumentCard';
 import { formatDate } from '../../../utils/dateUtils';
 
 export function ViewProfile(props) {
-
-    const {
-        data: fetchedAwards,
-        isLoading: fetchedAwardsLoading,
-        isSuccess: fetchedAwardsSuccess,
-        error: fetchedAwardsError
-    } = useGetAwardsQuery()
-
-    const {
-        data: fetchedTraining,
-        isLoading: fetchedTrainingLoading,
-        isSuccess: fetchedTrainingSuccess,
-        error: fetchedTrainingError
-    } = useGetTrainingQuery()
-
-    const {
-        data: fetchedRoles,
-        isLoading: fetchedRolesLoading,
-        isSuccess: fetchedRolesSuccess,
-        error: fetchedRolesError
-    } = useGetRolesQuery()
-
-    const {
-        data: fetchedDocuments,
-        isLoading: fetchedDocumentsLoading,
-        isSuccess: fetchedDocumentsSuccess,
-        error: fetchedDocumentsError
-    } = useGetDocumentsQuery()
-
-    if (props.volunteer && fetchedAwards && fetchedDocuments && props.upcomingAwards) {
+    if (props.volunteer && props.fetchedAwards && props.fetchedDocuments && props.upcomingAwards) {
         return (
             <Grid container spacing={2}>
                 <Grid item md={6} sm={12}>
@@ -134,7 +104,7 @@ export function ViewProfile(props) {
                             }}
                             disabled={props.volunteer.isArchived}
                         >
-                            {fetchedRolesSuccess && fetchedRoles.map((role) => {
+                            {props.fetchedRoles.map((role) => {
                                 return (
                                     <MenuItem value={role.name} key={role.name}>
                                         {role.name}
@@ -156,7 +126,7 @@ export function ViewProfile(props) {
                         justifyContent="center" // Center content horizontally
                         alignItems="center" // Center content vertically
                     >
-                        {fetchedDocuments.map(document => {
+                        {props.fetchedDocuments.map(document => {
                             let foundDocument = props.volunteer.documents.find(elem => {
                                 return elem.name === document.name
                             })
@@ -210,7 +180,7 @@ export function ViewProfile(props) {
                                 readOnly: true
                             }}
                         >
-                            {fetchedAwardsSuccess && fetchedAwards.map(award => {
+                            {props.fetchedAwards.map(award => {
                                 return <MenuItem key={award.name} value={award.name}>{award.name}</MenuItem>
                             })}
                         </Select>
@@ -274,7 +244,7 @@ export function ViewProfile(props) {
                                 readOnly: true
                             }}
                         >
-                            {fetchedTrainingSuccess && fetchedTraining.map((training) => {
+                            {props.fetchedTraining.map((training) => {
                                 return <MenuItem value={training.name} key={training._id}>{training.name}</MenuItem>
                             })}
                         </Select>

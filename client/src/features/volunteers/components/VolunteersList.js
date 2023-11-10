@@ -4,7 +4,6 @@ import { NoVolunteers } from "./NoVolunteers"
 import { VolunteerTable } from "./VolunteerTable"
 
 export function VolunteersList(props) {
-
     if (props.volunteersFailed) return <BasicError error={props.volunteersErrorData.data} />
     if (props.rolesFailed) return <BasicError error={props.rolesErrorData.data} />
 

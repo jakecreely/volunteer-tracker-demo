@@ -1,21 +1,21 @@
 import React, { useEffect, useState } from "react"
-import { useParams } from "react-router-dom"
+import { useParams, useSearchParams } from "react-router-dom"
 import { Button, Container, Box, FormControl, Card, Grid, CardContent, Snackbar, Alert } from "@mui/material"
 import { ProfileSkeleton } from "../components/ProfileSkeleton"
 import { useGetAwardsQuery, useGetDocumentsQuery, useGetRolesQuery, useGetTrainingQuery, useGetUpcomingAwardsByVolunteerQuery, useGetUpcomingTrainingByVolunteerQuery, useGetVolunteerByIdQuery, useUpdateVolunteerMutation } from "../../../lib/apiSlice"
 import { EditProfile } from '../components/EditProfile'
 import { ViewProfile } from "../components/ViewProfile"
 import { useUpdateFeedbackDisplay } from "../../../hooks/useUpdateFeedbackDisplay"
+import { set } from "lodash"
 
 export function Volunteer(props) {
     // Can either be passed a volunteer or an id
     const { passedVolunteer } = props;
     const { id } = useParams()
-
-    const [isEditing, setIsEditing] = useState(props.isEditing || false)
+    const [searchParams, setSearchParams] = useSearchParams();
+    const isEditing = props.isEditing || searchParams.get('editting') === 'true'
     const [selectedTraining, setSelectedTraining] = useState([])
     const [selectedAwards, setSelectedAwards] = useState([])
-
     const [initialVolunteer, setInitialVolunteer] = useState('')
     const [formVolunteer, setFormVolunteer] = useState('')
     const [upcomingAwards, setUpcomingAwards] = useState([])
@@ -23,57 +23,64 @@ export function Volunteer(props) {
 
     const {
         data: volunteer,
-        isLoading: volunteerLoading,
-        isSuccess: volunteerSuccess,
-        error: volunteerError
+        isLoading: fetchingVolunteer,
+        isSuccess: fetchingVolunteerSuccess,
+        isError: fetchingVolunteerFailed,
+        error: volunteerErrorData
     } = useGetVolunteerByIdQuery(id, {
         skip: passedVolunteer
     })
 
     const {
         data: fetchedUpcomingAwards,
-        isLoading: upcomingAwardsLoading,
+        isLoading: fetchingUpcomingAwards,
         isSuccess: upcomingAwardsSuccess,
-        error: upcomingAwardsError
+        isError: upcomingAwardsFailed,
+        error: upcomingAwardsErrorData
     } = useGetUpcomingAwardsByVolunteerQuery({id: id, days: 0}, {
         skip: passedVolunteer
     })
 
     const {
         data: fetchedUpcomingTraining,
-        isLoading: upcomingTrainingLoading,
+        isLoading: fetchingUpcomingTraining,
         isSuccess: upcomingTrainingSuccess,
-        error: upcomingTrainingError
+        isError: upcomingTrainingFailed,
+        error: upcomingTrainingErrorData
     } = useGetUpcomingTrainingByVolunteerQuery({id: id, days: 0}, {
         skip: passedVolunteer
     })
 
     const {
         data: fetchedAwards,
-        isLoading: fetchedAwardsLoading,
+        isLoading: fetchingAwards,
         isSuccess: fetchedAwardsSuccess,
-        error: fetchedAwardsError
+        isError: fetchedAwardsFailed,
+        error: fetchedAwardsErrorData
     } = useGetAwardsQuery()
 
     const {
         data: fetchedTraining,
-        isLoading: fetchedTrainingLoading,
+        isLoading: fetchingTraining,
         isSuccess: fetchedTrainingSuccess,
-        error: fetchedTrainingError
+        isError: fetchedTrainingFailed,
+        error: fetchedTrainingErrorData
     } = useGetTrainingQuery()
 
     const {
         data: fetchedRoles,
-        isLoading: fetchedRolesLoading,
+        isLoading: fetchingRoles,
         isSuccess: fetchedRolesSuccess,
-        error: fetchedRolesError
+        isError: fetchedRolesFailed,
+        error: fetchedRolesErrorData
     } = useGetRolesQuery()
 
     const {
         data: fetchedDocuments,
-        isLoading: fetchedDocumentsLoading,
+        isLoading: fetchingDocuments,
         isSuccess: fetchedDocumentsSuccess,
-        error: fetchedDocumentsError
+        isError: fetchedDocumentsFailed,
+        error: fetchedDocumentsErrorData
     } = useGetDocumentsQuery()
 
     const [
@@ -115,6 +122,10 @@ export function Volunteer(props) {
             setFormVolunteer(volunteer)
         }
     }, [volunteerSuccess])
+
+    const setIsEditing = (value) => {
+        setSearchParams({ editting: value })
+    }
 
     useEffect(() => {
         if (passedVolunteer) {
@@ -230,14 +241,14 @@ export function Volunteer(props) {
     const handleEditChange = (value) => {
         // If value is false, reset values
         if (value === false) {
-            setIsEditing(value)
+            setIsEditing(false)
             setFormVolunteer(initialVolunteer)
             setMissingTraining(fetchedUpcomingTraining.missingTraining)
             setUpcomingAwards(fetchedUpcomingAwards.upcomingAwards)
             getSelectedAwards()
             getSelectedTraining()
         } else if (value === true) {
-            setIsEditing(value)
+            setIsEditing(true)
         }
     }
 
@@ -416,11 +427,13 @@ export function Volunteer(props) {
 
     const feedbackDisplay = useUpdateFeedbackDisplay("Volunteer", isUpdating, updateSuccess, updateError, updateErrorData)
 
-    if (volunteerLoading || fetchedAwardsLoading || fetchedRolesLoading || fetchedDocumentsLoading || fetchedTrainingLoading || upcomingAwardsLoading || upcomingTrainingLoading) {
+    if (fetchingVolunteer || fetchingAwards || fetchingRoles || fetchingDocuments || fetchingTraining || upcomingAwardsLoading || upcomingTrainingLoading) {
         return (<Box maxWidth="md" sx={{ m: 2, p: 3, margin: "auto" }}>
             <ProfileSkeleton />
         </Box>)
-    } else if (volunteerSuccess || passedVolunteer) {
+    }
+
+    if (fetchingVolunteerSuccess || passedVolunteer) {
         return (
             <Box maxWidth="md" component="form" sx={{ m: 2, p: 3, margin: "auto" }} onSubmit={passedVolunteer ? (e) => handleExternalSubmit(e) : (e) => handleSubmit(e)}>
                 <Card>
@@ -446,6 +459,10 @@ export function Volunteer(props) {
                                     handleCheckboxChange={(e) => handleCheckboxChange(e)}
                                     handleAddingUpcomingAward={(award) => handleAddingUpcomingAward(award)}
                                     handleAddingMissingTraining={(training) => handleAddingMissingTraining(training)}
+                                    fetchedAwards={fetchedAwards}
+                                    fetchedTraining={fetchedTraining}
+                                    fetchedRoles={fetchedRoles}
+                                    fetchedDocuments={fetchedDocuments}
                                 />
                                 <Grid justifyContent="space-between" container sx={{ marginTop: 1 }} spacing={2}>
                                     <Grid item>
@@ -482,6 +499,10 @@ export function Volunteer(props) {
                                     handleSelectedRoles={(e) => handleSelectedRoles(e)}
                                     handleAddingUpcomingAward={(award) => handleAddingUpcomingAward(award)}
                                     handleAddingMissingTraining={(training) => handleAddingMissingTraining(training)}
+                                    fetchedAwards={fetchedAwards}
+                                    fetchedTraining={fetchedTraining}
+                                    fetchedRoles={fetchedRoles}
+                                    fetchedDocuments={fetchedDocuments}
                                 />
                                 <Grid container justifyContent="space-between" sx={{ marginTop: 1 }} spacing={2}>
                                     <Grid item>
