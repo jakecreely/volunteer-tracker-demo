@@ -13,7 +13,7 @@ export function Volunteer(props) {
     const { passedVolunteer } = props;
     const { id } = useParams()
     const [searchParams, setSearchParams] = useSearchParams();
-    const isEditing = props.isEditing || searchParams.get('editting') === 'true'
+    const isEditing = props.isEditing || searchParams.get('editing') === 'true'
     const [selectedTraining, setSelectedTraining] = useState([])
     const [selectedAwards, setSelectedAwards] = useState([])
     const [initialVolunteer, setInitialVolunteer] = useState('')
@@ -115,16 +115,16 @@ export function Volunteer(props) {
     }, [updateSuccess, volunteer])
 
     useEffect(() => {
-        if (volunteerSuccess && volunteer) {
+        if (fetchingVolunteerSuccess && volunteer) {
             getSelectedAwards()
             getSelectedTraining()
             setInitialVolunteer(volunteer)
             setFormVolunteer(volunteer)
         }
-    }, [volunteerSuccess])
+    }, [fetchingVolunteerSuccess])
 
     const setIsEditing = (value) => {
-        setSearchParams({ editting: value })
+        setSearchParams({ editing: value })
     }
 
     useEffect(() => {
@@ -427,7 +427,7 @@ export function Volunteer(props) {
 
     const feedbackDisplay = useUpdateFeedbackDisplay("Volunteer", isUpdating, updateSuccess, updateError, updateErrorData)
 
-    if (fetchingVolunteer || fetchingAwards || fetchingRoles || fetchingDocuments || fetchingTraining || upcomingAwardsLoading || upcomingTrainingLoading) {
+    if (fetchingVolunteer || fetchingAwards || fetchingRoles || fetchingDocuments || fetchingTraining || fetchingUpcomingAwards || fetchingUpcomingTraining) {
         return (<Box maxWidth="md" sx={{ m: 2, p: 3, margin: "auto" }}>
             <ProfileSkeleton />
         </Box>)
