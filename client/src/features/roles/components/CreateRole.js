@@ -8,7 +8,7 @@ import { useCreateFeedbackDisplay } from '../../../hooks/useCreateFeedbackDispla
 import { LoadingTableSkeleton } from '../../../components/LoadingTableSkeleton';
 import { BasicError } from '../../../components/BasicError';
 
-export function CreateRole({ passedRole }) {
+export function CreateRole(props) {
     const navigate = useNavigate()
     const [role, setRole] = useState({name: ""})
 
@@ -23,14 +23,19 @@ export function CreateRole({ passedRole }) {
     ] = useAddRoleMutation()
 
     useEffect(() => {
-        if (passedRole) {
-            setRole(passedRole)
+        if (props.passedRole) {
+            setRole(props.passedRole)
         }
-    }, [passedRole])
+    }, [props.passedRole])
 
     useEffect(() => {
+        console.log(props.passedRole)
         if (createRoleSuccess) {
-            navigate('/dashboard/roles?created=true')
+            if (props.passedRole && props.handleSuccess) {
+                props.handleSuccess()
+            } else {
+                navigate('/dashboard/roles?created=true')
+            }
         }
     }, [createRoleSuccess])
 
