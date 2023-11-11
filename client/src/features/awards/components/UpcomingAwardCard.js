@@ -5,7 +5,7 @@ import { UpcomingAwardsTable } from './UpcomingAwardsTable';
 import { FilterSelect } from '../../../components/FilterSelect';
 import { ResetButton } from '../../../components/ResetButton';
 import { useGetAwardsQuery, useGetUpcomingAwardsQuery } from '../../../lib/apiSlice';
-import { UpcomingEmpty } from '../../../components/Empty';
+import { UpcomingEmpty } from '../../../components/UpcomingEmpty';
 import { useEffect, useState } from 'react';
 import { BasicError } from '../../../components/BasicError';
 import { UpcomingTitle } from '../../../components/UpcomingTitle';

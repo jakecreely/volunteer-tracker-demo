@@ -1,13 +1,14 @@
 import Title from '../../../components/Title.js';
-import { Grid, TableContainer } from '@mui/material';
+import { Grid, Paper, TableContainer } from '@mui/material';
 import { FormControl, MenuItem, Select } from '@mui/material'
 import { Box } from '@mui/system';
 import { useGetUpcomingVolunteerBirthdaysQuery } from '../../../lib/apiSlice.js';
-import { UpcomingEmpty } from '../../../components/Empty.js';
+import { UpcomingEmpty } from '../../../components/UpcomingEmpty.js';
 import { LoadingTableSkeleton } from '../../../components/LoadingTableSkeleton.js';
 import { UpcomingBirthdayTable } from './UpcomingBirthdayTable.js';
 import { BasicError } from '../../../components/BasicError.js';
 import { Fragment } from 'react';
+import { ContentLayout } from '../../../components/ContentLayout.js';
 
 export function UpcomingBirthdayCard(props) {
   const {
@@ -24,7 +25,7 @@ export function UpcomingBirthdayCard(props) {
 
   if (props.birthdayLength) {
     return (
-      <Fragment>
+      <Paper sx={{p: 2, display: 'flex', flexDirection: 'column'}}>
         <Title>Upcoming Birthdays</Title>
         <Box>
           <FormControl fullWidth>
@@ -55,7 +56,7 @@ export function UpcomingBirthdayCard(props) {
           upcomingBirthdaysFailed={upcomingBirthdaysFailed}
           upcomingBirthdaysErrorData={upcomingBirthdaysErrorData} 
         />}
-      </Fragment>
+      </Paper>
     );
   } else {
     return <LoadingTableSkeleton />

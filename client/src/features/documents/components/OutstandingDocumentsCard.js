@@ -5,7 +5,7 @@ import { ResetButton } from '../../../components/ResetButton';
 import orderBy from 'lodash/orderBy'
 import { useGetDocumentsQuery, useGetOutstandingDocumentsQuery } from '../../../lib/apiSlice';
 import UpcomingDocumentsTable from './UpcomingDocumentsTable';
-import { UpcomingEmpty } from '../../../components/Empty';
+import { UpcomingEmpty } from '../../../components/UpcomingEmpty';
 import { useEffect, useState } from 'react';
 import { UpcomingTitle } from '../../../components/UpcomingTitle';
 

@@ -37,13 +37,11 @@ export function Overview(props) {
             </UpcomingContainer>
           </Grid>
         </Grid>
-      </Grid>
       <Grid item xs={12} md={12} lg={4}>
         <Grid item xs={12}>
-          <Paper p={2} display="flex" flexDirection="column">
             <UpcomingBirthdayCard handleBirthdaySubmit={props.handleBirthdaySubmit} birthdayLength={props.birthdayLength} birthdays={props.birthdays} setBirthdayLength={props.setBirthdayLength} />
-          </Paper>
         </Grid>
+      </Grid>
       </Grid>
     </Container>
   )
