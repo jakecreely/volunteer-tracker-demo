@@ -50,9 +50,6 @@ export function CreateRole(props) {
     
     const feedbackDisplay = useCreateFeedbackDisplay('Role', isCreatingRole, createRoleSuccess, createRoleFailed, deleteRoleErrorData)
 
-    if (isCreatingRole) return (<LoadingTableSkeleton />)
-    if (createRoleFailed) return (<BasicError error={deleteRoleErrorData.data} />)
-
     return (
         <RoleContainer>
             <Card>

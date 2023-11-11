@@ -47,9 +47,6 @@ export function CreateAward() {
         createAward(award)
     }
 
-    if (creatingAward) return (<LoadingTableSkeleton />)
-    if (createAwardFailed) return (<BasicError error={createAwardErrorData.data} />)
-
     return (
         <AwardContainer>
             <Card>
