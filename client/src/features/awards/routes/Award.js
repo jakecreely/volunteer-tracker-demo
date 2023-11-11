@@ -63,8 +63,8 @@ export function Award() {
         }
     }, [fetchedAwardSuccess])
 
-    const updateFeedbackDisplay = useUpdateFeedbackDisplay("Award", updateAwardSuccess, updateAwardFailed, updateAwardErrorData, updatingAward)
-    const deleteFeedbackDisplay = useDeleteFeedbackDisplay("Award", deleteAwardSuccess, deleteAwardFailed, deleteAwardErrorData, deletingAward)
+    const updateFeedbackDisplay = useUpdateFeedbackDisplay("Award", updatingAward, updateAwardSuccess, updateAwardFailed, updateAwardErrorData)
+    const deleteFeedbackDisplay = useDeleteFeedbackDisplay("Award", deletingAward, deleteAwardSuccess, deleteAwardFailed, deleteAwardErrorData)
 
     useEffect(() => {
         if (updateAwardSuccess) {
