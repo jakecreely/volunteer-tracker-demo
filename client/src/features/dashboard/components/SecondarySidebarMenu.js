@@ -10,7 +10,7 @@ export function SecondarySidebarMenu(props) {
         isOpen={props.isOpen}
         title="Import Data"
         icon={<SettingsIcon />}
-        navigationUrl="/dashboard/settings"
+        navigationUrl="/dashboard/importing"
       />
       <MenuItem
         isOpen={props.isOpen}

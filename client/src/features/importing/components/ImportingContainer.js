@@ -6,7 +6,7 @@ import { VolunteerModal } from "./VolunteerModal";
 import { useCreateFeedbackDisplay } from "../../../hooks/useCreateFeedbackDisplay";
 import { ImportedVolunteersContainer } from "./ImportedVolunteersContainer";
 
-export function SettingsContainer() {
+export function ImportingContainer() {
     const [file, setFile] = useState(null)
     const [editedVolunteers, setEditedVolunteers] = useState(null)
     const [selectedVolunteer, setSelectedVolunteer] = useState(null)
@@ -199,32 +199,10 @@ export function SettingsContainer() {
 
     const handleUpdate = (e, volunteer, index) => {
         e.preventDefault()
-
         let data = JSON.parse(JSON.stringify(editedVolunteers));
-        //const allErrorsFixed = data.volunteersFromData[index].errors.every((elem) => { return elem.fixed === true })
         data[index].volunteer = volunteer
         setEditedVolunteers(data)
         setModalOpen(false)
-
-        // if (allErrorsFixed) {
-        //     console.log(volunteer)
-        //     // Try and save the volunteers
-        //     console.log("Handling Update")
-        //     console.log("Index: " + index)
-        //     createVolunteer(volunteer)
-        //         .unwrap()
-        //         .then((payload) => {
-        //             // update volunteer in index using set hook and payload
-        //             data.volunteersFromData[index].volunteer = payload
-        //             data.volunteersFromData[index].errors = []
-        //             setEditedVolunteers(data)
-        //         })
-        //         .catch((error) => {
-        //             console.log(error)
-        //         })
-        // } else {
-        //     console.log("Not all errors fixed")
-        // }
     }
 
     const handleCancel = () => {

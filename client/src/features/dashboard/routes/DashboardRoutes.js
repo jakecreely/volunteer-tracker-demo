@@ -3,10 +3,10 @@ import { TrainingRoutes } from '../../training';
 import { AwardRoutes } from '../../awards';
 import { DocumentRoutes } from '../../documents';
 import { RoleRoutes } from '../../roles';
-import { SettingsContainer } from '../../importing';
+import { ImportingContainer } from '../../importing';
 import { MailingListRoutes } from '../../mailing-list'
 import { Overview } from "../components/Overview";
-import { VolunteerRoutes } from "../../volunteers/routes/VolunteerRoutes";
+import { VolunteerRoutes } from "../../volunteers";
 
 export function DashboardRoutes(props) {
     return (
@@ -17,7 +17,7 @@ export function DashboardRoutes(props) {
             <Route path="/awards/*" element={<AwardRoutes />} />
             <Route path="/documents/*" element={<DocumentRoutes />} />
             <Route path="/roles/*" element={<RoleRoutes />} />
-            <Route path="/settings" element={<SettingsContainer />} />
+            <Route path="/importing" element={<ImportingContainer />} />
             <Route path="/mailing-list/*" element={<MailingListRoutes />} />
         </Routes>
     )
