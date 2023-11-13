@@ -4,6 +4,7 @@ const mongoose = require('mongoose')
 const Award = require('../models/Award');
 const { HttpStatusCode } = require('axios');
 const { requiredScopes } = require('express-oauth2-jwt-bearer');
+const awardController = require('../controllers/awardController');
 
 router.get('/', requiredScopes('read:awards'), async (req, res) => {
     try {
@@ -91,6 +92,16 @@ router.get('/auto-fill/:startDate&:breakDuration', requiredScopes('generate:awar
         res.status(HttpStatusCode.Ok).send(filledAwards)
     }
     catch (err) {
+        res.status(HttpStatusCode.InternalServerError).send(err.message)
+    }
+})
+
+router.get('/:id/volunteer-usage', requiredScopes('read:awards'), async (req, res) => {
+    try {
+        const id = req.params['id']
+        const awardsWithUsage = await awardController.getVolunteersUsage(id)
+        res.status(HttpStatusCode.Ok).send(awardsWithUsage)
+    } catch (err) {
         res.status(HttpStatusCode.InternalServerError).send(err.message)
     }
 })

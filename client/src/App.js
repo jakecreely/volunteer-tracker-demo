@@ -1,7 +1,7 @@
 import { Application } from './Application'
 import { BrowserRouter } from 'react-router-dom'
 import { createTheme, ThemeProvider } from '@mui/material/styles'
-import { Auth0ProviderWithHistory } from './auth/auth0-provider-with-history';
+import { Auth0ProviderWithHistory } from './providers/auth0-provider-with-history';
 
 function App() {
 

@@ -4,6 +4,7 @@ const mongoose = require('mongoose')
 const Document = require('../models/Document');
 const { HttpStatusCode } = require('axios');
 const { requiredScopes } = require('express-oauth2-jwt-bearer');
+const documentController = require('../controllers/documentController');
 
 
 router.get('/', requiredScopes('read:documents'), async (req, res) => {
@@ -78,6 +79,16 @@ router.delete('/:id', requiredScopes('delete:documents'), async (req, res) => {
         } else {
             res.status(HttpStatusCode.InternalServerError).send(err.message)
         }
+    }
+})
+
+router.get('/:id/volunteer-usage', requiredScopes('read:documents'), async (req, res) => {
+    try {
+        const id = req.params['id']
+        const documentWithUsage = await documentController.getVolunteersUsage(id)
+        res.status(HttpStatusCode.Ok).send(documentWithUsage)
+    } catch (err) {
+        res.status(HttpStatusCode.InternalServerError).send(err.message)
     }
 })
 
