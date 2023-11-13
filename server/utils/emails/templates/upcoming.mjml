@@ -79,7 +79,7 @@
     </mj-section>
     <mj-section background-color="#ffffff" padding-bottom="0px" padding-left="40px" padding-right="40px" padding-top="30px" padding="40px">
       <mj-column padding="0">
-        <mj-button background-color="#2d2d7e" border-radius="40px" font-size="18px" line-height="1.5" padding="0px" width="100%" href="https://mh-volunteer-tracker.up.railway.app/dashboard/overview">
+        <mj-button background-color="#2d2d7e" border-radius="40px" font-size="18px" line-height="1.5" padding="0px" width="100%" href="https://mh-volunteer-tracker.netlify.app/dashboard/overview">
           <strong>View dashboard</strong>
         </mj-button>
       </mj-column>

@@ -1,7 +1,7 @@
 var AWS = require('aws-sdk');
 AWS.config.update({ region: 'eu-west-2' });
 
-async function sendBulkUpdateEmail(mailList, days, noOfAwards, noOfTraining, noOfDocuments,  noOfBirthdays) {
+async function sendBulkUpdateEmail(mailList, days, noOfAwards, noOfTraining, noOfDocuments,  noOfBirthdays, sourceEmail) {
     const destinations = mailList.map((mail) => {
         return {
             "Destination": {
@@ -13,7 +13,7 @@ async function sendBulkUpdateEmail(mailList, days, noOfAwards, noOfTraining, noO
 
     //Template Params
     var params = {
-        "Source":"MH Volunteer Management System <cakecreely@gmail.com>",
+        "Source":`MH Volunteer Management System <${sourceEmail}>`,
         "ConfigurationSetName":"configSet",
         "Template":"mh-upcoming",
         "Destinations": destinations,
@@ -33,9 +33,9 @@ async function sendBulkUpdateEmail(mailList, days, noOfAwards, noOfTraining, noO
             });
 }
 
-async function sendUpdateEmail(name, emailAddress, days, noOfAwards, noOfTraining, noOfDocuments, noOfBirthdays) {
+async function sendUpdateEmail(name, emailAddress, days, noOfAwards, noOfTraining, noOfDocuments, noOfBirthdays, sourceEmail) {
     const params = {
-        "Source":"MH Volunteer Management System <cakecreely@gmail.com>",
+        "Source":`MH Volunteer Management System <${sourceEmail}>`,
         "Template":"mh-upcoming",
         "ConfigurationSetName":"configSet",
         "Destination": {

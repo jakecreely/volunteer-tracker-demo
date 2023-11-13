@@ -12,6 +12,10 @@ let backupTask = cron.schedule('0 0 * * *', async () => {// Run every day at mid
 let updateEmailTask = cron.schedule('0 0 * * *', async () => { // Run every day at midnight
     // Get Mailing List - email and name
     const mailList = await mailingListController.findAll()
+    if (process.env.SOURCE_EMAIL === undefined) {
+        console.log("No source email specified")
+        return
+    }
 
     mailList.forEach(async (mail) => {
         const { name, emailAddress, upcomingDays, lastSent, frequency, subscribed } = mail
@@ -53,7 +57,7 @@ let updateEmailTask = cron.schedule('0 0 * * *', async () => { // Run every day 
                 await mail.save()
 
                 console.log(`Sending email to ${name}`)
-                await sendUpdateEmail(name, emailAddress, upcomingDays, noOfAwards, noOfTraining, noOfDocuments, noOfBirthdays);
+                await sendUpdateEmail(name, emailAddress, upcomingDays, noOfAwards, noOfTraining, noOfDocuments, noOfBirthdays, process.env.SOURCE_EMAIL);
             } else {
                 console.log(`User ${name} has already been sent an email in the last ${frequency} days on ${lastSent}`)
             }
