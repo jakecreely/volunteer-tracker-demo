@@ -1,12 +1,11 @@
-const express = require("express")
-const mongoose = require("mongoose")
-var cors = require('cors');
-const swaggerUi = require('swagger-ui-express'),
-  swaggerDocument = require('./swagger.json')
-const rateLimit = require('express-rate-limit')
-const dotenv = require('dotenv')
+import express from 'express';
+import { Server } from 'http';
+import cors from 'cors';
+import dotenv from 'dotenv';
+import { auth } from 'express-oauth2-jwt-bearer';
+import { startBackup, startEmailTask } from './utils/schedule_scripts';
 
-// Schema
+// Models
 require('./models/Training')
 require('./models/Volunteer')
 require('./models/Award')
@@ -14,28 +13,29 @@ require('./models/Role')
 require('./models/Document')
 require('./models/Email')
 
+// Routes 
+import volunteerRoutes from './routes/volunteerRoutes';
+import trainingRoutes from './routes/trainingRoutes';
+import rewardRoutes from './routes/awardRoutes';
+import roleRoutes from './routes/roleRoutes';
+import documentRoutes from './routes/documentRoutes';
+import mailingListRoutes from './routes/mailingListRoutes';
 
-// Routes
-const volunteerRoutes = require('./routes/volunteerRoutes')
-const trainingRoutes = require('./routes/trainingRoutes')
-const rewardRoutes = require('./routes/awardRoutes')
-const roleRoutes = require('./routes/roleRoutes')
-const documentRoutes = require('./routes/documentRoutes');
-const mailingListRoutes = require('./routes/mailingListRoutes');
-
-const { default: axios } = require("axios");
-const { auth } = require("express-oauth2-jwt-bearer");
-const { startBackup, startEmailTask } = require("./utils/schedule_scripts");
+// Load environment variables
 const env = process.env.NODE_ENV || 'development';
-if (env !== 'production') { // This was being loaded twice in hosting, the second time would be undefined
-  dotenv.config({ path: `./.env.${env}` });
+if (env !== 'production') { // Ignores if in production, this was being loaded twice when deployed
+  dotenv.config({path: `./.env.${env}`});
 }
-let connection;
 
+let connection: Server;
+
+/**
+ * Sets up the server with necessary middleware and routes.
+ * @returns A Promise that resolves to the server connection.
+ */
 const setupServer = () => {
   return new Promise((resolve, reject) => {
     const app = express();
-
 
     app.use(cors());
     app.use(express.json());
@@ -60,16 +60,18 @@ const setupServer = () => {
     app.use('/documents', documentRoutes);
     app.use('/mailing-list', mailingListRoutes);
 
-    app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
-
     resolve(connection)
   })
 }
 
+/**
+ * Stops the server by closing the connection.
+ * @returns A promise that resolves to a string message indicating that the server has been closed.
+ */
 const stopServer = () => {
   return new Promise((resolve, reject) => {
     connection.close(() => {
-      resolve()
+      resolve("Server closed")
     })
   })
 }
