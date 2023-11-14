@@ -5,9 +5,9 @@
   "main": "index.js",
   "scripts": {
     "test": "jest --verbose --coverage",
-    "start:development": "NODE_ENV=development nodemon main.js",
-    "start:production": "NODE_ENV=production nodemon main.js",
-    "start": "nodemon main.js"
+    "start:development": "NODE_ENV=development && tsc && nodemon ./dist/main.js",
+    "start:production": "NODE_ENV=production tsc && nodemon ./dist/main.js",
+    "start": "tsc && nodemon ./dist/main.js"
   },
   "keywords": [],
   "author": "",
