@@ -131,3 +131,5 @@ dist
 server/.env.development
 server/.env.production
 server/.env.test
+
+.DS_Store
