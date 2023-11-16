@@ -1,7 +1,6 @@
 import express from 'express';
 import { Server } from 'http';
 import cors from 'cors';
-import dotenv from 'dotenv';
 import { auth } from 'express-oauth2-jwt-bearer';
 import { startBackup, startEmailTask } from './utils/schedule_scripts';
 
@@ -21,20 +20,14 @@ import roleRoutes from './routes/roleRoutes';
 import documentRoutes from './routes/documentRoutes';
 import mailingListRoutes from './routes/mailingListRoutes';
 
-// Load environment variables
-const env = process.env.NODE_ENV || 'development';
-if (env !== 'production') { // Ignores if in production, this was being loaded twice when deployed
-  dotenv.config({path: `./.env.${env}`});
-}
-
 let connection: Server;
 
 /**
  * Sets up the server with necessary middleware and routes.
  * @returns A Promise that resolves to the server connection.
  */
-const setupServer = () => {
-  return new Promise((resolve, reject) => {
+export const setupServer = () => {
+  return new Promise<Server>((resolve, reject) => {
     const app = express();
 
     app.use(cors());
@@ -68,12 +61,15 @@ const setupServer = () => {
  * Stops the server by closing the connection.
  * @returns A promise that resolves to a string message indicating that the server has been closed.
  */
-const stopServer = () => {
-  return new Promise((resolve, reject) => {
-    connection.close(() => {
-      resolve("Server closed")
+export const stopServer = () => {
+  return new Promise<void>((resolve, reject) => {
+    connection.close((err) => {
+      if (err) {
+        console.error(err)
+        reject(err)
+      } else {
+        resolve()
+      }
     })
   })
 }
-
-module.exports = { setupServer, stopServer };
