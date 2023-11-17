@@ -1,11 +1,28 @@
-const mongoose = require("mongoose");
-const Volunteer = require("./Volunteer");
-const moment = require("moment");
+import mongoose, { Schema, Model } from "mongoose";
+import Volunteer from "./Volunteer";
+import moment from "moment";
 
-const awardSchema = new mongoose.Schema({
+interface IAward {
+  name: string,
+  requiredServiceLength: number,
+}
+
+type VolunteerAward = {
+  awardId: string,
+  name: string,
+  achievedDate: moment.Moment,
+  givenDate: moment.Moment,
+  isGiven: boolean
+}
+
+interface AwardModel extends Model<IAward> {
+  autoFill(startDate: Date, breakDuration: number): Promise<VolunteerAward[]>
+}
+
+const awardSchema = new Schema<IAward, AwardModel>({
   name: {
     type: String,
-    required: [true, 'Award name is required']
+    required: [true, 'Award name is required'],
   },
   requiredServiceLength: {
     type: Number,
@@ -21,40 +38,41 @@ awardSchema.pre('save', async function (next) {
     // ignore case when checking for existing volunteer
     const existingAward = await this.model('Award').findOne({ name: { $regex: new RegExp(`^${this.name}$`, 'i') } });
     if (existingAward) {
-      throw new Error('A award with the same name already exists.');
+      throw new mongoose.Error('A award with the same name already exists.');
     }
     next();
   } catch (error) {
-    next(error);
+    next(error as mongoose.Error);
   }
 });
 
 awardSchema.pre('findOneAndUpdate', async function (next) {
   try {
-    const docToUpdate = await this.model.findOne(this.getQuery());
-
-    if (docToUpdate === null) {
-      return next(new mongoose.Error.DocumentNotFoundError('No document found with that ID'));
+    const awardToUpdate = await this.model.findOne(this.getQuery());
+    if (!awardToUpdate) {
+      return next(new mongoose.Error.DocumentNotFoundError('No award document found with that ID'));
     }
 
-    if (this._update.name !== docToUpdate.name) {
-      const existingAward = await this.model.findOne({ name: { $regex: new RegExp(`^${this._update.name}$`, 'i') } })
+    const updateFields = this.getUpdate() as { name?: string, requiredServiceLength?: number }; // Can be missing fields
+
+    if (updateFields.name !== awardToUpdate.name) {
+      const existingAward = await this.model.findOne({ name: { $regex: new RegExp(`^${updateFields.name}$`, 'i') } })
       if (existingAward) {
-        throw new Error('A award with the same name already exists.');
+        throw new mongoose.Error('A award with the same name already exists.');
       }
     }
 
     // Apply the update to a temporary document to avoid modifying the original document
-    const updatedFields = { ...docToUpdate.toObject(), ...this.getUpdate() };
+    const updatedFields = { ...awardToUpdate.toObject(), ...this.getUpdate() } as IAward;
 
     // Create a new document instance with the updated fields
-    const updatedDoc = new this.model(updatedFields);
+    const updatedDoc = new this.model(updatedFields) as mongoose.Document;
 
     // Validate the updated document against the schema
     await updatedDoc.validate();
 
     // If the name field has been modified, update all the awards in the Volunteer schema
-    if (this.getUpdate().name) {
+    if (updateFields.name) {
       const awardId = this.getQuery()["_id"];
       // Update the name field of all the awards in the Volunteer schema
       await Volunteer.updateMany(
@@ -63,19 +81,19 @@ awardSchema.pre('findOneAndUpdate', async function (next) {
       );
     }
   } catch (error) {
-    next(error);
+    next(error as mongoose.Error);
   }
   next();
 });
 
 // Specific to a volunteer, finds the awards that are upcoming within the given number of days
 // It also gets any awards that the volunteer has already achieved but not yet been given
-awardSchema.statics.autoFill = async function (startDate, breakDuration) {
+awardSchema.static('autoFill', async function (startDate: Date, breakDuration: number) {
 
-  const addUpcomingAwards = (fetchedAwards) => {
+  const addUpcomingAwards = (fetchedAwards: any) => {
     const serviceTimeInMonths = calculateServiceTimeInMonths(startDate, breakDuration)
-    let upcomingAwards = []
-    fetchedAwards.forEach(award => {
+    let upcomingAwards: any = []
+    fetchedAwards.forEach((award: any) => {
       if (award.requiredServiceLength <= serviceTimeInMonths) {
         let achievedDate = calculateAchievedDate(startDate, breakDuration, award.requiredServiceLength)
         upcomingAwards.push({
@@ -94,19 +112,19 @@ awardSchema.statics.autoFill = async function (startDate, breakDuration) {
   let upcomingAwards = addUpcomingAwards(fetchedAwards)
 
   return upcomingAwards
-}
+})
 
-const calculateServiceTimeInMonths = (startDate, breakDuration) => {
+const calculateServiceTimeInMonths = (startDate: any, breakDuration: any) => {
   let adjustedDate = moment().subtract(breakDuration, 'days')
   let temp = adjustedDate.diff(startDate, 'months')
   return temp
 }
 
-const calculateAchievedDate = (startDate, breakDuration, requiredServiceLength) => {
+const calculateAchievedDate = (startDate: any, breakDuration: any, requiredServiceLength: any) => {
   let start = moment(startDate)
   let addedDays = start.add(breakDuration, 'days')
   let addedLength = addedDays.add(requiredServiceLength, 'months')
   return addedLength
 }
 
-module.exports = mongoose.model("Award", awardSchema);
+export const Award = mongoose.model<IAward, AwardModel>("Award", awardSchema);

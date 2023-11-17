@@ -1,6 +1,6 @@
 const createHttpError = require('http-errors');
 const volunteerController = require('./volunteerController');
-const Award = require('../models/Award');
+const { Award } = require('../models/Award');
 
 const awardController = {};
 

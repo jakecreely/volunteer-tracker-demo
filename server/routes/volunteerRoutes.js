@@ -4,7 +4,7 @@ const mongoose = require('mongoose')
 
 const Training = require('../models/Training')
 const Volunteer = require('../models/Volunteer')
-const Award = require('../models/Award')
+const { Award } = require('../models/Award')
 const Document = require('../models/Document');
 const volunteerController = require('../controllers/volunteerController');
 const { HttpStatusCode } = require('axios');

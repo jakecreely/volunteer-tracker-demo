@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const mongoose = require('mongoose')
-const Award = require('../models/Award');
+const { Award } = require('../models/Award');
 const { HttpStatusCode } = require('axios');
 const { requiredScopes } = require('express-oauth2-jwt-bearer');
 const awardController = require('../controllers/awardController');
