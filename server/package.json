@@ -4,10 +4,10 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "jest --verbose --coverage",
-    "start:development": "NODE_ENV=development && tsc && nodemon ./dist/main.js",
+    "start:development": "NODE_ENV=development && tsc && ncp ./db/docker-compose.yml ./dist/db/docker-compose.yml && nodemon ./dist/main.js",
     "start:production": "NODE_ENV=production tsc && nodemon ./dist/main.js",
-    "start": "tsc && nodemon ./dist/main.js"
+    "start": "tsc && nodemon ./dist/main.js",
+    "test": "tsc && ncp ./db/docker-compose.yml ./dist/db/docker-compose.yml && jest"
   },
   "keywords": [],
   "author": "",
@@ -34,6 +34,7 @@
     "mongodb": "^4.17.1",
     "mongoose": "^8.0.0",
     "multer": "^1.4.5-lts.1",
+    "ncp": "^2.0.0",
     "node-cron": "^3.0.2",
     "node-schedule": "^2.1.1",
     "nodemailer": "^6.9.1",
@@ -54,6 +55,7 @@
     "@types/jest": "^29.5.8",
     "@types/node": "^20.9.0",
     "@types/portscanner": "^2.1.4",
+    "ts-jest": "^29.1.1",
     "ts-node": "^10.9.1",
     "ts-node-dev": "^2.0.0",
     "typescript": "^5.2.2"

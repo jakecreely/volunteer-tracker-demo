@@ -3,6 +3,7 @@ import { Server } from 'http';
 import cors from 'cors';
 import { auth } from 'express-oauth2-jwt-bearer';
 import { startBackup, startEmailTask } from './utils/schedule_scripts';
+import dotenv from 'dotenv';
 
 // Models
 require('./models/Training')
@@ -29,6 +30,12 @@ let connection: Server;
 export const setupServer = () => {
   return new Promise<Server>((resolve, reject) => {
     const app = express();
+    // Handle this so it is not a duplicate with startBackend
+    const env = process.env.NODE_ENV || 'development';
+    // Ignores if in production - .env file and local DB not needed
+    if (env !== 'production') {
+        dotenv.config({ path: `./.env.${env}` });
+    }
 
     app.use(cors());
     app.use(express.json());

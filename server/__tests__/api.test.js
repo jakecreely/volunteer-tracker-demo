@@ -1,20 +1,21 @@
 const axios = require('axios');
 const { setupServer, stopServer } = require('../server');
 const { beforeAll, afterAll, afterEach, describe, test, expect } = require('@jest/globals');
-const { dbSetup, stopDB, initTestDB, emptyTestDB } = require('../db/setup');
+const { dbSetup, stopDB, initTestDB, emptyTestDB, startDB, connectToDB } = require('../db/setup');
 const { randomAward, randomVolunteer, randomRole, randomTraining, randomDocument } = require('../utils/random');
 const { faker } = require('@faker-js/faker');
 const { ObjectId } = require('mongodb');
 const moment = require('moment');
 const Volunteer = require('../models/Volunteer');
-const Award = require('../models/Award');
+const { Award } = require('../models/Award');
 const Role = require('../models/Role');
 const Training = require('../models/Training');
 const Document = require('../models/Document');
-const e = require('express');
 
 beforeAll(async () => {
-    // await dbSetup()
+    jest.mock('express-oauth2-jwt-bearer');
+    await startDB()
+    await connectToDB("mongodb://127.0.0.1:27018/testDB")
     await initTestDB()
     await setupServer()
 }, 100000)
@@ -36,6 +37,7 @@ describe("Awards", () => {
             const randomAwards = new Array(numberOfAwards)
             for (let i = 0; i < numberOfAwards; i++) {
                 randomAwards[i] = randomAward()
+                console.log(randomAwards[i])
                 await axios.post(process.env.API_URL + '/awards', {
                     name: randomAwards[i].name,
                     requiredServiceLength: randomAwards[i].requiredServiceLength

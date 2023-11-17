@@ -3,7 +3,7 @@ import path from 'path';
 import portscanner from 'portscanner';
 import mongoose from 'mongoose';
 import Role from '../models/Role';
-import Award from '../models/Award';
+import { Award } from '../models/Award';
 import Volunteer from '../models/Volunteer';
 import Training from '../models/Training';
 import Document from '../models/Document';
@@ -13,6 +13,7 @@ import Document from '../models/Document';
  * @returns A Promise that resolves to a boolean indicating if the database is running.
  */
 const isDockerDBRunning = async (): Promise<boolean> => {
+    console.log('Checking if Docker Databases are running')
     return new Promise((resolve, reject) => {
         portscanner.checkPortStatus(27017, '127.0.0.1', (error, status) => {
             if (error) {
@@ -67,7 +68,6 @@ export const stopDB = async (): Promise<void> => {
  * @returns A promise that resolves when all collections have been created.
  */
 export const initTestDB = async (): Promise<void> => {
-    await startDB()
     await Role.createCollection()
     await Award.createCollection()
     await Volunteer.createCollection()
