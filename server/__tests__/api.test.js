@@ -11,9 +11,11 @@ const { Award } = require('../models/Award');
 const Role = require('../models/Role');
 const Training = require('../models/Training');
 const Document = require('../models/Document');
+const { loadEnv } = require('../utils/loadEnv');
 
 beforeAll(async () => {
     jest.mock('express-oauth2-jwt-bearer');
+    loadEnv()
     await startDB()
     await connectToDB("mongodb://127.0.0.1:27018/testDB")
     await initTestDB()

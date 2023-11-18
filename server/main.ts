@@ -1,6 +1,7 @@
 import dotenv from 'dotenv';
 import { setupServer } from "./server";
 import { connectToDB, startDB } from './db/setup';
+import { loadEnv } from './utils/loadEnv';
 
 /**
  * Starts the backend server by connecting to the database and setting up the server. /n
@@ -9,10 +10,9 @@ import { connectToDB, startDB } from './db/setup';
  */
 const startBackend = async (): Promise<void> => {
     try {
-        const env = process.env.NODE_ENV || 'development';
-        // Ignores if in production - .env file and local DB not needed
-        if (env !== 'production') {
-            dotenv.config({ path: `./.env.${env}` });
+        loadEnv()
+        
+        if (process.env.NODE_ENV !== 'production') {
             await startDB();  
         }
 
