@@ -1,5 +1,5 @@
 const createHttpError = require('http-errors');
-const Role = require('../models/Role');
+const { Role } = require('../models/Role');
 const volunteerController = require('./volunteerController');
 
 const roleController = {};
