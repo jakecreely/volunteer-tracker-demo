@@ -1,10 +1,10 @@
-import mongoose, { Schema, Model, Document } from "mongoose";
+import mongoose, { Schema, Model } from "mongoose";
 import moment from "moment";
 import { IVolunteerAward, Volunteer } from "./Volunteer";
 import { DuplicateKeyError } from '../utils/errors/DuplicateKeyError'
 import { ignoreCaseRegex } from "../utils/utils";
 
-interface IAward {
+export interface IAward {
   name: string,
   requiredServiceLength: number,
 }
@@ -25,7 +25,7 @@ const awardSchema = new Schema<IAward, AwardModel>({
   }
 });
 
-export type AwardDocument = IAward & Document;
+export type AwardDocument = IAward & mongoose.Document;
 
 awardSchema.index({ name: 1 }, { unique: true });
 
@@ -55,7 +55,7 @@ awardSchema.pre('findOneAndUpdate', async function (next) {
 
   if (updateFields.name && updateFields.name !== awardToUpdate.name) {
     const nameRegex = ignoreCaseRegex(updateFields.name);
-    const existingAward = await this.model.findOne({ name: { $regex: nameRegex } })
+    const existingAward = await this.model.findOne({ name: { $regex: nameRegex } }) as AwardDocument | null;
     if (existingAward) {
       return next(new DuplicateKeyError('A award with the same name already exists.'));
     }

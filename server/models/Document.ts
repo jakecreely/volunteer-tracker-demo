@@ -1,6 +1,7 @@
 import mongoose, { Schema } from "mongoose";
 import { Volunteer } from "./Volunteer";
 import { DuplicateKeyError } from "../utils/errors/DuplicateKeyError";
+import { ignoreCaseRegex } from "../utils/utils";
 
 export interface IDocument {
   name: string
@@ -13,13 +14,14 @@ const documentSchema = new Schema<IDocument>({
   }
 });
 
-export type DocumentDocument = mongoose.Document<unknown, {}, unknown> & {_id: mongoose.Types.ObjectId;}
+export type DocumentDocument = IDocument & mongoose.Document
 
 /**
  * Validates that the document name is unique before creating a new document.
  */
 documentSchema.pre('save', async function (next) {
-  const existingDocument = await this.model('Document').findOne({ name: { $regex: new RegExp(`^${this.name}$`, 'i') } });
+  const nameRegex = ignoreCaseRegex(this.name);
+  const existingDocument = await this.model('Document').findOne({ name: { $regex: nameRegex } });
   if (existingDocument) {
     return next(new DuplicateKeyError('A document with the same name already exists.'));
   }
@@ -37,8 +39,9 @@ documentSchema.pre('findOneAndUpdate', async function (next) {
 
   const updateFields = this.getUpdate() as { name?: string }; // Can be missing fields
 
-  if (updateFields.name !== documentToUpdate.name) {
-    const existingDocument = await this.model.findOne({ name: { $regex: new RegExp(`^${updateFields.name}$`, 'i') } }) as DocumentDocument | null;
+  if (updateFields.name && updateFields.name !== documentToUpdate.name) {
+    const nameRegex = ignoreCaseRegex(updateFields.name);
+    const existingDocument = await this.model.findOne({ name: { $regex: nameRegex } }) as DocumentDocument | null;
     if (existingDocument) {
       return next(new DuplicateKeyError('A document with the same name already exists.'));
     }
@@ -48,7 +51,7 @@ documentSchema.pre('findOneAndUpdate', async function (next) {
   const documentWithUpdates = { ...documentToUpdate.toObject(), ...this.getUpdate() } as IDocument;
 
   // Create a new document instance with the updated fields
-  const updatedDocumentDoc = new this.model(documentWithUpdates);
+  const updatedDocumentDoc = new this.model(documentWithUpdates) as DocumentDocument;
 
   // Validate the updated document against the schema
   await updatedDocumentDoc.validate();

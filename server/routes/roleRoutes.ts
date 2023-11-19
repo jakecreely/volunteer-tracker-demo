@@ -1,6 +1,6 @@
 import { Router, Request, Response } from 'express';
 import mongoose from 'mongoose';
-import { Role } from '../models/Role';
+import { IRole, Role } from '../models/Role';
 import { HttpStatusCode } from 'axios';
 import { requiredScopes } from 'express-oauth2-jwt-bearer';
 import roleController from '../controllers/roleController';
@@ -8,7 +8,7 @@ import { DuplicateKeyError } from '../utils/errors/DuplicateKeyError';
 
 const router = Router();
 
-router.get('/', requiredScopes('read:roles'), async (req, res) => {
+router.get('/', requiredScopes('read:roles'), async (req: Request, res: Response) => {
     try {
         const roles = await Role.find({}).sort({ name: 1 })
         res.status(HttpStatusCode.Ok).send(roles)
@@ -17,11 +17,10 @@ router.get('/', requiredScopes('read:roles'), async (req, res) => {
     }
 })
 
-router.post('/', requiredScopes('write:roles'), async (req, res) => {
+router.post('/', requiredScopes('write:roles'), async (req: Request<{}, {}, IRole>, res: Response) => {
     try {
-        const tempRole = new Role({
-            name: req.body.name,
-        })
+        const { name } = req.body
+        const tempRole = new Role({ name })
         const savedRole = await tempRole.save()
         res.status(HttpStatusCode.Created).send(savedRole)
     } catch (err) {
@@ -35,9 +34,9 @@ router.post('/', requiredScopes('write:roles'), async (req, res) => {
     }
 })
 
-router.get('/:id', requiredScopes('read:roles'), async (req: Request<{ id: string }>, res) => {
+router.get('/:id', requiredScopes('read:roles'), async (req: Request<{ id: string }>, res: Response) => {
     try {
-        const role = await Role.findOne({ _id: req.params['id'] })
+        const role = await Role.findOne({ _id: req.params.id })
         if (!role) {
             return res.status(HttpStatusCode.NotFound).send('No Role found with that ID')
         }
@@ -51,10 +50,10 @@ router.get('/:id', requiredScopes('read:roles'), async (req: Request<{ id: strin
     }
 })
 
-router.put('/:id', requiredScopes('write:roles'), async (req: Request<{ id: string }>, res) => {
+router.put('/:id', requiredScopes('write:roles'), async (req: Request<{ id: string }, {}, IRole>, res: Response) => {
     try {
-        await Role.findOneAndUpdate({ _id: req.params['id'] }, req.body)
-        const updatedRole = await Role.findOne({ _id: req.params['id'] })
+        await Role.findOneAndUpdate({ _id: req.params.id }, req.body)
+        const updatedRole = await Role.findOne({ _id: req.params.id })
         res.status(HttpStatusCode.Ok).send(updatedRole)
     } catch (err) {
         if (err instanceof mongoose.Error.ValidationError) { // Not being reached - findOneAndUpdate doesn't trigger validation
@@ -71,9 +70,9 @@ router.put('/:id', requiredScopes('write:roles'), async (req: Request<{ id: stri
     }
 })
 
-router.delete('/:id', requiredScopes('delete:roles'), async (req: Request<{ id: string }>, res) => {
+router.delete('/:id', requiredScopes('delete:roles'), async (req: Request<{ id: string }>, res: Response) => {
     try {
-        const deletedRole = await Role.findOneAndDelete({ _id: req.params['id'] })
+        const deletedRole = await Role.findOneAndDelete({ _id: req.params.id })
         if (!deletedRole) {
             return res.status(HttpStatusCode.NotFound).send({ message: 'No Role found with that ID' })
         }
@@ -87,7 +86,7 @@ router.delete('/:id', requiredScopes('delete:roles'), async (req: Request<{ id: 
     }
 })
 
-router.get('/:id/volunteer-usage', requiredScopes('read:roles'), async (req: Request<{ id: string }>, res) => {
+router.get('/:id/volunteer-usage', requiredScopes('read:roles'), async (req: Request<{ id: string }>, res: Response) => {
     try {
         const rolesWithUsage = await roleController.getVolunteersUsage(req.params.id)
         res.status(HttpStatusCode.Ok).send(rolesWithUsage)

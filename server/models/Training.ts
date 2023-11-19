@@ -1,6 +1,8 @@
 import mongoose, { Schema } from "mongoose";
 import { Volunteer } from "./Volunteer";
 import { DuplicateKeyError } from "../utils/errors/DuplicateKeyError";
+import { ignoreCaseRegex } from "../utils/utils";
+import { RoleDocument } from "./Role";
 
 export interface IExcludedRole {
   roleId: mongoose.Types.ObjectId,
@@ -40,10 +42,11 @@ const trainingSchema = new Schema<ITraining>({
   },
 });
 
-export type TrainingDocument = (mongoose.Document<unknown, {}, ITraining> & ITraining & { _id: mongoose.Types.ObjectId; }) | null;
+export type TrainingDocument = ITraining & mongoose.Document;
 
 trainingSchema.pre('save', async function (next) {
-  const existingTraining = await this.model('Training').findOne({ name: { $regex: new RegExp(`^${this.name}$`, 'i') } });
+  const nameRegex = ignoreCaseRegex(this.name);
+  const existingTraining = await this.model('Training').findOne({ name: { $regex: nameRegex } });
   if (existingTraining) {
     return next(new DuplicateKeyError('Training with the same name already exists.'));
   }
@@ -51,15 +54,16 @@ trainingSchema.pre('save', async function (next) {
 });
 
 trainingSchema.pre('findOneAndUpdate', async function (next) {
-  const trainingToUpdate = await this.model.findOne(this.getQuery()) as TrainingDocument;
+  const trainingToUpdate = await this.model.findOne(this.getQuery()) as TrainingDocument | null;
   if (!trainingToUpdate) {
     return next(new mongoose.Error.DocumentNotFoundError('No document found with that ID'));
   }
 
   const updateFields = this.getUpdate() as { name?: string, renewalFreqnecy?: string, excludedRoles?: IExcludedRole[] }; // Can be missing fields
 
-  if (updateFields.name !== updateFields.name) {
-    const existingTraining = await this.model.findOne({ name: { $regex: new RegExp(`^${updateFields.name}$`, 'i') } }) as TrainingDocument;
+  if (updateFields.name && updateFields.name !== updateFields.name) {
+    const nameRegex = ignoreCaseRegex(updateFields.name);
+    const existingTraining = await this.model.findOne({ name: { $regex: nameRegex } }) as TrainingDocument;
     if (existingTraining) {
       return next(new DuplicateKeyError('Training with the same name already exists.'));
     }
@@ -72,12 +76,11 @@ trainingSchema.pre('findOneAndUpdate', async function (next) {
   const updatedRoleDoc = new this.model(trainingWithUpdates) as TrainingDocument;
 
   // Validate the updated document against the schema
-  await updatedRoleDoc?.validate();
+  await updatedRoleDoc.validate();
 
   // If the name field has been modified, update all the awards in the Volunteer schema
   if (updateFields.name) {
     const trainingId = this.getQuery()["_id"];
-    // Update the name field of all the awards in the Volunteer schema
     await Volunteer.updateMany(
       { 'training.trainingId': trainingId },
       { $set: { 'training.$.name': trainingWithUpdates.name } }
@@ -87,7 +90,7 @@ trainingSchema.pre('findOneAndUpdate', async function (next) {
   if (updateFields.excludedRoles) {
     // Check that the roleIds are valid
     const roleIds = updateFields.excludedRoles.map(role => role.roleId);
-    const roles = await mongoose.model('Role').find({ _id: { $in: roleIds } });
+    const roles = await mongoose.model('Role').find({ _id: { $in: roleIds } }) as RoleDocument[];
     if (roles.length !== roleIds.length) {
       return next(new mongoose.Error('Invalid role ID(s) provided'));
     }

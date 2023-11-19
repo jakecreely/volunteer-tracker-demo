@@ -1,5 +1,5 @@
 import mongoose from 'mongoose';
-import { Award } from '../models/Award';
+import { Award, IAward } from '../models/Award';
 import { HttpStatusCode } from 'axios';
 import { requiredScopes } from 'express-oauth2-jwt-bearer';
 import awardController from '../controllers/awardController';
@@ -7,11 +7,6 @@ import { DuplicateKeyError } from '../utils/errors/DuplicateKeyError';
 import { Request, Router, Response } from 'express';
 
 const router = Router();
-
-type AwardBody = {
-    name: string,
-    requiredServiceLength: number
-}
 
 type AutoFillParams = {
     startDate: string,
@@ -27,7 +22,7 @@ router.get('/', requiredScopes('read:awards'), async (req: Request, res: Respons
     }
 })
 
-router.post('/', requiredScopes('write:awards'), async (req: Request<{}, {}, AwardBody>, res: Response) => {
+router.post('/', requiredScopes('write:awards'), async (req: Request<{}, {}, IAward>, res: Response) => {
     try {
         const { name, requiredServiceLength } = req.body
         const tempAward = new Award({ name, requiredServiceLength })
@@ -60,7 +55,7 @@ router.get('/:id', requiredScopes('read:awards'), async (req: Request<{ id: stri
     }
 })
 
-router.put('/:id', requiredScopes('write:awards'), async (req: Request<{ id: string }, {}, AwardBody>, res: Response) => {
+router.put('/:id', requiredScopes('write:awards'), async (req: Request<{ id: string }, {}, IAward>, res: Response) => {
     try {
         await Award.findOneAndUpdate({ _id: req.params.id }, req.body)
         const updatedAward = await Award.findOne({ _id: req.params.id })
@@ -108,7 +103,7 @@ router.get('/auto-fill/:startDate&:breakDuration', requiredScopes('generate:awar
     }
 })
 
-router.get('/:id/volunteer-usage', requiredScopes('read:awards'), async (req: Request<{ id: string }>, res) => {
+router.get('/:id/volunteer-usage', requiredScopes('read:awards'), async (req: Request<{ id: string }>, res: Response) => {
     try {
         const awardsWithUsage = await awardController.getVolunteersUsage(req.params.id)
         res.status(HttpStatusCode.Ok).send(awardsWithUsage)

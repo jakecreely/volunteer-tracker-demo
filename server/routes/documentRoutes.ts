@@ -1,6 +1,6 @@
 import mongoose from 'mongoose';
-import { Router, Request } from 'express';
-import { Document, DocumentDocument } from '../models/Document';
+import { Router, Request, Response } from 'express';
+import { Document, IDocument } from '../models/Document';
 import { HttpStatusCode } from 'axios';
 import { requiredScopes } from 'express-oauth2-jwt-bearer';
 import documentController from '../controllers/documentController';
@@ -8,20 +8,19 @@ import { DuplicateKeyError } from '../utils/errors/DuplicateKeyError';
 
 const router = Router();
 
-router.get('/', requiredScopes('read:documents'), async (req, res) => {
+router.get('/', requiredScopes('read:documents'), async (req: Request, res: Response) => {
     try {
-        const documents = await Document.find({}).sort({ name: 1 }) as DocumentDocument[]
+        const documents = await Document.find({}).sort({ name: 1 })
         res.status(HttpStatusCode.Ok).send(documents)
     } catch (err) {
         res.status(HttpStatusCode.InternalServerError).send((err as Error).message)
     }
 })
 
-router.post('/', requiredScopes('write:documents'), async (req, res) => {
+router.post('/', requiredScopes('write:documents'), async (req: Request<{}, {}, IDocument>, res: Response) => {
     try {
-        const tempDocument = new Document({
-            name: req.body.name,
-        })
+        const { name } = req.body
+        const tempDocument = new Document({ name })
         const savedDocument = await tempDocument.save()
         res.status(HttpStatusCode.Created).send(savedDocument)
     } catch (err) {
@@ -35,9 +34,9 @@ router.post('/', requiredScopes('write:documents'), async (req, res) => {
     }
 })
 
-router.get('/:id', requiredScopes('read:documents'), async (req: Request<{id: string}>, res) => {
+router.get('/:id', requiredScopes('read:documents'), async (req: Request<{ id: string }>, res: Response) => {
     try {
-        const document = await Document.findOne({ _id: req.params['id'] })
+        const document = await Document.findOne({ _id: req.params.id })
         if (!document) {
             return res.status(HttpStatusCode.NotFound).send('No Document found with that ID')
         }
@@ -51,10 +50,10 @@ router.get('/:id', requiredScopes('read:documents'), async (req: Request<{id: st
     }
 })
 
-router.put('/:id', requiredScopes('write:documents'), async (req: Request<{id: string}>, res) => {
+router.put('/:id', requiredScopes('write:documents'), async (req: Request<{ id: string }, {}, IDocument>, res: Response) => {
     try {
-        await Document.findOneAndUpdate({ _id: req.params['id'] }, req.body)
-        const updatedDocument = await Document.findOne({ _id: req.params['id'] })
+        await Document.findOneAndUpdate({ _id: req.params.id }, req.body)
+        const updatedDocument = await Document.findOne({ _id: req.params.id })
         res.status(HttpStatusCode.Ok).send(updatedDocument)
     } catch (err) {
         if (err instanceof mongoose.Error.ValidationError) { // Not being reached - findOneAndUpdate doesn't trigger validation
@@ -71,9 +70,9 @@ router.put('/:id', requiredScopes('write:documents'), async (req: Request<{id: s
     }
 })
 
-router.delete('/:id', requiredScopes('delete:documents'), async (req: Request<{id: string}>, res) => {
+router.delete('/:id', requiredScopes('delete:documents'), async (req: Request<{ id: string }>, res: Response) => {
     try {
-        const deletedDocument = await Document.findOneAndDelete({ _id: req.params['id'] })
+        const deletedDocument = await Document.findOneAndDelete({ _id: req.params.id })
         if (!deletedDocument) {
             return res.status(HttpStatusCode.NotFound).send('No Document found with that ID')
         }
@@ -87,7 +86,7 @@ router.delete('/:id', requiredScopes('delete:documents'), async (req: Request<{i
     }
 })
 
-router.get('/:id/volunteer-usage', requiredScopes('read:documents'), async (req: Request<{id: string}>, res) => {
+router.get('/:id/volunteer-usage', requiredScopes('read:documents'), async (req: Request<{ id: string }>, res: Response) => {
     try {
         const documentWithUsage = await documentController.getVolunteersUsage(req.params.id)
         res.status(HttpStatusCode.Ok).send(documentWithUsage)

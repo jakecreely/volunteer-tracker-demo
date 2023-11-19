@@ -1,6 +1,6 @@
 import { Router, Request, Response } from 'express';
 import mongoose from 'mongoose';
-import { IExcludedRole, Training } from '../models/Training';
+import { ITraining, Training } from '../models/Training';
 import { HttpStatusCode } from 'axios';
 import { requiredScopes } from 'express-oauth2-jwt-bearer';
 import trainingController from '../controllers/trainingController';
@@ -8,7 +8,7 @@ import { DuplicateKeyError } from '../utils/errors/DuplicateKeyError';
 
 const router = Router();
 
-router.get('/', requiredScopes('read:training'), async (req, res) => {
+router.get('/', requiredScopes('read:training'), async (req: Request, res: Response) => {
     try {
         const training = await Training.find({}).sort({ renewalFrequency: 1 })
         res.status(HttpStatusCode.Ok).send(training)
@@ -17,12 +17,13 @@ router.get('/', requiredScopes('read:training'), async (req, res) => {
     }
 })
 
-router.post('/', requiredScopes('write:training'), async (req, res) => {
+router.post('/', requiredScopes('write:training'), async (req: Request<{}, {}, ITraining>, res: Response) => {
     try {
-        const excludedArr = (req.body.excludedRoles ? req.body.excludedRoles : []) as IExcludedRole[]
+        const { name, renewalFrequency } = req.body
+        const excludedArr = (req.body.excludedRoles ? req.body.excludedRoles : [])
         const tempTraining = new Training({
-            name: req.body.name,
-            renewalFrequency: req.body.renewalFrequency,
+            name: name,
+            renewalFrequency: renewalFrequency,
             excludedRoles: excludedArr
         })
         const savedTraining = await tempTraining.save()
@@ -38,9 +39,9 @@ router.post('/', requiredScopes('write:training'), async (req, res) => {
     }
 })
 
-router.get('/:id', requiredScopes('read:training'), async (req: Request<{ id: string }>, res) => {
+router.get('/:id', requiredScopes('read:training'), async (req: Request<{ id: string }>, res: Response) => {
     try {
-        const training = await Training.findOne({ _id: req.params['id'] })
+        const training = await Training.findOne({ _id: req.params.id })
         if (!training) {
             return res.status(HttpStatusCode.NotFound).send('No Training found with that ID')
         }
@@ -54,10 +55,10 @@ router.get('/:id', requiredScopes('read:training'), async (req: Request<{ id: st
     }
 })
 
-router.put('/:id', requiredScopes('write:training'), async (req: Request<{ id: string }>, res) => {
+router.put('/:id', requiredScopes('write:training'), async (req: Request<{ id: string }, {}, ITraining>, res: Response) => {
     try {
-        await Training.findOneAndUpdate({ _id: req.params['id'] }, req.body)
-        const updatedTraining = await Training.findOne({ _id: req.params['id'] })
+        await Training.findOneAndUpdate({ _id: req.params.id }, req.body)
+        const updatedTraining = await Training.findOne({ _id: req.params.id })
         res.status(HttpStatusCode.Ok).send(updatedTraining)
     } catch (err) {
         if (err instanceof mongoose.Error.ValidationError) { // Not being reached - findOneAndUpdate doesn't trigger validation
@@ -74,9 +75,9 @@ router.put('/:id', requiredScopes('write:training'), async (req: Request<{ id: s
     }
 })
 
-router.delete('/:id', requiredScopes('delete:training'), async (req: Request<{ id: string }>, res) => {
+router.delete('/:id', requiredScopes('delete:training'), async (req: Request<{ id: string }>, res: Response) => {
     try {
-        const deletedTraining = await Training.findOneAndDelete({ _id: req.params['id'] })
+        const deletedTraining = await Training.findOneAndDelete({ _id: req.params.id })
         if (!deletedTraining) {
             return res.status(HttpStatusCode.NotFound).send('No Training found with that ID')
         }
@@ -90,7 +91,7 @@ router.delete('/:id', requiredScopes('delete:training'), async (req: Request<{ i
     }
 })
 
-router.get('/:id/volunteer-usage', requiredScopes('read:training'), async (req: Request<{ id: string }>, res) => {
+router.get('/:id/volunteer-usage', requiredScopes('read:training'), async (req: Request<{ id: string }>, res: Response) => {
     try {
         const trainingsWithUsage = await trainingController.getVolunteersUsage(req.params.id)
         res.status(HttpStatusCode.Ok).send(trainingsWithUsage)

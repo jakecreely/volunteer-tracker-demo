@@ -1,6 +1,6 @@
 import mongoose, { Schema } from "mongoose";
 
-interface IEmail {
+export interface IEmail {
   name: string,
   emailAddress: string,
   frequency: number,
@@ -39,5 +39,7 @@ const emailSchema = new Schema<IEmail>({
     default: true
   }
 });
+
+export type EmailDocument = IEmail & mongoose.Document;
 
 export const Email = mongoose.model<IEmail>("Email", emailSchema);

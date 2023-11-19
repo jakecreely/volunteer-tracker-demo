@@ -1,14 +1,14 @@
-import { Router, Request, Response} from 'express';
+import { Router, Request, Response } from 'express';
 import mongoose from 'mongoose';
 import { HttpStatusCode } from 'axios';
 import { requiredScopes } from 'express-oauth2-jwt-bearer';
-import { Email } from '../models/Email';
+import { Email, IEmail } from '../models/Email';
 import mailingListController from '../controllers/mailingListController';
 import { DuplicateKeyError } from '../utils/errors/DuplicateKeyError';
 
 const router = Router();
 
-router.get('/', requiredScopes('read:mailing-list'), async (req, res) => {
+router.get('/', requiredScopes('read:mailing-list'), async (req: Request, res: Response) => {
     try {
         const mailingList = await mailingListController.findAll()
         res.status(HttpStatusCode.Ok).send(mailingList)
@@ -17,15 +17,10 @@ router.get('/', requiredScopes('read:mailing-list'), async (req, res) => {
     }
 })
 
-router.post('/', requiredScopes('write:mailing-list'), async (req, res) => {
+router.post('/', requiredScopes('write:mailing-list'), async (req: Request<{}, {}, IEmail>, res: Response) => {
     try {
-        const tempEmail = new Email({
-            name: req.body.name,
-            emailAddress: req.body.emailAddress,
-            frequency: req.body.frequency,
-            upcomingDays: req.body.upcomingDays,
-            subscribed: req.body.subscribed
-        })
+        const { name, emailAddress, frequency, upcomingDays, subscribed } = req.body
+        const tempEmail = new Email({ name, emailAddress, frequency, upcomingDays, subscribed })
         const savedEmail = await tempEmail.save()
         res.status(HttpStatusCode.Created).send(savedEmail)
     } catch (err) {
@@ -39,9 +34,9 @@ router.post('/', requiredScopes('write:mailing-list'), async (req, res) => {
     }
 })
 
-router.get('/:id', requiredScopes('read:mailing-list'), async (req: Request<{id: string}>, res) => {
+router.get('/:id', requiredScopes('read:mailing-list'), async (req: Request<{ id: string }>, res: Response) => {
     try {
-        const fetchedEmail = await Email.findOne({ _id: req.params['id'] })
+        const fetchedEmail = await Email.findOne({ _id: req.params.id })
         if (!fetchedEmail) {
             return res.status(HttpStatusCode.NotFound).send('No Person in Mailing List with that ID')
         }
@@ -55,10 +50,10 @@ router.get('/:id', requiredScopes('read:mailing-list'), async (req: Request<{id:
     }
 })
 
-router.put('/:id', requiredScopes('write:mailing-list'), async (req: Request<{id: string}>, res) => {
+router.put('/:id', requiredScopes('write:mailing-list'), async (req: Request<{ id: string }, {}, IEmail>, res: Response) => {
     try {
-        await Email.findOneAndUpdate({ _id: req.params['id'] }, req.body)
-        const updatedEmail = await Email.findOne({ _id: req.params['id'] })
+        await Email.findOneAndUpdate({ _id: req.params.id }, req.body)
+        const updatedEmail = await Email.findOne({ _id: req.params.id })
         res.status(HttpStatusCode.Ok).send(updatedEmail)
     } catch (err) {
         if (err instanceof mongoose.Error.ValidationError) { // Not being reached - findOneAndUpdate doesn't trigger validation
@@ -75,9 +70,9 @@ router.put('/:id', requiredScopes('write:mailing-list'), async (req: Request<{id
     }
 })
 
-router.delete('/:id', requiredScopes('delete:mailing-list'), async (req: Request<{id: string}>, res) => {
+router.delete('/:id', requiredScopes('delete:mailing-list'), async (req: Request<{ id: string }>, res: Response) => {
     try {
-        const deletedEmail = await Email.findOneAndDelete({ _id: req.params['id'] })
+        const deletedEmail = await Email.findOneAndDelete({ _id: req.params.id })
         if (!deletedEmail) {
             return res.status(HttpStatusCode.NotFound).send('No Person on Mailing List found with that ID')
         }
