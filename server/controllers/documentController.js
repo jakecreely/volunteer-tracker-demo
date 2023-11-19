@@ -1,6 +1,6 @@
 const createHttpError = require('http-errors');
 const volunteerController = require('./volunteerController');
-const Document = require('../models/Document');
+const { Document } = require('../models/Document');
 
 const documentController = {};
 
