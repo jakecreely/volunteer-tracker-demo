@@ -1,11 +1,11 @@
 const axios = require('axios');
 const moment = require('moment');
-const Volunteer = require('../models/Volunteer');
+const { Volunteer } = require('../models/Volunteer');
 const createHttpError = require('http-errors');
-const Training = require('../models/Training');
-const Document = require('../models/Document');
+const { Training } = require('../models/Training');
+const { Document } = require('../models/Document');
 const { Award } = require('../models/Award');
-const Role = require('../models/Role');
+const { Role } = require('../models/Role');
 
 const volunteerController = {};
 
