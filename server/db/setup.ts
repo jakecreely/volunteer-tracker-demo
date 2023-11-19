@@ -2,11 +2,11 @@ import dockerCompose from 'docker-compose';
 import path from 'path';
 import portscanner from 'portscanner';
 import mongoose from 'mongoose';
-import Role from '../models/Role';
+import { Role } from '../models/Role';
 import { Award } from '../models/Award';
-import Volunteer from '../models/Volunteer';
-import Training from '../models/Training';
-import Document from '../models/Document';
+import { Volunteer } from '../models/Volunteer';
+import { Training } from '../models/Training';
+import { Document } from '../models/Document';
 
 /**
  * Checks if the Docker database is running.
