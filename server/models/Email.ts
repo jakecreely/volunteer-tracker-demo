@@ -1,6 +1,15 @@
-const mongoose = require("mongoose");
+import mongoose, { Schema } from "mongoose";
 
-const emailSchema = new mongoose.Schema({
+interface IEmail {
+  name: string,
+  emailAddress: string,
+  frequency: number,
+  upcomingDays: number,
+  lastSent: Date,
+  subscribed: boolean
+}
+
+const emailSchema = new Schema<IEmail>({
   name: {
     type: String,
     required: true
@@ -31,4 +40,4 @@ const emailSchema = new mongoose.Schema({
   }
 });
 
-module.exports = mongoose.model("Email", emailSchema);
+export const Email = mongoose.model<IEmail>("Email", emailSchema);
