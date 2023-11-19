@@ -15,7 +15,7 @@ require('./models/Email')
 // Routes 
 import volunteerRoutes from './routes/volunteerRoutes';
 import trainingRoutes from './routes/trainingRoutes';
-import rewardRoutes from './routes/awardRoutes';
+import awardRoutes from './routes/awardRoutes';
 import roleRoutes from './routes/roleRoutes';
 import documentRoutes from './routes/documentRoutes';
 import mailingListRoutes from './routes/mailingListRoutes';
@@ -49,7 +49,7 @@ export const setupServer = () => {
 
     app.use('/volunteers', volunteerRoutes);
     app.use('/training', trainingRoutes);
-    app.use('/awards', rewardRoutes);
+    app.use('/awards', awardRoutes);
     app.use('/roles', roleRoutes);
     app.use('/documents', documentRoutes);
     app.use('/mailing-list', mailingListRoutes);

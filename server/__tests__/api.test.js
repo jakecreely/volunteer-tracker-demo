@@ -6,11 +6,11 @@ const { randomAward, randomVolunteer, randomRole, randomTraining, randomDocument
 const { faker } = require('@faker-js/faker');
 const { ObjectId } = require('mongodb');
 const moment = require('moment');
-const Volunteer = require('../models/Volunteer');
+const { Volunteer } = require('../models/Volunteer');
 const { Award } = require('../models/Award');
-const Role = require('../models/Role');
-const Training = require('../models/Training');
-const Document = require('../models/Document');
+const { Role } = require('../models/Role');
+const { Training } = require('../models/Training');
+const { Document } = require('../models/Document');
 const { loadEnv } = require('../utils/loadEnv');
 
 beforeAll(async () => {
@@ -39,7 +39,6 @@ describe("Awards", () => {
             const randomAwards = new Array(numberOfAwards)
             for (let i = 0; i < numberOfAwards; i++) {
                 randomAwards[i] = randomAward()
-                console.log(randomAwards[i])
                 await axios.post(process.env.API_URL + '/awards', {
                     name: randomAwards[i].name,
                     requiredServiceLength: randomAwards[i].requiredServiceLength
@@ -3540,7 +3539,6 @@ describe("Volunteers", () => {
                 expect(response.data[i].name).toBe(randomVolunteers[i].name)
                 expect(response.data[i].training.length).toBe(numberOfTraining)
                 for (let j = 0; j < randomVolunteers[i].training.length; j++) {
-                    console.log(response.data[i].training[j])
                     expect(response.data[i].training[j].name).toBe(randomVolunteers[i].training[j].name)
                     expect(response.data[i].training[j].needsRetraining).toBe(true)
                 }
