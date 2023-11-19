@@ -3,7 +3,7 @@ import { Server } from 'http';
 import cors from 'cors';
 import { auth } from 'express-oauth2-jwt-bearer';
 import { startBackup, startEmailTask } from './utils/schedule_scripts';
-import { loadEnv} from './utils/loadEnv'
+
 // Models
 require('./models/Training')
 require('./models/Volunteer')
