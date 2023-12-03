@@ -3,7 +3,7 @@ import mongoose from 'mongoose';
 import { IRole, Role } from '../models/Role';
 import { HttpStatusCode } from 'axios';
 import { requiredScopes } from 'express-oauth2-jwt-bearer';
-import roleController from '../controllers/roleController';
+import { roleController } from '../controllers/roleController';
 import { DuplicateKeyError } from '../utils/errors/DuplicateKeyError';
 
 const router = Router();

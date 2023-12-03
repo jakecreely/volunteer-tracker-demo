@@ -3,7 +3,7 @@ import mongoose from 'mongoose';
 import { HttpStatusCode } from 'axios';
 import { requiredScopes } from 'express-oauth2-jwt-bearer';
 import { Email, IEmail } from '../models/Email';
-import mailingListController from '../controllers/mailingListController';
+import { mailingListController } from '../controllers/mailingListController';
 import { DuplicateKeyError } from '../utils/errors/DuplicateKeyError';
 
 const router = Router();

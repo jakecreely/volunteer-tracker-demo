@@ -2,7 +2,7 @@ import mongoose from 'mongoose';
 import { Award, IAward } from '../models/Award';
 import { HttpStatusCode } from 'axios';
 import { requiredScopes } from 'express-oauth2-jwt-bearer';
-import awardController from '../controllers/awardController';
+import { awardController } from '../controllers/awardController';
 import { DuplicateKeyError } from '../utils/errors/DuplicateKeyError';
 import { Request, Router, Response } from 'express';
 

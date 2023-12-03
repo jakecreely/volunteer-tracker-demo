@@ -1,15 +1,76 @@
-const axios = require('axios');
-const moment = require('moment');
-const { Volunteer } = require('../models/Volunteer');
-const createHttpError = require('http-errors');
-const { Training } = require('../models/Training');
-const { Document } = require('../models/Document');
-const { Award } = require('../models/Award');
-const { Role } = require('../models/Role');
+import moment from 'moment';
+import { IVolunteer, IVolunteerAward, IVolunteerDocument, MissingTrainingResponse, OverdueTrainingResponse, Volunteer } from '../models/Volunteer';
+import createHttpError from 'http-errors';
+import { Training } from '../models/Training';
+import { Document, DocumentDocument } from '../models/Document';
+import { Award } from '../models/Award';
+import { Role } from '../models/Role';
+import mongoose from 'mongoose';
 
-const volunteerController = {};
+type UpcomingTrainingResponse = {
+    volunteer: {
+        _id: mongoose.Types.ObjectId;
+        name: string;
+        isArchived: boolean;
+    };
+    missingTraining: MissingTrainingResponse[];
+    overdueTraining: OverdueTrainingResponse[];
+}
 
-volunteerController.findAll = async function () {
+type OutstandingDocumentsResponse = {
+    volunteer: {
+        _id: mongoose.Types.ObjectId;
+        name: string;
+        isArchived: boolean;
+    };
+    outstandingDocuments: IVolunteerDocument[];
+    missingDocuments: DocumentDocument[];
+}
+
+type UpcomingAwardsResponse = {
+    volunteer: {
+        _id: mongoose.Types.ObjectId;
+        name: string;
+        isArchived: boolean;
+    };
+    upcomingAwards: IVolunteerAward[];
+    awardsNotGiven: IVolunteerAward[];
+}
+
+type UpcomingBirthdayResponse = {
+    _id: mongoose.Types.ObjectId;
+    name: string;
+    birthday: Date;
+    daysUntilBirthday: number;
+}
+
+type CreateVolunteerFromDataResponse = {
+    volunteer: IVolunteer;
+    errors: {
+        message: string;
+        type: string;
+        field: string;
+    }[];
+}
+
+type ImportVolunteersResponse = {
+    volunteersFromData: CreateVolunteerFromDataResponse[];
+    canImport: boolean;
+}
+
+type VolunteerControllerType = {
+    findAll: () => Promise<IVolunteer[]>;
+    findUpcomingTraining: (daysThreshold: number) => Promise<UpcomingTrainingResponse[]>;
+    findUpcomingTrainingForVolunteer: (volunteerId: mongoose.Types.ObjectId, daysThreshold: number) => Promise<UpcomingTrainingResponse>;
+    findUpcomingBirthdays: (daysThreshold: number) => Promise<UpcomingBirthdayResponse[]>;
+    findOutstandingDocuments: () => Promise<OutstandingDocumentsResponse[]>;
+    findUpcomingAwards: (daysThreshold: number) => Promise<UpcomingAwardsResponse[]>;
+    findUpcomingAwardsForVolunteer: (volunteerId: mongoose.Types.ObjectId, daysThreshold: number) => Promise<UpcomingAwardsResponse>;
+    updateOverdueTraining: () => Promise<IVolunteer[]>;
+    importVolunteers: (csvFile: string[][]) => Promise<ImportVolunteersResponse>;
+}
+
+const findAll = async function (): Promise<IVolunteer[]> {
     try {
         let volunteers = await Volunteer.find({}).sort({ name: 1 }).exec();
         return volunteers;
@@ -18,7 +79,7 @@ volunteerController.findAll = async function () {
     }
 };
 
-volunteerController.findUpcomingTraining = async function (daysThreshold) {
+const findUpcomingTraining = async function (daysThreshold: number): Promise<UpcomingTrainingResponse[]> {
     try {
         if (daysThreshold < 0) {
             throw createHttpError(400, "daysThreshold must be greater than or equal to 0")
@@ -33,8 +94,8 @@ volunteerController.findUpcomingTraining = async function (daysThreshold) {
         const volunteers = await Volunteer.find({}).exec();
 
         const volunteerTrainingData = await Promise.all(volunteers.map(async (volunteer) => {
-            let missingTraining = await volunteer.findMissingTraining(fetchedTraining);
-            let overdueTraining = await volunteer.findOverdueTraining(fetchedTraining, daysThreshold);
+            const missingTraining = await volunteer.findMissingTraining(fetchedTraining);
+            const overdueTraining = await volunteer.findOverdueTraining(fetchedTraining, daysThreshold);
             return {
                 volunteer: {
                     _id: volunteer._id,
@@ -52,7 +113,7 @@ volunteerController.findUpcomingTraining = async function (daysThreshold) {
     }
 };
 
-volunteerController.findUpcomingTrainingForVolunteer = async function (volunteerId, daysThreshold) {
+const findUpcomingTrainingForVolunteer = async function (volunteerId: mongoose.Types.ObjectId, daysThreshold: number): Promise<UpcomingTrainingResponse> {
     try {
         if (daysThreshold < 0) {
             throw createHttpError(400, "daysThreshold must be greater than or equal to 0")
@@ -70,8 +131,8 @@ volunteerController.findUpcomingTrainingForVolunteer = async function (volunteer
             throw createHttpError(404, "Volunteer Not Found For Finding Upcoming Training");
         }
 
-        let missingTraining = await volunteer.findMissingTraining(fetchedTraining);
-        let overdueTraining = await volunteer.findOverdueTraining(fetchedTraining, daysThreshold);
+        const missingTraining = await volunteer.findMissingTraining(fetchedTraining);
+        const overdueTraining = await volunteer.findOverdueTraining(fetchedTraining, daysThreshold);
 
         return {
             volunteer: {
@@ -87,7 +148,7 @@ volunteerController.findUpcomingTrainingForVolunteer = async function (volunteer
     }
 };
 
-volunteerController.findUpcomingBirthdays = async function (daysThreshold) {
+const findUpcomingBirthdays = async function (daysThreshold: number): Promise<UpcomingBirthdayResponse[]> {
     try {
         if (daysThreshold < 0) {
             throw createHttpError(400, "daysThreshold must be greater than or equal to 0")
@@ -96,9 +157,9 @@ volunteerController.findUpcomingBirthdays = async function (daysThreshold) {
         const today = moment()
         const upcoming = moment().add(daysThreshold, 'days')
 
-        let volunteers = await Volunteer.find({}).select('_id name birthday').exec()
+        const volunteers = await Volunteer.find({}).select('_id name birthday').exec()
 
-        let upcomingBirthdays = volunteers.filter(volunteer => {
+        const upcomingBirthdays = volunteers.filter(volunteer => {
             const birthday = moment(volunteer.birthday).set('year', today.year())
 
             // True if birthday is in the same years and is between today and upcoming
@@ -114,26 +175,31 @@ volunteerController.findUpcomingBirthdays = async function (daysThreshold) {
         });
 
         // Calculate days remaining until each birthday
-        upcomingBirthdays.forEach(volunteer => {
+        const upcomigBirthdaysWithDasy = upcomingBirthdays.map(volunteer => {
             const birthday = moment(volunteer.birthday).set('year', today.year());
 
             if (upcoming.year() > today.year() && !birthday.isBetween(today, upcoming, null, '[]')) {
                 birthday.set('year', today.year() + 1);
             }
 
-            volunteer.daysUntilBirthday = birthday.diff(today, 'days');
-        });
+            const daysUntilBirthday = birthday.diff(today, 'days');
+
+            return {
+                ...volunteer.toObject(),
+                daysUntilBirthday
+            }
+        })
 
         // Sort upcoming birthdays by days remaining
-        upcomingBirthdays.sort((a, b) => a.daysUntilBirthday - b.daysUntilBirthday);
+        upcomigBirthdaysWithDasy.sort((a, b) => a.daysUntilBirthday - b.daysUntilBirthday);
 
-        return upcomingBirthdays
+        return upcomigBirthdaysWithDasy
     } catch (err) {
         throw err;
     }
 }
 
-volunteerController.findOutstandingDocuments = async function () {
+const findOutstandingDocuments = async function (): Promise<OutstandingDocumentsResponse[]> {
     try {
         const fetchedDocuments = await Document.find({}).exec()
 
@@ -141,15 +207,15 @@ volunteerController.findOutstandingDocuments = async function () {
             throw createHttpError(404, "No Documents Found For Finding Outstanding Documents")
         }
 
-        let volunteers = await Volunteer.find({}).sort({ startDate: 1 }).exec()
+        const volunteers = await Volunteer.find({}).sort({ startDate: 1 }).exec()
 
         if (!volunteers) {
             throw createHttpError(404, "No Volunteers To Find Outstanding Documents")
         }
 
-        let results = await Promise.all(volunteers.map(async volunteer => {
-            let outstandingDocuments = await volunteer.findNotProvidedDocuments()
-            let missingDocuments = await volunteer.findMissingDocuments(fetchedDocuments)
+        const results = await Promise.all(volunteers.map(async volunteer => {
+            const outstandingDocuments = await volunteer.findNotProvidedDocuments()
+            const missingDocuments = await volunteer.findMissingDocuments(fetchedDocuments)
             return {
                 volunteer: {
                     _id: volunteer._id,
@@ -169,7 +235,7 @@ volunteerController.findOutstandingDocuments = async function () {
     }
 }
 
-volunteerController.findUpcomingAwards = async function (daysThreshold) {
+const findUpcomingAwards = async function (daysThreshold: number): Promise<UpcomingAwardsResponse[]> {
     try {
         if (daysThreshold < 0) {
             throw createHttpError(400, "daysThreshold must be greater than or equal to 0")
@@ -183,35 +249,36 @@ volunteerController.findUpcomingAwards = async function (daysThreshold) {
             throw createHttpError(404, "No Awards Found For Finding Upcoming Awards")
         }
 
-        let results = await Promise.all(volunteers.map(async (volunteer) => {
-            const upcomingAwards = await volunteer.findUpcomingAwards(fetchedAwards, daysThreshold)
-            const awardsNotGiven = await volunteer.findAwardsNotGiven(fetchedAwards)
-            if (upcomingAwards.length > 0 || awardsNotGiven.length > 0) {
-                return {
-                    volunteer: {
-                        _id: volunteer._id,
-                        name: volunteer.name,
-                        isArchived: volunteer.isArchived
-                    },
-                    upcomingAwards: upcomingAwards,
-                    awardsNotGiven: awardsNotGiven
-                }
-            }
-        })
-        )
-        return results.filter((element) => element !== undefined)
+        const volunteerPromises = volunteers.map(async (volunteer) => { 
+            const upcomingAwards = await volunteer.findUpcomingAwards(fetchedAwards, daysThreshold);
+            const awardsNotGiven = await volunteer.findAwardsNotGiven(fetchedAwards);
+            return {
+                volunteer: {
+                    _id: volunteer._id,
+                    name: volunteer.name,
+                    isArchived: volunteer.isArchived
+                },
+                upcomingAwards: upcomingAwards,
+                awardsNotGiven: awardsNotGiven
+            };
+        });
+
+        const results = await Promise.all(volunteerPromises);
+
+        const filteredResults = results.filter(result => result.upcomingAwards.length > 0 || result.awardsNotGiven.length > 0);
+
+        return filteredResults;
     } catch (err) {
         throw err
     }
 }
 
-volunteerController.findUpcomingAwardsForVolunteer = async function (volunteerId, daysThreshold) {
+const findUpcomingAwardsForVolunteer = async function (volunteerId: mongoose.Types.ObjectId, daysThreshold: number): Promise<UpcomingAwardsResponse> {
     try {
         if (daysThreshold < 0) {
             throw createHttpError(400, "daysThreshold must be greater than or equal to 0")
         }
 
-        //TODO: Probabably should not be calling the API here as this is a called by the API
         const fetchedAwards = await Award.find({}).exec()
 
         if (fetchedAwards.length === 0) {
@@ -241,14 +308,14 @@ volunteerController.findUpcomingAwardsForVolunteer = async function (volunteerId
     }
 }
 
-volunteerController.updateOverdueTraining = async function () {
+const updateOverdueTraining = async function () {
     try {
         const fetchedTraining = await Training.find()
         const volunteers = await Volunteer.find({}).select('_id name training').exec()
         const results = await Promise.all(volunteers.map(async (volunteer) => {
-            let updatedTraining = await volunteer.updateOverdueTraining(fetchedTraining)
+            const updatedTraining = await volunteer.updateOverdueTraining(fetchedTraining)
             volunteer.training = updatedTraining
-            let updatedVolunteer = await volunteer.save()
+            const updatedVolunteer = await volunteer.save()
             return updatedVolunteer
         }))
         return results
@@ -257,10 +324,10 @@ volunteerController.updateOverdueTraining = async function () {
     }
 }
 
-volunteerController.importVolunteers = async function (csvFile) {
+const importVolunteers = async function (csvFile: string[][]): Promise<ImportVolunteersResponse> {
     try {
         const volunteersFromData = await Promise.all(csvFile.map(async (volunteer) => {
-            return await this.createVolunteerFromData(volunteer)
+            return await createVolunteerFromData(volunteer)
         }))
 
         // If there are no errors in any of the volunteers, save all the volunteers
@@ -288,7 +355,7 @@ volunteerController.importVolunteers = async function (csvFile) {
 }
 
 // Throw errors if certain fields are missing
-volunteerController.createVolunteerFromData = async function (volunteer) {
+const createVolunteerFromData = async function (volunteer: string[]): Promise<CreateVolunteerFromDataResponse> {
     const startOfAwardsIndex = 9
     const endOfAwardsIndex = 33 // The start of the last award for that volunteer
     // Start of each award is 4 indexes after the start of the previous award
@@ -310,7 +377,7 @@ volunteerController.createVolunteerFromData = async function (volunteer) {
     let errors = []
 
     try {
-        let newVolunteer = {}
+        let newVolunteer = {} as IVolunteer
         if (volunteer[0] === '') {
             throw createHttpError(400, 'Name is missing, cannot create volunteer')
         } else {
@@ -332,17 +399,15 @@ volunteerController.createVolunteerFromData = async function (volunteer) {
                 type: 'missingValue',
                 field: 'startDate'
             })
-            newVolunteer.startDate = null
         } else if (!moment(volunteer[1], 'DD-MM-YYYY').isValid()) {
             errors.push({
                 message: `${volunteer[1]} is an invalid start date. Check it is in the format DD/MM/YYYY`,
                 type: 'formatError',
                 field: 'startDate'
             })
-            newVolunteer.startDate = null
         } else {
             const startDate = moment.utc(volunteer[1], 'DD-MM-YYYY').startOf('day')
-            newVolunteer.startDate = startDate.toISOString()
+            newVolunteer.startDate = startDate.toDate()
         }
 
         const breakDuration = parseInt(volunteer[2])
@@ -449,17 +514,15 @@ volunteerController.createVolunteerFromData = async function (volunteer) {
                 type: 'missingValue',
                 field: 'birthday'
             })
-            newVolunteer.birthday = null
         } else if (formattedBirthday === null) {
             errors.push({
                 message: `${volunteer[8]} is an invalid birthday. Check it is in the format: Day Month`,
                 type: 'formatError',
                 field: 'birthday'
             })
-            newVolunteer.birthday = null
         } else {
             const birthday = moment.utc(formattedBirthday, 'DD MMMM YYYY').startOf('day')
-            newVolunteer.birthday = birthday.toISOString()
+            newVolunteer.birthday = birthday.toDate()
         }
 
         //Awards
@@ -503,8 +566,8 @@ volunteerController.createVolunteerFromData = async function (volunteer) {
                         newVolunteer.awards.push({
                             awardId: award._id,
                             name: award.name,
-                            achievedDate: formattedAchievedDate,
-                            givenDate: formattedAchievedDate,
+                            achievedDate: formattedAchievedDate.toDate(),
+                            givenDate: formattedAchievedDate.toDate(),
                             isGiven: true
                         })
                     } else {
@@ -516,7 +579,7 @@ volunteerController.createVolunteerFromData = async function (volunteer) {
                         newVolunteer.awards.push({
                             awardId: award._id,
                             name: award.name,
-                            achievedDate: formattedAchievedDate,
+                            achievedDate: formattedAchievedDate.toDate(),
                             givenDate: null,
                             isGiven: false
                         })
@@ -550,7 +613,7 @@ volunteerController.createVolunteerFromData = async function (volunteer) {
                     newVolunteer.training.push({
                         trainingId: foodHygieneLvl2Doc._id,
                         name: foodHygieneLvl2Doc.name,
-                        completedOn: moment.utc(volunteer[foodHygieneLvl2Index], 'DD-MM-YYYY').startOf('day'),
+                        completedOn: moment.utc(volunteer[foodHygieneLvl2Index], 'DD-MM-YYYY').startOf('day').toDate(),
                         needsRetraining: false
                     })
                 }
@@ -578,7 +641,7 @@ volunteerController.createVolunteerFromData = async function (volunteer) {
                     newVolunteer.training.push({
                         trainingId: foodHygieneLvl3Doc._id,
                         name: foodHygieneLvl3Doc.name,
-                        completedOn: moment.utc(volunteer[foodHygieneLvl3Index], 'DD-MM-YYYY').startOf('day'),
+                        completedOn: moment.utc(volunteer[foodHygieneLvl3Index], 'DD-MM-YYYY').startOf('day').toDate(),
                         needsRetraining: false
                     })
                 }
@@ -606,7 +669,7 @@ volunteerController.createVolunteerFromData = async function (volunteer) {
                     newVolunteer.training.push({
                         trainingId: naloxoneDoc._id,
                         name: naloxoneDoc.name,
-                        completedOn: moment.utc(volunteer[naloxoneIndex], 'DD-MM-YYYY').startOf('day'),
+                        completedOn: moment.utc(volunteer[naloxoneIndex], 'DD-MM-YYYY').startOf('day').toDate(),
                         needsRetraining: false
                     })
                 }
@@ -634,7 +697,7 @@ volunteerController.createVolunteerFromData = async function (volunteer) {
                     newVolunteer.training.push({
                         trainingId: safegaurdingTrainingDoc._id,
                         name: safegaurdingTrainingDoc.name,
-                        completedOn: moment.utc(volunteer[safegaurdingTrainingIndex], 'DD-MM-YYYY').startOf('day'),
+                        completedOn: moment.utc(volunteer[safegaurdingTrainingIndex], 'DD-MM-YYYY').startOf('day').toDate(),
                         needsRetraining: false
                     })
                 }
@@ -662,7 +725,7 @@ volunteerController.createVolunteerFromData = async function (volunteer) {
                     newVolunteer.training.push({
                         trainingId: firstAidTrainingDoc._id,
                         name: firstAidTrainingDoc.name,
-                        completedOn: moment.utc(volunteer[firstAidTrainingIndex], 'DD-MM-YYYY').startOf('day'),
+                        completedOn: moment.utc(volunteer[firstAidTrainingIndex], 'DD-MM-YYYY').startOf('day').toDate(),
                         needsRetraining: false
                     })
                 }
@@ -679,7 +742,7 @@ volunteerController.createVolunteerFromData = async function (volunteer) {
     }
 }
 
-function formatDate(dateString) {
+const formatDate = function (dateString: string) {
     const regex = /(\d{1,2})(?:st|nd|rd|th)?\s(\w+)|(\w+)\s(\d{1,2})(?:st|nd|rd|th)?/; // Updated regex pattern
     const match = dateString.match(regex);
 
@@ -693,4 +756,14 @@ function formatDate(dateString) {
     }
 }
 
-module.exports = volunteerController;
+export const volunteerController: VolunteerControllerType = {
+    findAll,
+    findUpcomingTraining,
+    findUpcomingTrainingForVolunteer,
+    findUpcomingBirthdays,
+    findOutstandingDocuments,
+    findUpcomingAwards,
+    findUpcomingAwardsForVolunteer,
+    updateOverdueTraining,
+    importVolunteers
+}

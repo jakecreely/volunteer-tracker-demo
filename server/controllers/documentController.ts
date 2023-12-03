@@ -1,10 +1,17 @@
-const createHttpError = require('http-errors');
-const volunteerController = require('./volunteerController');
-const { Document } = require('../models/Document');
+import createHttpError from 'http-errors';
+import { volunteerController } from './volunteerController';
+import { Document, IDocument } from '../models/Document';
 
-const documentController = {};
+type VolunteerUsageResponse = IDocument & {
+    _id: string;
+    isVolunteerUsingDocument: boolean;
+}
 
-documentController.getVolunteersUsage = async function (id) {
+type DocumentControllerType = {
+    getVolunteersUsage: (id: string) => Promise<VolunteerUsageResponse>;
+}
+
+const getVolunteersUsage = async function (id: string): Promise<VolunteerUsageResponse> {
     const fetchedVolunteers = await volunteerController.findAll()
 
     const fetchedDocument = await Document.findOne({ _id: id }).exec();
@@ -23,9 +30,11 @@ documentController.getVolunteersUsage = async function (id) {
     })
 
     return {
-        ...fetchedDocument._doc,
+        ...fetchedDocument.toObject(),
         isVolunteerUsingDocument: volunteersUsingDocument
     }
 }
 
-module.exports = documentController;
+export const documentController: DocumentControllerType = {
+    getVolunteersUsage
+}

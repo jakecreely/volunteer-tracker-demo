@@ -1,10 +1,17 @@
-const createHttpError = require('http-errors');
-const volunteerController = require('./volunteerController');
-const { Training } = require('../models/Training');
+import createHttpError from 'http-errors';
+import { volunteerController } from './volunteerController';
+import { ITraining, Training } from '../models/Training';
 
-const trainingController = {};
+type VolunteerUsageResponse = ITraining & {
+    _id: string;
+    isVolunteerUsingTraining: boolean;
+}
 
-trainingController.getVolunteersUsage = async function (id) {
+type TrainingControllerType = {
+    getVolunteersUsage: (id: string) => Promise<VolunteerUsageResponse>;
+}
+
+const getVolunteersUsage = async function (id: string): Promise<VolunteerUsageResponse> {
     const fetchedVolunteers = await volunteerController.findAll()
 
     const fetchedTraining = await Training.findOne({ _id: id }).exec();
@@ -23,9 +30,11 @@ trainingController.getVolunteersUsage = async function (id) {
     })
 
     return {
-        ...fetchedTraining._doc,
+        ...fetchedTraining.toObject(),
         isVolunteerUsingTraining: volunteersUsingTraining
     }
 }
 
-module.exports = trainingController;
+export const trainingController: TrainingControllerType = {
+    getVolunteersUsage
+}

@@ -141,12 +141,12 @@ interface VolunteerModel extends mongoose.Model<IVolunteer, {}, IVolunteerMethod
   updateUpcomingAwards(awards: AwardDocument[]): Promise<IVolunteer[]>,
 }
 
-type MissingTrainingResponse = {
+export type MissingTrainingResponse = {
   trainingId: mongoose.Types.ObjectId,
   name: string
 }
 
-type OverdueTrainingResponse = IVolunteerTraining & {
+export type OverdueTrainingResponse = IVolunteerTraining & {
   dateDue: Date
 }
 

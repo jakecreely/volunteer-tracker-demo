@@ -3,7 +3,7 @@ import mongoose from 'mongoose';
 import { ITraining, Training } from '../models/Training';
 import { HttpStatusCode } from 'axios';
 import { requiredScopes } from 'express-oauth2-jwt-bearer';
-import trainingController from '../controllers/trainingController';
+import { trainingController } from '../controllers/trainingController';
 import { DuplicateKeyError } from '../utils/errors/DuplicateKeyError';
 
 const router = Router();

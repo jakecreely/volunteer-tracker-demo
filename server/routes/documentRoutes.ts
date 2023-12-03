@@ -3,7 +3,7 @@ import { Router, Request, Response } from 'express';
 import { Document, IDocument } from '../models/Document';
 import { HttpStatusCode } from 'axios';
 import { requiredScopes } from 'express-oauth2-jwt-bearer';
-import documentController from '../controllers/documentController';
+import { documentController } from '../controllers/documentController';
 import { DuplicateKeyError } from '../utils/errors/DuplicateKeyError';
 
 const router = Router();
