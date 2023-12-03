@@ -1,45 +1,52 @@
-const express = require('express');
-const router = express.Router();
-const mongoose = require('mongoose')
+import mongoose from 'mongoose';
+import multer from 'multer';
+import fs from 'fs';
+import { HttpStatusCode } from 'axios';
+import { requiredScopes } from 'express-oauth2-jwt-bearer';
+import { parse } from 'csv-parse/sync';
+import { Request, Router, Response } from 'express';
+import { Volunteer } from '../models/Volunteer';
+import { Award } from '../models/Award';
+import { volunteerController } from '../controllers/volunteerController';
+import { HttpError } from 'http-errors';
 
-const { Training } = require('../models/Training')
-const { Volunteer } = require('../models/Volunteer')
-const { Award } = require('../models/Award')
-const Document = require('../models/Document');
-const volunteerController = require('../controllers/volunteerController');
-const { HttpStatusCode } = require('axios');
-const { requiredScopes } = require('express-oauth2-jwt-bearer');
-const { parse } = require('csv-parse/sync');
-const multer = require('multer')
+const router = Router();
 const upload = multer({ dest: 'uploads/' })
-const fs = require('fs');
 
-router.get('/', requiredScopes('read:volunteers'), async (req, res) => {
+router.get('/', requiredScopes('read:volunteers'), async (req: Request, res: Response) => {
     try {
-        let volunteers = await volunteerController.findAll()
+        const volunteers = await volunteerController.findAll()
         res.status(HttpStatusCode.Ok).send(volunteers)
     } catch (err) {
-        res.status(HttpStatusCode.InternalServerError).send(err.message)
-    }
-})
-
-router.get('/outstanding-documents', requiredScopes('view:outstanding-documents'), async (req, res) => {
-    try {
-        let volunteersWithDocuments = await volunteerController.findOutstandingDocuments()
-        res.status(HttpStatusCode.Ok).send(volunteersWithDocuments)
-    } catch (err) {
-        if (err.status && err.message) {
+        if (err instanceof HttpError) {
             res.status(err.status).send(err.message)
         } else {
-            res.status(HttpStatusCode.InternalServerError).send(err.message)
+            res.status(HttpStatusCode.InternalServerError).send((err as Error).message)
         }
     }
 })
 
-router.post('/import', upload.single('file'), requiredScopes('write:volunteer'), async (req, res) => {
+router.get('/outstanding-documents', requiredScopes('view:outstanding-documents'), async (req: Request, res: Response) => {
     try {
+        const volunteersWithDocuments = await volunteerController.findOutstandingDocuments()
+        res.status(HttpStatusCode.Ok).send(volunteersWithDocuments)
+    } catch (err) {
+        if (err instanceof HttpError) {
+            res.status(err.status).send(err.message)
+        } else {
+            res.status(HttpStatusCode.InternalServerError).send((err as Error).message)
+        }
+    }
+})
+
+router.post('/import', upload.single('file'), requiredScopes('write:volunteer'), async (req: Request, res: Response) => {
+    try {
+        if (!req.file) {
+            throw new Error('No file was uploaded')
+        }
+
         // Initialize the parser
-        const records = parse(fs.readFileSync(req.file.path), {
+        const records: string[][] = parse(fs.readFileSync(req.file.path), {
             skip_empty_lines: true
         });
 
@@ -92,9 +99,9 @@ router.post('/import', upload.single('file'), requiredScopes('write:volunteer'),
             'Supervision 1',
             'Supervision 2',
             'Extra Information'
-        ];        
+        ];
 
-        let mismatchedHeaders = []
+        let mismatchedHeaders: string[] = []
         expectedHeaders.forEach(expectedHeader => {
             const found = actualHeaders.some(actualHeader =>
                 actualHeader.toLowerCase() === expectedHeader.toLowerCase()
@@ -115,60 +122,64 @@ router.post('/import', upload.single('file'), requiredScopes('write:volunteer'),
         if (results.canImport) {
             res.status(HttpStatusCode.Ok).send(results)
         } else {
-            res.status(HttpStatusCode.Ok).send(results)
+            res.status(HttpStatusCode.BadRequest).send("Could not import volunteers")
         }
     } catch (err) {
-        if (err.status && err.message) {
+        if (err instanceof HttpError) {
             res.status(err.status).send(err.message)
         } else {
-            res.status(HttpStatusCode.InternalServerError).send(err.message)
+            res.status(HttpStatusCode.InternalServerError).send((err as Error).message)
         }
     }
 })
 
 // //
 // TODO: Add response to client with all updated volunteers
-router.put('/training', requiredScopes('refresh:training'), async (req, res) => {
+router.put('/training', requiredScopes('refresh:training'), async (req: Request, res: Response) => {
     try {
         const updatedVolunteers = await volunteerController.updateOverdueTraining()
         res.status(HttpStatusCode.Ok).send(updatedVolunteers)
     } catch (err) {
-        res.status(HttpStatusCode.InternalServerError).send(err.message)
+        if (err instanceof HttpError) {
+            res.status(err.status).send(err.message)
+        } else {
+            res.status(HttpStatusCode.InternalServerError).send((err as Error).message)
+        }
     }
 })
 
 //TODO: Add validation for the request body
-router.post('/', requiredScopes('write:volunteer'), async (req, res) => {
+router.post('/', requiredScopes('write:volunteer'), async (req: Request, res: Response) => {
     try {
         const tempVolunteer = new Volunteer(req.body)
-        let savedVolunteer = await tempVolunteer.save()
+        const savedVolunteer = await tempVolunteer.save()
         res.status(HttpStatusCode.Created).send(savedVolunteer)
     } catch (err) {
         if (err instanceof mongoose.Error.ValidationError) {
             res.status(HttpStatusCode.BadRequest).send(err.message)
-        } else if (err.status && err.message) {
+        } else if (err instanceof HttpError) {
             res.status(err.status).send(err.message)
         } else {
-            res.status(HttpStatusCode.InternalServerError).send(err.message)
+            res.status(HttpStatusCode.InternalServerError).send((err as Error).message)
         }
     }
 })
 
-router.get('/birthdays/upcoming/:daysThreshold', requiredScopes('view:upcoming-birthdays'), async (req, res) => {
+router.get('/birthdays/upcoming/:daysThreshold', requiredScopes('view:upcoming-birthdays'), async (req: Request<{ daysThreshold: string }>, res: Response) => {
     try {
-        const daysThreshold = req.params.daysThreshold
-        let upcomingBirthdays = await volunteerController.findUpcomingBirthdays(daysThreshold)
+        const daysThreshold = parseInt(req.params.daysThreshold)
+        const upcomingBirthdays = await volunteerController.findUpcomingBirthdays(daysThreshold)
         res.status(HttpStatusCode.Ok).send(upcomingBirthdays)
     } catch (err) {
-        if (err.status && err.message) {
+        if (err instanceof HttpError) {
             res.status(err.status).send(err.message)
         } else {
-            res.status(HttpStatusCode.InternalServerError).send(err.message)
+            res.status(HttpStatusCode.InternalServerError).send((err as Error).message)
         }
     }
 })
 
-router.get('/:id', requiredScopes('read:volunteer'), async (req, res) => {
+router.get('/:id', requiredScopes('read:volunteer'), async (req: Request<{ id: string }>, res: Response) => {
     try {
         const id = req.params.id
         const volunteer = await Volunteer.findOne({ _id: id })
@@ -180,13 +191,13 @@ router.get('/:id', requiredScopes('read:volunteer'), async (req, res) => {
         if (err instanceof mongoose.Error.CastError) {
             res.status(HttpStatusCode.BadRequest).send('Provided ID is invalid')
         } else {
-            res.status(HttpStatusCode.InternalServerError).send(err.message)
+            res.status(HttpStatusCode.InternalServerError).send((err as Error).message)
         }
     }
 })
 
 
-router.put('/:id', requiredScopes('write:volunteer'), async (req, res) => {
+router.put('/:id', requiredScopes('write:volunteer'), async (req: Request<{ id: string }>, res: Response) => {
     try {
         const id = req.params.id
         const foundVolunteer = await Volunteer.findOne({ _id: id })
@@ -201,12 +212,12 @@ router.put('/:id', requiredScopes('write:volunteer'), async (req, res) => {
         } else if (err instanceof mongoose.Error.CastError) {
             res.status(HttpStatusCode.BadRequest).send('Provided ID is invalid')
         } else {
-            res.status(HttpStatusCode.InternalServerError).send(err.message)
+            res.status(HttpStatusCode.InternalServerError).send((err as Error).message)
         }
     }
 })
 
-router.delete('/:id', requiredScopes('delete:volunteer'), async (req, res) => {
+router.delete('/:id', requiredScopes('delete:volunteer'), async (req: Request<{ id: string }>, res: Response) => {
     try {
         const id = req.params.id
         let volunteer = await Volunteer.findOneAndDelete({ _id: id })
@@ -218,86 +229,90 @@ router.delete('/:id', requiredScopes('delete:volunteer'), async (req, res) => {
         if (err instanceof mongoose.Error.CastError) {
             res.status(HttpStatusCode.BadRequest).send('Provided ID is invalid')
         } else {
-            res.status(HttpStatusCode.InternalServerError).send(err.message)
+            res.status(HttpStatusCode.InternalServerError).send((err as Error).message)
         }
     }
 })
 
 // Instead of getting date cutoffs, we can just get the difference between the current date and the date of the training
 // if the difference is greater than the length of the training, then the training is expired
-router.get('/training/upcoming/:daysThreshold?', requiredScopes('view:upcoming-training'), async (req, res) => {
+router.get('/training/upcoming/:daysThreshold?', requiredScopes('view:upcoming-training'), async (req: Request<{ daysThreshold: string }>, res: Response) => {
     try {
-        const daysThreshold = req.params.daysThreshold === undefined ? 0 : req.params.daysThreshold
+        const daysThreshold = req.params.daysThreshold === undefined ? 0 : parseInt(req.params.daysThreshold)
         const result = await volunteerController.findUpcomingTraining(daysThreshold)
         res.status(HttpStatusCode.Ok).send(result)
     } catch (err) {
-        if (err.status && err.message) {
+        if (err instanceof HttpError) {
             res.status(err.status).send(err.message)
         } else {
-            res.status(HttpStatusCode.InternalServerError).send(err.message)
+            res.status(HttpStatusCode.InternalServerError).send((err as Error).message)
         }
     }
 })
 
 // Add the cutoff dates to the volunteer object
-router.get('/awards/upcoming/:daysThreshold?', requiredScopes('view:upcoming-awards'), async (req, res) => {
+router.get('/awards/upcoming/:daysThreshold?', requiredScopes('view:upcoming-awards'), async (req: Request<{ daysThreshold: string }>, res: Response) => {
     try {
-        let daysThreshold = req.params.daysThreshold === undefined ? 0 : req.params.daysThreshold
+        const daysThreshold = req.params.daysThreshold === undefined ? 0 : parseInt(req.params.daysThreshold)
         const result = await volunteerController.findUpcomingAwards(daysThreshold)
         res.status(HttpStatusCode.Ok).send(result)
     } catch (err) {
-        if (err.status && err.message) {
+        if (err instanceof HttpError) {
             res.status(err.status).send(err.message)
         } else {
-            res.status(HttpStatusCode.InternalServerError).send(err.message)
+            res.status(HttpStatusCode.InternalServerError).send((err as Error).message)
         }
     }
 })
 
-router.put('/awards/update', requiredScopes('refresh:awards'), async (req, res) => {
+router.put('/awards/update', requiredScopes('refresh:awards'), async (req: Request, res: Response) => {
     try {
-        let awards = await Award.find()
-        let updatedVolunteers = await Volunteer.updateUpcomingAwards(awards)
+        const awards = await Award.find()
+        const updatedVolunteers = await Volunteer.updateUpcomingAwards(awards)
         res.status(HttpStatusCode.Ok).send(updatedVolunteers)
     } catch (err) {
-        res.status(HttpStatusCode.InternalServerError).send(err.message)
+        if (err instanceof HttpError) {
+            res.status(err.status).send(err.message)
+        } else {
+            res.status(HttpStatusCode.InternalServerError).send((err as Error).message)
+        }
     }
 })
 
 // Verify days and id are valid
-router.get('/:id/awards/upcoming/:days?', requiredScopes('view:upcoming-awards'), async (req, res) => {
+router.get('/:id/awards/upcoming/:days?', requiredScopes('view:upcoming-awards'), async (req: Request<{ id:string; days: string}>, res: Response) => {
     try {
-        const id = req.params.id
-        const days = req.params['days'] === undefined ? 0 : req.params['days']
+        const id = new mongoose.Types.ObjectId(req.params.id)
+        const days = req.params.days === undefined ? 0 : parseInt(req.params.days)
         const result = await volunteerController.findUpcomingAwardsForVolunteer(id, days)
         res.status(HttpStatusCode.Ok).send(result)
     } catch (err) {
-        if (err.status && err.message) {
+        if (err instanceof HttpError) {
             res.status(err.status).send(err.message)
         } else if (err instanceof mongoose.Error.CastError) {
             res.status(HttpStatusCode.BadRequest).send('Provided ID is invalid')
         } else {
-            res.status(HttpStatusCode.InternalServerError).send(err.message)
+            res.status(HttpStatusCode.InternalServerError).send((err as Error).message)
         }
     }
 })
 
 
-router.get('/:id/training/upcoming/:days?', requiredScopes('view:upcoming-training'), async (req, res) => {
+router.get('/:id/training/upcoming/:days?', requiredScopes('view:upcoming-training'), async (req: Request<{ id:string; days: string}>, res: Response) => {
     try {
-        const id = req.params.id
-        const days = req.params['days'] === undefined ? 0 : req.params['days']
+        const id = new mongoose.Types.ObjectId(req.params.id)
+        const days = req.params.days === undefined ? 0 : parseInt(req.params.days)
         const result = await volunteerController.findUpcomingTrainingForVolunteer(id, days)
         res.status(HttpStatusCode.Ok).send(result)
     } catch (err) {
-        if (err.status && err.message) {
+        if (err instanceof HttpError) {
             res.status(err.status).send(err.message)
         } else if (err instanceof mongoose.Error.CastError) {
             res.status(HttpStatusCode.BadRequest).send('Provided ID is invalid')
         } else {
-            res.status(HttpStatusCode.InternalServerError).send(err.message)
+            res.status(HttpStatusCode.InternalServerError).send((err as Error).message)
         }
     }
 })
 
-module.exports = router;
+export default router
