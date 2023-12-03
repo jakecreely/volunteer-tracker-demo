@@ -119,11 +119,7 @@ router.post('/import', upload.single('file'), requiredScopes('write:volunteer'),
         records.shift()
 
         const results = await volunteerController.importVolunteers(records)
-        if (results.canImport) {
-            res.status(HttpStatusCode.Ok).send(results)
-        } else {
-            res.status(HttpStatusCode.BadRequest).send("Could not import volunteers")
-        }
+        res.status(HttpStatusCode.Ok).send(results)
     } catch (err) {
         if (err instanceof HttpError) {
             res.status(err.status).send(err.message)

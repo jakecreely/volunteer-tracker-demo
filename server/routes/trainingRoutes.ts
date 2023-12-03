@@ -93,7 +93,8 @@ router.delete('/:id', requiredScopes('delete:training'), async (req: Request<{ i
 
 router.get('/:id/volunteer-usage', requiredScopes('read:training'), async (req: Request<{ id: string }>, res: Response) => {
     try {
-        const trainingsWithUsage = await trainingController.getVolunteersUsage(req.params.id)
+        const id = new mongoose.Types.ObjectId(req.params.id)
+        const trainingsWithUsage = await trainingController.getVolunteersUsage(id)
         res.status(HttpStatusCode.Ok).send(trainingsWithUsage)
     } catch (err) {
         res.status(HttpStatusCode.InternalServerError).send((err as Error).message)

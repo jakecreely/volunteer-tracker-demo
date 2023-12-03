@@ -1,37 +1,52 @@
-import createHttpError from 'http-errors';
 import { volunteerController } from './volunteerController';
 import { Document, IDocument } from '../models/Document';
+import { IVolunteer } from '../models/Volunteer';
+import { HttpStatusCode } from 'axios';
+import mongoose from 'mongoose';
+import createHttpError from 'http-errors';
 
 type VolunteerUsageResponse = IDocument & {
-    _id: string;
+    _id: mongoose.Types.ObjectId;
     isVolunteerUsingDocument: boolean;
 }
 
 type DocumentControllerType = {
-    getVolunteersUsage: (id: string) => Promise<VolunteerUsageResponse>;
+    getVolunteersUsage: (documentId: mongoose.Types.ObjectId) => Promise<VolunteerUsageResponse>;
 }
 
-const getVolunteersUsage = async function (id: string): Promise<VolunteerUsageResponse> {
-    const fetchedVolunteers = await volunteerController.findAll()
+/**
+ * Checks if any volunteer is using the given document.
+ * @param volunteers - The list of volunteers.
+ * @param documentId - The ObjectID of the document.
+ * @returns True if any volunteer is using the document, false otherwise.
+ */
+const isAnyVolunteerUsingDocument = (volunteers: IVolunteer[], documentId: mongoose.Types.ObjectId): boolean => {
+    return volunteers.some(volunteer => 
+        volunteer.documents.some(volunteerDocument => 
+            volunteerDocument.documentId.toString() === documentId.toString()
+        )
+    );
+}
 
-    const fetchedDocument = await Document.findOne({ _id: id }).exec();
+/**
+ * Retrieves the usage information of volunteers for a specific document.
+ * @param id - The ObjectID of the document.
+ * @returns A Promise that resolves to a VolunteerUsageResponse object containing the document information and a flag indicating if any volunteer is using the document.
+ */
+const getVolunteersUsage = async function (documentId: mongoose.Types.ObjectId): Promise<VolunteerUsageResponse> {
+    const volunteers = await volunteerController.findAll()
 
-    if (!fetchedDocument) {
-        throw createHttpError(404, "Document Not Found With Given ID");
+    const document = await Document.findOne({ _id: documentId }).exec();
+
+    if (!document) {
+        throw createHttpError(HttpStatusCode.NotFound, "Document Not Found With Given ID");
     }
 
-    let volunteersUsingDocument = false;
-    fetchedVolunteers.forEach(volunteer => {
-        volunteer.documents.forEach(volunteerDocument => {
-            if (volunteerDocument.documentId.toString() === fetchedDocument._id.toString()) {
-                volunteersUsingDocument = true;
-            }
-        })
-    })
+    const isVolunteerUsingDocument = isAnyVolunteerUsingDocument(volunteers, document._id);
 
     return {
-        ...fetchedDocument.toObject(),
-        isVolunteerUsingDocument: volunteersUsingDocument
+        ...document.toObject(),
+        isVolunteerUsingDocument
     }
 }
 

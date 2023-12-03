@@ -88,7 +88,8 @@ router.delete('/:id', requiredScopes('delete:roles'), async (req: Request<{ id: 
 
 router.get('/:id/volunteer-usage', requiredScopes('read:roles'), async (req: Request<{ id: string }>, res: Response) => {
     try {
-        const rolesWithUsage = await roleController.getVolunteersUsage(req.params.id)
+        const id = new mongoose.Types.ObjectId(req.params.id)
+        const rolesWithUsage = await roleController.getVolunteersUsage(id)
         res.status(HttpStatusCode.Ok).send(rolesWithUsage)
     } catch (err) {
         res.status(HttpStatusCode.InternalServerError).send((err as Error).message)

@@ -1,4 +1,4 @@
-import mongoose from 'mongoose';
+import mongoose, { mongo } from 'mongoose';
 import { Router, Request, Response } from 'express';
 import { Document, IDocument } from '../models/Document';
 import { HttpStatusCode } from 'axios';
@@ -88,7 +88,8 @@ router.delete('/:id', requiredScopes('delete:documents'), async (req: Request<{ 
 
 router.get('/:id/volunteer-usage', requiredScopes('read:documents'), async (req: Request<{ id: string }>, res: Response) => {
     try {
-        const documentWithUsage = await documentController.getVolunteersUsage(req.params.id)
+        const id = new mongoose.Types.ObjectId(req.params.id)
+        const documentWithUsage = await documentController.getVolunteersUsage(id)
         res.status(HttpStatusCode.Ok).send(documentWithUsage)
     } catch (err) {
         res.status(HttpStatusCode.InternalServerError).send((err as Error).message)

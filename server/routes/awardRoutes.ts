@@ -8,11 +8,6 @@ import { Request, Router, Response } from 'express';
 
 const router = Router();
 
-type AutoFillParams = {
-    startDate: string,
-    breakDuration: string
-}
-
 router.get('/', requiredScopes('read:awards'), async (req: Request, res: Response) => {
     try {
         const awards = await Award.find({}).sort({ requiredServiceLength: 1 })
@@ -91,7 +86,7 @@ router.delete('/:id', requiredScopes('delete:awards'), async (req: Request<{ id:
     }
 })
 
-router.get('/auto-fill/:startDate&:breakDuration', requiredScopes('generate:award-autofill'), async (req: Request<AutoFillParams>, res: Response) => {
+router.get('/auto-fill/:startDate&:breakDuration', requiredScopes('generate:award-autofill'), async (req: Request<{ startDate: string; breakDuration: string }>, res: Response) => {
     try {
         const startDate = new Date(req.params.startDate)
         const breakDuration = parseInt(req.params.breakDuration)
@@ -105,7 +100,9 @@ router.get('/auto-fill/:startDate&:breakDuration', requiredScopes('generate:awar
 
 router.get('/:id/volunteer-usage', requiredScopes('read:awards'), async (req: Request<{ id: string }>, res: Response) => {
     try {
-        const awardsWithUsage = await awardController.getVolunteersUsage(req.params.id)
+        // convert req.params.id to mongoose.Types.ObjectId
+        const id = new mongoose.Types.ObjectId(req.params.id)
+        const awardsWithUsage = await awardController.getVolunteersUsage(id)
         res.status(HttpStatusCode.Ok).send(awardsWithUsage)
     } catch (err) {
         res.status(HttpStatusCode.InternalServerError).send((err as Error).message)

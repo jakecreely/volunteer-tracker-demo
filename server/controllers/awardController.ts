@@ -2,37 +2,52 @@ import { Award, IAward } from "../models/Award";
 import { IVolunteer } from "../models/Volunteer";
 import createHttpError from 'http-errors';
 import { volunteerController } from './volunteerController';
+import mongoose from "mongoose";
+import { HttpStatusCode } from "axios";
 
 type VolunteerUsageResponse = IAward & {
-    _id: string;
+    _id: mongoose.Types.ObjectId;
     isVolunteerUsingAward: boolean;
 }
 
 type AwardControllerType = {
-    getVolunteersUsage: (id: string) => Promise<VolunteerUsageResponse>;
+    getVolunteersUsage: (awardId: mongoose.Types.ObjectId) => Promise<VolunteerUsageResponse>;
 }
 
-const getVolunteersUsage = async function (id: string): Promise<VolunteerUsageResponse> {
-    const fetchedVolunteers = await volunteerController.findAll()
+/**
+ * Checks if any volunteer is using the given award.
+ * @param volunteers - The list of volunteers.
+ * @param awardId - The ObjectID of the award.
+ * @returns True if any volunteer is using the award, false otherwise.
+ */
+const isAnyVolunteerUsingAward = (volunteers: IVolunteer[], awardId: mongoose.Types.ObjectId): boolean => {
+    return volunteers.some(volunteer => 
+        volunteer.awards.some(volunteerAward => 
+            volunteerAward.awardId.toString() === awardId.toString()
+        )
+    );
+}
 
-    const fetchedAward = await Award.findOne({ _id: id }).exec();
+/**
+ * Retrieves the usage information of an award by all volunteers.
+ * @param id - The ObjectID of the award.
+ * @returns A Promise that resolves to a VolunteerUsageResponse object containing the award information and a flag indicating if any volunteer is using the award.
+ * @throws {HttpError} If the award with the given ID is not found.
+ */
+const getVolunteersUsage = async function (awardId: mongoose.Types.ObjectId): Promise<VolunteerUsageResponse> {
+    const volunteers = await volunteerController.findAll()
 
-    if (!fetchedAward) {
-        throw createHttpError(404, "Award Not Found With Given ID");
+    const award = await Award.findOne({ _id: awardId }).exec();
+
+    if (!award) {
+        throw createHttpError(HttpStatusCode.NotFound, "Award Not Found With Given ID");
     } 
 
-    let volunteersUsingAward = false;
-    fetchedVolunteers.forEach(volunteer => {
-        volunteer.awards.forEach(volunteerAward => {
-            if (volunteerAward.awardId.toString() === fetchedAward._id.toString()) {
-                volunteersUsingAward = true;
-            }
-        })
-    })
+    const isVolunteerUsingAward = isAnyVolunteerUsingAward(volunteers, award._id);
 
     return {
-        ...fetchedAward.toObject(),
-        isVolunteerUsingAward: volunteersUsingAward
+        ...award.toObject(),
+        isVolunteerUsingAward
     }
 }
 

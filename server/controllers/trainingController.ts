@@ -1,37 +1,52 @@
-import createHttpError from 'http-errors';
 import { volunteerController } from './volunteerController';
 import { ITraining, Training } from '../models/Training';
+import { IVolunteer } from '../models/Volunteer';
+import mongoose from 'mongoose';
+import { HttpStatusCode } from 'axios';
+import createHttpError from 'http-errors';
 
 type VolunteerUsageResponse = ITraining & {
-    _id: string;
+    _id: mongoose.Types.ObjectId;
     isVolunteerUsingTraining: boolean;
 }
 
 type TrainingControllerType = {
-    getVolunteersUsage: (id: string) => Promise<VolunteerUsageResponse>;
+    getVolunteersUsage: (trainingId: mongoose.Types.ObjectId) => Promise<VolunteerUsageResponse>;
 }
 
-const getVolunteersUsage = async function (id: string): Promise<VolunteerUsageResponse> {
-    const fetchedVolunteers = await volunteerController.findAll()
+/**
+ * Checks if any volunteer is using a specific training.
+ * @param volunteers - The array of volunteers.
+ * @param trainingId - The ObjectID of the training to check.
+ * @returns True if any volunteer is using the training, false otherwise.
+ */
+const isAnyVolunteerUsingTraining = (volunteers: IVolunteer[], trainingId: mongoose.Types.ObjectId): boolean => {
+    return volunteers.some(volunteer => 
+        volunteer.training.some(volunteerTraining => 
+            volunteerTraining.trainingId.toString() === trainingId.toString()
+        )
+    );
+}
 
-    const fetchedTraining = await Training.findOne({ _id: id }).exec();
+/**
+ * Retrieves the usage information of volunteers for a specific training.
+ * @param trainingId The ObjectID of the training.
+ * @returns A Promise that resolves to a VolunteerUsageResponse object containing the training information and a flag indicating if any volunteer is using the training.
+ */
+const getVolunteersUsage = async function (trainingId: mongoose.Types.ObjectId): Promise<VolunteerUsageResponse> {
+    const volunteers = await volunteerController.findAll()
 
-    if (!fetchedTraining) {
-        throw createHttpError(404, "Training Not Found With Given ID");
+    const training = await Training.findOne({ _id: trainingId }).exec();
+
+    if (!training) {
+        throw createHttpError(HttpStatusCode.NotFound, "Training Not Found With Given ID");
     }
 
-    let volunteersUsingTraining = false;
-    fetchedVolunteers.forEach(volunteer => {
-        volunteer.training.forEach(volunteerTraining => {
-            if (volunteerTraining.trainingId.toString() === fetchedTraining._id.toString()) {
-                volunteersUsingTraining = true;
-            }
-        })
-    })
+    const isVolunteerUsingTraining = isAnyVolunteerUsingTraining(volunteers, training._id);
 
     return {
-        ...fetchedTraining.toObject(),
-        isVolunteerUsingTraining: volunteersUsingTraining
+        ...training.toObject(),
+        isVolunteerUsingTraining
     }
 }
 

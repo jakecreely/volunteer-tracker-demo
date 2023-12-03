@@ -1,38 +1,53 @@
-import createHttpError from 'http-errors';
 import { Role } from '../models/Role';
 import { volunteerController } from './volunteerController';
 import { IVolunteer } from '../models/Volunteer';
+import mongoose from 'mongoose';
+import createHttpError from 'http-errors';
+import { HttpStatusCode } from 'axios';
  
 type VolunteerUsageResponse = IVolunteer & {
-    _id: string;
+    _id: mongoose.Types.ObjectId;
     isVolunteerUsingRole: boolean;
 }
 
 type RoleControllerType = {
-    getVolunteersUsage: (id: string) => Promise<VolunteerUsageResponse>;
+    getVolunteersUsage: (roleId: mongoose.Types.ObjectId) => Promise<VolunteerUsageResponse>;
 }
 
-const getVolunteersUsage = async function (id: string): Promise<VolunteerUsageResponse> {
-    const fetchedVolunteers = await volunteerController.findAll()
+/**
+ * Checks if any volunteer is using the given role.
+ * @param volunteers - The list of volunteers.
+ * @param roleId - The ObjectID of the role.
+ * @returns True if any volunteer is using the role, false otherwise.
+ */
+const isAnyVolunteerUsingRole = (volunteers: IVolunteer[], roleId: mongoose.Types.ObjectId): boolean => {
+    return volunteers.some(volunteer => 
+        volunteer.roles.some(volunteerRole => 
+            volunteerRole.roleId.toString() === roleId.toString()
+        )
+    );
+}
 
-    const fetchedRole = await Role.findOne({ _id: id }).exec();
+/**
+ * Retrieves the volunteer usage information for a specific role.
+ * @param roleId - The ObjectID of the role.
+ * @returns A Promise that resolves to a VolunteerUsageResponse object.
+ * @throws {HttpError} If the role is not found with the given ID.
+ */
+const getVolunteersUsage = async function (roleId: mongoose.Types.ObjectId): Promise<VolunteerUsageResponse> {
+    const volunteers = await volunteerController.findAll()
 
-    if (!fetchedRole) {
-        throw createHttpError(404, "Role Not Found With Given ID");
+    const role = await Role.findOne({ _id: roleId }).exec();
+
+    if (!role) {
+        throw createHttpError(HttpStatusCode.NotFound, "Role Not Found With Given ID");
     }
 
-    let volunteersUsingRole = false;
-    fetchedVolunteers.forEach(volunteer => {
-        volunteer.roles.forEach(volunteerRole => {
-            if (volunteerRole.roleId.toString() === fetchedRole._id.toString()) {
-                volunteersUsingRole = true;
-            }
-        })
-    })
+    const isVolunteerUsingRole = isAnyVolunteerUsingRole(volunteers, role._id);
 
     return {
-        ...fetchedRole.toObject(),
-        isVolunteerUsingRole: volunteersUsingRole
+        ...role.toObject(),
+        isVolunteerUsingRole
     }
 }
 
