@@ -1,53 +1,12 @@
 import moment from 'moment';
 import { IVolunteer, IVolunteerAward, IVolunteerDocument, MissingTrainingResponse, OverdueTrainingResponse, Volunteer } from '../models/Volunteer';
-import createHttpError, { HttpError } from 'http-errors';
+import createHttpError from 'http-errors';
 import { Training } from '../models/Training';
 import { Document, DocumentDocument } from '../models/Document';
 import { Award } from '../models/Award';
 import { Role } from '../models/Role';
 import mongoose from 'mongoose';
 import { HttpStatusCode } from 'axios';
-
-type OutstandingDocumentsResponse = {
-    volunteer: {
-        _id: mongoose.Types.ObjectId;
-        name: string;
-        isArchived: boolean;
-    };
-    outstandingDocuments: IVolunteerDocument[];
-    missingDocuments: DocumentDocument[];
-}
-
-type UpcomingAwardsResponse = {
-    volunteer: {
-        _id: mongoose.Types.ObjectId;
-        name: string;
-        isArchived: boolean;
-    };
-    upcomingAwards: IVolunteerAward[];
-    awardsNotGiven: IVolunteerAward[];
-}
-
-type UpcomingBirthdayResponse = {
-    _id: mongoose.Types.ObjectId;
-    name: string;
-    birthday: Date;
-    daysUntilBirthday: number;
-}
-
-type CreateVolunteerFromDataResponse = {
-    volunteer: Partial<IVolunteer>;
-    errors: {
-        message: string;
-        type: string;
-        field: string;
-    }[];
-}
-
-type ImportVolunteersResponse = {
-    volunteersFromData: CreateVolunteerFromDataResponse[];
-    canImport: boolean;
-}
 
 type VolunteerControllerType = {
     findAll: () => Promise<IVolunteer[]>;
@@ -154,6 +113,13 @@ const findUpcomingTrainingForVolunteer = async function (volunteerId: mongoose.T
     };
 };
 
+type UpcomingBirthdayResponse = {
+    _id: mongoose.Types.ObjectId;
+    name: string;
+    birthday: Date;
+    daysUntilBirthday: number;
+}
+
 /**
  * Finds upcoming birthdays for volunteers based on a given days threshold.
  * @param daysThreshold - Number of days to consider for upcoming birthdays
@@ -204,6 +170,17 @@ const findUpcomingBirthdays = async function (daysThreshold: number): Promise<Up
     return upcomingBirthdays
 }
 
+
+type OutstandingDocumentsResponse = {
+    volunteer: {
+        _id: mongoose.Types.ObjectId;
+        name: string;
+        isArchived: boolean;
+    };
+    outstandingDocuments: IVolunteerDocument[];
+    missingDocuments: DocumentDocument[];
+}
+
 /**
  * Finds outstanding documents for all volunteers
  * @returns A Promise that resolves to an array of OutstandingDocumentsResponse objects
@@ -237,6 +214,16 @@ const findOutstandingDocuments = async function (): Promise<OutstandingDocuments
     })
 
     return Promise.all(volunteersWithOutstandingDocuments)
+}
+
+type UpcomingAwardsResponse = {
+    volunteer: {
+        _id: mongoose.Types.ObjectId;
+        name: string;
+        isArchived: boolean;
+    };
+    upcomingAwards: IVolunteerAward[];
+    awardsNotGiven: IVolunteerAward[];
 }
 
 /**
@@ -331,6 +318,11 @@ const updateOverdueTraining = async function (): Promise<IVolunteer[]> {
     return Promise.all(volunteersWithUpdateTraining)
 }
 
+type ImportVolunteersResponse = {
+    volunteersFromData: CreateVolunteerFromDataResponse[];
+    canImport: boolean;
+}
+
 /**
  * Imports volunteers from a CSV file.
  * @param csvFile - The parsed CSV file containing volunteer data (excluding headers).
@@ -356,10 +348,25 @@ const importVolunteers = async function (csvFile: string[][]): Promise<ImportVol
     }
 }
 
-// Throw errors if certain fields are missing
+type CreateError = {
+    message: string;
+    type: string;
+    field: string; 
+}
+
+type CreateVolunteerFromDataResponse = {
+    volunteer: Partial<IVolunteer>;
+    errors: CreateError[];
+}
+
+/**
+ * Creates a volunteer from a single row of data from the CSV file.
+ * @param volunteer A single volunteer from the CSV file
+ * @returns A promise that resolves to a CreateVolunteerFromDataResponse object containing the created volunteer and any errors.
+ */
 const createVolunteerFromData = async function (volunteer: string[]): Promise<CreateVolunteerFromDataResponse> {
-    const startOfAwardsIndex = 9
-    const endOfAwardsIndex = 33
+    const START_OF_AWARDS_INDEX = 9
+    const END_OF_AWARDS_INDEX = 33
 
     enum VolunteerFields {
         Name = 0,
@@ -375,401 +382,217 @@ const createVolunteerFromData = async function (volunteer: string[]): Promise<Cr
         FoodHygieneLvl3 = 38,
         Naloxone = 39,
         SafegaurdingTraining = 40,
-        FirstAidTraining = 41 
+        FirstAidTraining = 41
     }
 
-    const errors = []
+    const errors = [] as CreateError[]
     const newVolunteer = {} as Partial<IVolunteer>
 
-    const validateName = async (name: string) => {
-        if (name === '') {
-            throw createHttpError(HttpStatusCode.BadRequest, 'Name is missing, cannot create volunteer')
+    const handleName = async (name: string) => {    
+        const nameError = await validateName(name)
+        if (nameError) {
+            errors.push(nameError)
         }
+        newVolunteer.name = name
+    }
 
-        const foundVolunteer = await Volunteer.findOne({ name })
-        if (foundVolunteer) {
-            return {
-                message: `${name} already exists. Cannot create duplicate volunteer`,
-                type: 'duplicateVolunteer',
-                field: name
-            }
+    async function handleStartDate(startDate: string) {
+        const startDateError = await validateStartDate(startDate)
+        if (startDateError) {
+            errors.push(startDateError)
         }
-        
-        return null
+    
+        if (!startDateError) {
+            const formattedStartDate = moment.utc(startDate, 'DD-MM-YYYY').startOf('day')
+            newVolunteer.startDate = formattedStartDate.toDate()
+        }    
     }
 
-    const nameError = await validateName(volunteer[VolunteerFields.Name])
-    if (nameError) {
-        errors.push(nameError)
+    async function handleIsArchived(isArchived: boolean) {
+        newVolunteer.isArchived = isArchived
     }
 
-    newVolunteer.name = volunteer[VolunteerFields.Name]
-
-    const validateStartDate = async (startDate: string) => {
-        if (startDate === '') {
-            return {
-                message: 'Start Date is missing',
-                type: 'missingValue',
-                field: 'startDate'
-            }
-        } else if (!moment(startDate, 'DD-MM-YYYY').isValid()) {
-            return {
-                message: `${startDate} is an invalid start date. Check it is in the format DD/MM/YYYY`,
-                type: 'formatError',
-                field: 'startDate'
-            }
-        }
-
-        return null
-    }
-
-    const startDateError = await validateStartDate(volunteer[VolunteerFields.StartDate])
-    if (startDateError) {
-        errors.push(startDateError)
-    }
-
-    if (!startDateError) {
-        const startDate = moment.utc(volunteer[VolunteerFields.StartDate], 'DD-MM-YYYY').startOf('day')
-        newVolunteer.startDate = startDate.toDate()
-    }
-
-    newVolunteer.isArchived = false
-
-    const validateBreakDuration = async (breakDurationString: string) => {
-        const breakDuration = parseInt(breakDurationString)
-        if (isNaN(breakDuration)) {
-            return {
-                message: 'Break duration is missing or is not a number',
-                type: 'missingValue',
-                field: 'breakDuration'
-            }
-        } else if (breakDuration < 0) {
-            return {
-                message: `Break duration must be greater than or equal to 0. Was given ${breakDuration}`,
-                type: 'formatError',
-                field: 'breakDuration'
-            }
-        }
-
-        return null
-    }
-
-    const breakDurationError = await validateBreakDuration(volunteer[VolunteerFields.BreakDuration])
-    if (breakDurationError) {
-        errors.push(breakDurationError)
-    }
-
-    if (!breakDurationError) {
-        const breakDuration = parseInt(volunteer[VolunteerFields.BreakDuration])
-        newVolunteer.breakDuration = breakDuration
-    }
-
-    newVolunteer.roles = []
-    const foundRole = await Role.findOne({ name: volunteer[VolunteerFields.Role] })
-    if (volunteer[VolunteerFields.Role] === '') {
-        errors.push({
-            message: 'Role is missing',
-            type: 'missingValue',
-            field: 'roles'
-        })
-    } else if (!foundRole) {
-        errors.push({
-            message: `${volunteer[VolunteerFields.Role]} is not a valid role`,
-            type: 'invalidRole',
-            field: volunteer[VolunteerFields.Role]
-        })
-    } else {
-        newVolunteer.roles = [{
-            roleId: foundRole._id,
-            name: foundRole.name
-        }]
-    }
-
-    newVolunteer.documents = []
-
-    const referenceCheckOneDoc = await Document.findOne({ name: 'Reference Check One' })
-    const referenceCheckTwoDoc = await Document.findOne({ name: 'Reference Check Two' })
-    const photoConsentDoc = await Document.findOne({ name: 'Photo Consent' })
-    const inductionDoc = await Document.findOne({ name: 'Induction' })
-
-    if (!referenceCheckOneDoc) {
-        throw createHttpError(HttpStatusCode.NotFound, 'Reference Check One Document Not Found')
-    } else {
-        const referenceCheckOneProvided = volunteer[VolunteerFields.ReferenceCheckOne].toLowerCase() === 'y'
-        if (referenceCheckOneProvided) {
-            newVolunteer.documents.push({
-                documentId: referenceCheckOneDoc._id,
-                name: referenceCheckOneDoc.name,
-                isProvided: true
-            })
-        }
-    }
-
-    if (!referenceCheckTwoDoc) {
-        throw createHttpError(HttpStatusCode.NotFound, 'Reference Check Two Document Not Found')
-    } else {
-        const referenceCheckTwoProvided = volunteer[VolunteerFields.ReferenceCheckTwo].toLowerCase() === 'y'
-        if (referenceCheckTwoProvided) {
-            newVolunteer.documents.push({
-                documentId: referenceCheckTwoDoc._id,
-                name: referenceCheckTwoDoc.name,
-                isProvided: true
-            })
-        }
-    }
-
-    if (!photoConsentDoc) {
-        throw createHttpError(HttpStatusCode.NotFound, 'Photo Consent Document Not Found')
-    } else {
-        const photoConsentProvided = volunteer[VolunteerFields.PhotoConsent].toLowerCase() === 'y'
-        if (photoConsentProvided) {
-            newVolunteer.documents.push({
-                documentId: photoConsentDoc._id,
-                name: photoConsentDoc.name,
-                isProvided: true
-            })
-        }
-    }
-
-    if (!inductionDoc) {
-        throw createHttpError(HttpStatusCode.NotFound, 'Induction Document Not Found')
-    } else {
-        const inductionProvided = volunteer[VolunteerFields.Induction].toLowerCase() === 'y'
-        if (inductionProvided) {
-            newVolunteer.documents.push({
-                documentId: inductionDoc._id,
-                name: inductionDoc.name,
-                isProvided: true
-            })
-        }
-    }
-
-    const formattedBirthday = formatDate(volunteer[VolunteerFields.Birthday])
-    if (volunteer[VolunteerFields.Birthday] === '') {
-        errors.push({
-            message: 'Birthday is missing',
-            type: 'missingValue',
-            field: 'birthday'
-        })
-        newVolunteer.birthday = new Date(0,0,1)
-    } else if (formattedBirthday === null) {
-        errors.push({
-            message: `${volunteer[VolunteerFields.Birthday]} is an invalid birthday. Check it is in the format: Day Month`,
-            type: 'formatError',
-            field: 'birthday'
-        })
-        newVolunteer.birthday = new Date(0,0,1)
-    } else {
-        const birthday = moment.utc(formattedBirthday, 'DD MMMM YYYY').startOf('day')
-        newVolunteer.birthday = birthday.toDate()
-    }
-
-    //Awards
-    newVolunteer.awards = []
-
-    const fetchedAwards = await Award.find({}).sort({ requiredServiceLength: 1 })
-    if (fetchedAwards.length === 0) {
-        throw createHttpError(HttpStatusCode.NotFound, 'No Awards Found')
-    }
-
-    // Adds awards that are achieved before today and adjusts based on if they have been given
-    let currentAwardIndex = 0
-    for (let i = startOfAwardsIndex; i <= endOfAwardsIndex; i += 4) {
-        const award = fetchedAwards[currentAwardIndex]
-        const achievedDate = volunteer[i]
-        const isGiven = volunteer[i + 3].toLowerCase() === 'y'
-        if (achievedDate === '') {
-            errors.push({
-                message: `Achieved Date for ${award.name} is missing`,
-                type: 'missingValue',
-                field: award.name
-            })
+    async function handleBreakDuration(breakDuration: string) {
+        const breakDurationError = await validateBreakDuration(breakDuration)
+        if (breakDurationError) {
+            errors.push(breakDurationError)
         } else {
-            if (!moment(achievedDate, 'DD-MM-YYYY').isValid()) {
+            const formattedBreakDuration = parseInt(breakDuration)
+            newVolunteer.breakDuration = formattedBreakDuration
+        }
+    }
+
+    async function handleRole (role: string) {
+        const roleError = await validateRole(role)
+        if (roleError) {
+            errors.push(roleError)
+        }
+    
+        if (!roleError) {
+            const foundRole = await Role.findOne({ name: role })
+            if (foundRole) {
+                newVolunteer.roles = [{
+                    roleId: foundRole._id,
+                    name: foundRole.name
+                }]
+            }
+        } else {
+            newVolunteer.roles = []
+        }
+    }
+
+    async function handleDocument(documentName: string, provided: string) {
+        if (!newVolunteer.documents) {
+            newVolunteer.documents = []
+        }
+
+        const documentDoc = await Document.findOne({ name: documentName })
+        if (!documentDoc) {
+            throw createHttpError(HttpStatusCode.NotFound, `${documentName} Document Not Found`)
+        } else {
+            const isProvided = provided.toLowerCase() === 'y'
+            if (isProvided) {
+                newVolunteer.documents.push({
+                    documentId: documentDoc._id,
+                    name: documentDoc.name,
+                    isProvided: true
+                })
+            }
+        }
+    }
+
+    async function handleBirthday(birthday: string) {
+        const birthdayError = await validateBirthday(birthday)
+        if (birthdayError) {
+            errors.push(birthdayError)
+        } else {
+            const formattedBirthday = formatDate(birthday)
+            newVolunteer.birthday = moment.utc(formattedBirthday, 'DD MMMM YYYY').startOf('day').toDate()
+        } // Ignore else - birthday is null if error
+    }
+
+    async function handleAwards() {
+        const fetchedAwards = await Award.find({}).sort({ requiredServiceLength: 1 })
+        if (fetchedAwards.length === 0) {
+            throw createHttpError(HttpStatusCode.NotFound, 'No Awards Found')
+        }
+
+        if (!newVolunteer.awards) {
+            newVolunteer.awards = []
+        }
+
+        // Adds awards that are achieved before today and adjusts based on if they have been given
+        let currentAwardIndex = 0
+        for (let i = START_OF_AWARDS_INDEX; i <= END_OF_AWARDS_INDEX; i += 4) {
+            const award = fetchedAwards[currentAwardIndex]
+            const achievedDate = volunteer[i]
+            const isGiven = volunteer[i + 3].toLowerCase() === 'y'
+            if (achievedDate === '') {
                 errors.push({
-                    message: `${achievedDate} is an invalid achieved date for ${award.name}. Check it is in the format DD/MM/YYYY`,
-                    type: 'formatError',
+                    message: `Achieved Date for ${award.name} is missing`,
+                    type: 'missingValue',
                     field: award.name
                 })
-                newVolunteer.awards.push({
-                    awardId: award._id,
-                    name: award.name,
-                    achievedDate: null,
-                    givenDate: null,
-                    isGiven: false
-                })
-            } else if (moment(achievedDate, 'DD-MM-YYYY').isBefore(moment().startOf('day'))) {
-                // dates are provided into the future so need to only include the ones before today
-                const formattedAchievedDate = moment.utc(volunteer[i], 'DD-MM-YYYY').startOf('day')
-                if (isGiven) {
-                    newVolunteer.awards.push({
-                        awardId: award._id,
-                        name: award.name,
-                        achievedDate: formattedAchievedDate.toDate(),
-                        givenDate: formattedAchievedDate.toDate(),
-                        isGiven: true
+            } else {
+                if (!moment(achievedDate, 'DD-MM-YYYY').isValid()) {
+                    errors.push({
+                        message: `${achievedDate} is an invalid achieved date for ${award.name}. Check it is in the format DD/MM/YYYY`,
+                        type: 'formatError',
+                        field: award.name
                     })
-                } else {
-                    // errors.push({
-                    //     message: `${award.name} has been achieved but has not been given`,
-                    //     type: 'notGiven',
-                    //     field: award.name
-                    // })
                     newVolunteer.awards.push({
                         awardId: award._id,
                         name: award.name,
-                        achievedDate: formattedAchievedDate.toDate(),
+                        achievedDate: null,
                         givenDate: null,
                         isGiven: false
                     })
+                } else if (moment(achievedDate, 'DD-MM-YYYY').isBefore(moment().startOf('day'))) {
+                    // dates are provided into the future so need to only include the ones before today
+                    const formattedAchievedDate = moment.utc(volunteer[i], 'DD-MM-YYYY').startOf('day')
+                    if (isGiven) {
+                        newVolunteer.awards.push({
+                            awardId: award._id,
+                            name: award.name,
+                            achievedDate: formattedAchievedDate.toDate(),
+                            givenDate: formattedAchievedDate.toDate(),
+                            isGiven: true
+                        })
+                    } else {
+                        // errors.push({
+                        //     message: `${award.name} has been achieved but has not been given`,
+                        //     type: 'notGiven',
+                        //     field: award.name
+                        // })
+                        newVolunteer.awards.push({
+                            awardId: award._id,
+                            name: award.name,
+                            achievedDate: formattedAchievedDate.toDate(),
+                            givenDate: null,
+                            isGiven: false
+                        })
+                    }
                 }
             }
+            currentAwardIndex++
         }
-        currentAwardIndex++
     }
 
-    // Training
-    newVolunteer.training = []
+    async function handleTraining(trainingName: string, trainingDate: string) {
+        if (!newVolunteer.training) {
+            newVolunteer.training = []
+        }
 
-    const foodHygieneLvl2Doc = await Training.findOne({ name: 'Food Hygiene Lvl 2' })
-    if (!foodHygieneLvl2Doc) {
-        throw createHttpError(HttpStatusCode.NotFound, 'Food Hygiene Lvl 2 Training Document Not Found')
-    } else {
-        if (volunteer[VolunteerFields.FoodHygieneLvl2] !== '') {
-            if (!moment(volunteer[VolunteerFields.FoodHygieneLvl2], 'DD-MM-YYYY').isValid()) {
-                errors.push({
-                    message: `(Food Hygiene Lvl2) ${volunteer[VolunteerFields.FoodHygieneLvl2]} is an invalid training date. Check it is in the format DD/MM/YYYY`,
-                    type: 'formatError',
-                    field: 'Food Hygiene'
-                })
+        const trainingDoc = await Training.findOne({ name: trainingName })
+        if (!trainingDoc) {
+            throw createHttpError(HttpStatusCode.NotFound, `${trainingName} Training Document Not Found`)
+        } else {
+            if (trainingDate !== '') {
+                let completedOn = null
+                if (!moment(trainingDate, 'DD-MM-YYYY').isValid()) {
+                    errors.push({
+                        message: `(${trainingName}) ${trainingName} is an invalid training date. Check it is in the format DD/MM/YYYY`,
+                        type: 'formatError',
+                        field: trainingName
+                    })
+                } else {
+                    completedOn = moment.utc(trainingDate, 'DD-MM-YYYY').startOf('day').toDate()
+                }
+
                 newVolunteer.training.push({
-                    trainingId: foodHygieneLvl2Doc._id,
-                    name: foodHygieneLvl2Doc.name,
-                    completedOn: null,
-                    needsRetraining: false
-                })
-            } else {
-                newVolunteer.training.push({
-                    trainingId: foodHygieneLvl2Doc._id,
-                    name: foodHygieneLvl2Doc.name,
-                    completedOn: moment.utc(volunteer[VolunteerFields.FoodHygieneLvl2], 'DD-MM-YYYY').startOf('day').toDate(),
+                    trainingId: trainingDoc._id,
+                    name: trainingDoc.name,
+                    completedOn: completedOn,
                     needsRetraining: false
                 })
             }
         }
     }
 
-    const foodHygieneLvl3Doc = await Training.findOne({ name: 'Food Hygiene Lvl 3' })
-    if (!foodHygieneLvl3Doc) {
-        throw createHttpError(HttpStatusCode.NotFound, 'Food Hygiene Lvl 3 Training Document Not Found')
-    } else {
-        if (volunteer[VolunteerFields.FoodHygieneLvl3] !== '') {
-            if (!moment(volunteer[VolunteerFields.FoodHygieneLvl3], 'DD-MM-YYYY').isValid()) {
-                errors.push({
-                    message: `(Food Hygiene Lvl 3) ${volunteer[VolunteerFields.FoodHygieneLvl3]} is an invalid training date. Check it is in the format DD/MM/YYYY`,
-                    type: 'formatError',
-                    field: 'Food Hygiene'
-                })
-                newVolunteer.training.push({
-                    trainingId: foodHygieneLvl3Doc._id,
-                    name: foodHygieneLvl3Doc.name,
-                    completedOn: null,
-                    needsRetraining: false
-                })
-            } else {
-                newVolunteer.training.push({
-                    trainingId: foodHygieneLvl3Doc._id,
-                    name: foodHygieneLvl3Doc.name,
-                    completedOn: moment.utc(volunteer[VolunteerFields.FoodHygieneLvl3], 'DD-MM-YYYY').startOf('day').toDate(),
-                    needsRetraining: false
-                })
-            }
-        }
-    }
+    await handleName(volunteer[VolunteerFields.Name])
 
-    const naloxoneDoc = await Training.findOne({ name: 'Naloxone' })
-    if (!naloxoneDoc) {
-        throw createHttpError(HttpStatusCode.NotFound, 'Naloxone Training Document Not Found')
-    } else {
-        if (volunteer[VolunteerFields.Naloxone] !== '') {
-            if (!moment(volunteer[VolunteerFields.Naloxone], 'DD-MM-YYYY').isValid()) {
-                errors.push({
-                    message: `(Naloxone) ${volunteer[VolunteerFields.Naloxone]} is an invalid training date. Check it is in the format DD/MM/YYYY`,
-                    type: 'formatError',
-                    field: 'Naloxone'
-                })
-                newVolunteer.training.push({
-                    trainingId: naloxoneDoc._id,
-                    name: naloxoneDoc.name,
-                    completedOn: null,
-                    needsRetraining: false
-                })
-            } else {
-                newVolunteer.training.push({
-                    trainingId: naloxoneDoc._id,
-                    name: naloxoneDoc.name,
-                    completedOn: moment.utc(volunteer[VolunteerFields.Naloxone], 'DD-MM-YYYY').startOf('day').toDate(),
-                    needsRetraining: false
-                })
-            }
-        }
-    }
+    await handleStartDate(volunteer[VolunteerFields.StartDate])
 
-    const safegaurdingTrainingDoc = await Training.findOne({ name: 'Safeguarding and Values' })
-    if (!safegaurdingTrainingDoc) {
-        throw createHttpError(HttpStatusCode.NotFound, 'Safeguarding Training Document Not Found')
-    } else {
-        if (volunteer[VolunteerFields.SafegaurdingTraining] !== '') {
-            if (!moment(volunteer[VolunteerFields.SafegaurdingTraining], 'DD-MM-YYYY').isValid()) {
-                errors.push({
-                    message: `(Safeguarding) ${volunteer[VolunteerFields.SafegaurdingTraining]} is an invalid training date. Check it is in the format DD/MM/YYYY`,
-                    type: 'formatError',
-                    field: 'Safeguarding and Values'
-                })
-                newVolunteer.training.push({
-                    trainingId: safegaurdingTrainingDoc._id,
-                    name: safegaurdingTrainingDoc.name,
-                    completedOn: null,
-                    needsRetraining: false
-                })
-            } else {
-                newVolunteer.training.push({
-                    trainingId: safegaurdingTrainingDoc._id,
-                    name: safegaurdingTrainingDoc.name,
-                    completedOn: moment.utc(volunteer[VolunteerFields.SafegaurdingTraining], 'DD-MM-YYYY').startOf('day').toDate(),
-                    needsRetraining: false
-                })
-            }
-        }
-    }
+    await handleIsArchived(false)
 
-    const firstAidTrainingDoc = await Training.findOne({ name: 'First Aid' })
-    if (!firstAidTrainingDoc) {
-        throw createHttpError(HttpStatusCode.NotFound, 'First Aid Training Document Not Found')
-    } else {
-        if (volunteer[VolunteerFields.FirstAidTraining] !== '') {
-            if (!moment(volunteer[VolunteerFields.FirstAidTraining], 'DD-MM-YYYY').isValid()) {
-                errors.push({
-                    message: `(First Aid) ${volunteer[VolunteerFields.FirstAidTraining]} is an invalid training date. Check it is in the format DD/MM/YYYY`,
-                    type: 'formatError',
-                    field: 'First Aid'
-                })
-                newVolunteer.training.push({
-                    trainingId: firstAidTrainingDoc._id,
-                    name: firstAidTrainingDoc.name,
-                    completedOn: null,
-                    needsRetraining: false
-                })
-            } else {
-                newVolunteer.training.push({
-                    trainingId: firstAidTrainingDoc._id,
-                    name: firstAidTrainingDoc.name,
-                    completedOn: moment.utc(volunteer[VolunteerFields.FirstAidTraining], 'DD-MM-YYYY').startOf('day').toDate(),
-                    needsRetraining: false
-                })
-            }
-        }
-    }
+    await handleBreakDuration(volunteer[VolunteerFields.BreakDuration])
+
+    await handleRole(volunteer[VolunteerFields.Role])
+
+    await handleDocument('Reference Check One', volunteer[VolunteerFields.ReferenceCheckOne])
+    await handleDocument('Reference Check Two', volunteer[VolunteerFields.ReferenceCheckTwo])
+    await handleDocument('Photo Consent', volunteer[VolunteerFields.PhotoConsent])
+    await handleDocument('Induction', volunteer[VolunteerFields.Induction])
+
+    await handleBirthday(volunteer[VolunteerFields.Birthday])
+
+    await handleAwards()
+
+    await handleTraining('Food Hygiene Lvl 2', volunteer[VolunteerFields.FoodHygieneLvl2])
+    await handleTraining('Food Hygiene Lvl 3', volunteer[VolunteerFields.FoodHygieneLvl3])
+    await handleTraining('Naloxone', volunteer[VolunteerFields.Naloxone])
+    await handleTraining('Safeguarding and Values', volunteer[VolunteerFields.SafegaurdingTraining])
+    await handleTraining('First Aid', volunteer[VolunteerFields.FirstAidTraining])
 
     return {
         volunteer: newVolunteer,
@@ -777,7 +600,129 @@ const createVolunteerFromData = async function (volunteer: string[]): Promise<Cr
     }
 }
 
-const formatDate = function (dateString: string) {
+/**
+ * Validates the name of a volunteer.
+ * @param name - The name to be validated.
+ * @returns A validation error object if the name is empty or already exists, otherwise null.
+ */
+const validateName = async (name: string) => {
+    if (name === '') {
+        throw createHttpError(HttpStatusCode.BadRequest, 'Name is missing, cannot create volunteer')
+    }
+
+    const foundVolunteer = await Volunteer.findOne({ name })
+    if (foundVolunteer) {
+        return {
+            message: `${name} already exists. Cannot create duplicate volunteer`,
+            type: 'duplicateVolunteer',
+            field: name
+        }
+    }
+
+    return null
+}
+
+/**
+ * Validates the start date.
+ * @param startDate - The start date to validate.
+ * @returns A promise that resolves to a CreateError object if the start date is invalid or missing, otherwise null.
+ */
+const validateStartDate = async (startDate: string): Promise<CreateError | null> => {
+    if (startDate === '') {
+        return {
+            message: 'Start Date is missing',
+            type: 'missingValue',
+            field: 'startDate'
+        }
+    } else if (!moment(startDate, 'DD-MM-YYYY').isValid()) {
+        return {
+            message: `${startDate} is an invalid start date. Check it is in the format DD/MM/YYYY`,
+            type: 'formatError',
+            field: 'startDate'
+        }
+    }
+
+    return null
+}
+
+/**
+ * Validates the break duration.
+ * @param breakDurationString - The break duration as a string.
+ * @returns A Promise that resolves to a CreateError object if the break duration is invalid, or null if it is valid.
+ */
+const validateBreakDuration = async (breakDurationString: string): Promise<CreateError | null> => {
+    const breakDuration = parseInt(breakDurationString)
+    if (isNaN(breakDuration)) {
+        return {
+            message: 'Break duration is missing or is not a number',
+            type: 'missingValue',
+            field: 'breakDuration'
+        }
+    } else if (breakDuration < 0) {
+        return {
+            message: `Break duration must be greater than or equal to 0. Was given ${breakDuration}`,
+            type: 'formatError',
+            field: 'breakDuration'
+        }
+    }
+
+    return null
+}
+
+/**
+ * Validates a role by checking if it exists in the database.
+ * @param role - The role to be validated.
+ * @returns A Promise that resolves to a CreateError object if the role is invalid or missing, otherwise null.
+ */
+const validateRole = async (role: string): Promise<CreateError | null> => {
+    const foundRole = await Role.findOne({ name: role })
+    if (role === '') {
+        return {
+            message: 'Role is missing',
+            type: 'missingValue',
+            field: 'roles'
+        }
+    } else if (!foundRole) {
+        return {
+            message: `${role} is not a valid role`,
+            type: 'invalidRole',
+            field: role
+        }
+    }
+
+    return null
+}
+
+/**
+ * Validates a birthday string.
+ * @param birthday - The birthday string to validate.
+ * @returns A Promise that resolves to a CreateError object if the birthday is invalid, or null if it is valid.
+ */
+const validateBirthday = async (birthday: string): Promise<CreateError | null> => {
+    const formattedBirthday = formatDate(birthday)
+    if (birthday === '') {
+        return {
+            message: 'Birthday is missing',
+            type: 'missingValue',
+            field: 'birthday'
+        }
+    } else if (formattedBirthday === null) {
+        return {
+            message: `${birthday} is an invalid birthday. Check it is in the format: Day Month`,
+            type: 'formatError',
+            field: 'birthday'
+        }
+    }
+
+    return null
+}
+
+/**
+ * Formats a date string into a specific format.
+ * @param dateString - The date string to be formatted.
+ * @returns The formatted date string or null if the date format is invalid.
+ */
+const formatDate = function (dateString: string): (string | null) {
     const regex = /(\d{1,2})(?:st|nd|rd|th)?\s(\w+)|(\w+)\s(\d{1,2})(?:st|nd|rd|th)?/; // Updated regex pattern
     const match = dateString.match(regex);
 
