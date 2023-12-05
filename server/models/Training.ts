@@ -44,6 +44,9 @@ const trainingSchema = new Schema<ITraining>({
 
 export type TrainingDocument = ITraining & mongoose.Document;
 
+/**
+ * Validates that the training name is unique before creating a new training.
+ */
 trainingSchema.pre('save', async function (next) {
   const nameRegex = ignoreCaseRegex(this.name);
   const existingTraining = await this.model('Training').findOne({ name: { $regex: nameRegex } });
@@ -53,6 +56,10 @@ trainingSchema.pre('save', async function (next) {
   next();
 });
 
+/**
+ * Validates that the training name is unique before updating a training.
+ * Updates the name field of all the awards in the Volunteer schema if the training name field has been modified.
+ */
 trainingSchema.pre('findOneAndUpdate', async function (next) {
   const trainingToUpdate = await this.model.findOne(this.getQuery()) as TrainingDocument | null;
   if (!trainingToUpdate) {

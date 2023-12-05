@@ -2,8 +2,9 @@ import mongoose, { Schema } from "mongoose";
 import moment from "moment";
 import { DuplicateKeyError } from "../utils/errors/DuplicateKeyError";
 import { DocumentDocument } from "./Document";
-import { IExcludedRole, TrainingDocument } from "./Training";
+import { TrainingDocument } from "./Training";
 import { AwardDocument } from "./Award";
+import { calculateAchievedDate, calculateServiceTimeInMonths, getAwardById, hasAchievedAward, isRoleExcluded, isTrainingValid, trainingMatches } from './sharedUtils'
 
 export interface IVolunteerTraining {
   trainingId: mongoose.Types.ObjectId,
@@ -193,6 +194,9 @@ const volunteerSchema = new Schema<IVolunteer, VolunteerModel, IVolunteerMethods
 
 type VolunteerDocument = (mongoose.Document<unknown, {}, IVolunteer> & Omit<IVolunteer & {_id: mongoose.Types.ObjectId;}, keyof IVolunteerMethods> & IVolunteerMethods)
 
+/**
+ * Validates that the volunteer name is unique before creating a new volunteer.
+ */
 volunteerSchema.pre('save', async function (next) {
   const existingVolunteer = await this.model('Volunteer').findOne({ name: { $regex: new RegExp(`^${this.name}$`, 'i') } });
   if (existingVolunteer) {
@@ -201,6 +205,10 @@ volunteerSchema.pre('save', async function (next) {
   next();
 });
 
+/**
+ * Validates that the volunteer name is unique before updating a volunteer.
+ * Updates the name field of all the awards in the Volunteer schema if the volunteer name field has been modified.
+ */
 volunteerSchema.pre('findOneAndUpdate', async function (next) {
   const volunteerToUpdate = await this.model.findOne(this.getQuery()) as VolunteerDocument;
 
@@ -240,7 +248,13 @@ volunteerSchema.pre('findOneAndUpdate', async function (next) {
   next();
 });
 
-volunteerSchema.methods.findMissingDocuments = async function (this: IVolunteer, fetchedDocuments) {
+/**
+ * Finds the documents that are missing from the volunteer's documents array
+ * @param this - The volunteer document
+ * @param fetchedDocuments - The documents fetched from the database
+ * @returns {Promise<DocumentDocument[]>}The documents that are missing from the volunteer's documents array
+ */
+volunteerSchema.methods.findMissingDocuments = async function (this: IVolunteer, fetchedDocuments): Promise<DocumentDocument[]> {
   // Get the volunteers document ids as strings
   const volunteerDocumentIds = this.documents.map((document) => {
     return document.documentId.toString()
@@ -250,16 +264,26 @@ volunteerSchema.methods.findMissingDocuments = async function (this: IVolunteer,
   return missingDocuments
 }
 
-volunteerSchema.methods.findNotProvidedDocuments = async function (this: IVolunteer) {
+/**
+ * Finds the documents that are not provided
+ * @param this - The volunteer document
+ * @returns {Promise<IVolunteerDocument[]>}The documents that are not provided
+ */
+volunteerSchema.methods.findNotProvidedDocuments = async function (this: IVolunteer): Promise<IVolunteerDocument[]> {
   // Filter out the documents that are provided
   const outstandingDocuments = this.documents.filter(document => document.isProvided === false)
   // If there are any outstanding documents, add the volunteer to the array
   return outstandingDocuments
 }
 
-volunteerSchema.statics.updateOverdueTraining = async function (training: TrainingDocument[]) {
+/**
+ * Updates the volunteers with their training updated
+ * @param training - The training fetched from the database
+ * @returns {Promise<IVolunteer[]>} - The volunteers with their training updated
+ */
+volunteerSchema.statics.updateOverdueTraining = async function (training: TrainingDocument[]): Promise<IVolunteer[]> {
   let volunteers = await this.find({}).select('_id name training').exec()
-  return await Promise.all(volunteers.map(async (volunteer) => {
+  return Promise.all(volunteers.map(async (volunteer) => {
     const updatedTraining = await volunteer.updateOverdueTraining(training)
     volunteer.training = updatedTraining
     const updatedVolunteer = await volunteer.save()
@@ -267,8 +291,13 @@ volunteerSchema.statics.updateOverdueTraining = async function (training: Traini
   }))
 }
 
-// Only updates the training in the volunteer's training array - not missing training
-volunteerSchema.methods.updateOverdueTraining = async function (this: IVolunteer, training) {
+/**
+ * Updates the volunteer's training with the needsRetraining property set to true if the training is not valid
+ * @param this - The volunteer document
+ * @param training - The training fetched from the database
+ * @returns {Promise<IVolunteerTraining[]>} - The volunteer's training with the needsRetraining property set to true if the training is not valid
+ */
+volunteerSchema.methods.updateOverdueTraining = async function (this: IVolunteer, training): Promise<IVolunteerTraining[]> {
   const addOverdueTraining = (training: TrainingDocument[]) => {
     let overdueTraining = [] as IVolunteerTraining[]
     // Loop through the volunteer's training
@@ -300,7 +329,13 @@ volunteerSchema.methods.updateOverdueTraining = async function (this: IVolunteer
   return addOverdueTraining(training)
 }
 
-volunteerSchema.methods.findMissingTraining = async function (this: IVolunteer, training) {
+/**
+ * Finds the training that is missing from the volunteer's training array
+ * @param this - The volunteer document
+ * @param training - The training fetched from the database
+ * @returns {Promise<MissingTrainingResponse[]>}The training that is missing from the volunteer's training array
+ */
+volunteerSchema.methods.findMissingTraining = async function (this: IVolunteer, training): Promise<MissingTrainingResponse[]> {
   let missingTraining = [] as MissingTrainingResponse[]
   // Loop through the fetched training
   training.forEach(fetchedTraining => {
@@ -325,7 +360,14 @@ volunteerSchema.methods.findMissingTraining = async function (this: IVolunteer, 
   return missingTraining
 }
 
-volunteerSchema.methods.findOverdueTraining = async function (this: IVolunteer, training, daysThreshold) {
+/**
+ * Finds the training that is overdue for the volunteer
+ * @param this - The volunteer document
+ * @param training - The training fetched from the database
+ * @param daysThreshold - The number of days to add to the current date
+ * @returns {Promise<OverdueTrainingResponse[]>}The training that is overdue for the volunteer
+ */
+volunteerSchema.methods.findOverdueTraining = async function (this: IVolunteer, training, daysThreshold): Promise<OverdueTrainingResponse[]> {
   let overdueTraining = [] as OverdueTrainingResponse[]
   // Loop through the volunteer's training
   this.training.forEach((volunteerTraining) => {
@@ -351,7 +393,14 @@ volunteerSchema.methods.findOverdueTraining = async function (this: IVolunteer, 
   return overdueTraining
 }
 
-volunteerSchema.methods.findUpcomingAwards = async function (this: IVolunteer, awards, daysThreshold) {
+/**
+ * Finds the awards that are upcoming for the volunteer
+ * @param this - The volunteer document
+ * @param awards - The awards fetched from the database
+ * @param daysThreshold - The number of days to add to the current date
+ * @returns {Promise<IVolunteerAward[]>}The awards that are upcoming for the volunteer
+ */
+volunteerSchema.methods.findUpcomingAwards = async function (this: IVolunteer, awards, daysThreshold): Promise<IVolunteerAward[]> {
   const serviceTimeInMonths = calculateServiceTimeInMonths(this.startDate, this.breakDuration, daysThreshold)
   let upcomingAwards = [] as IVolunteerAward[]
   awards.forEach(award => {
@@ -360,7 +409,7 @@ volunteerSchema.methods.findUpcomingAwards = async function (this: IVolunteer, a
       upcomingAwards.push({
         awardId: award._id,
         name: award.name,
-        achievedDate: achievedDate.toDate(),
+        achievedDate: achievedDate,
         givenDate: null,
         isGiven: false
       })
@@ -369,7 +418,13 @@ volunteerSchema.methods.findUpcomingAwards = async function (this: IVolunteer, a
   return upcomingAwards
 }
 
-volunteerSchema.methods.findAwardsNotGiven = async function (this: IVolunteer, awards) {
+/**
+ * Finds the awards that are not given for the volunteer
+ * @param this - The volunteer document
+ * @param awards - The awards fetched from the database
+ * @returns {Promise<IVolunteerAward[]>}The awards that are not given for the volunteer
+ */
+volunteerSchema.methods.findAwardsNotGiven = async function (this: IVolunteer, awards): Promise<IVolunteerAward[]> {
   let notGivenAwards = [] as IVolunteerAward[]
   this.awards.forEach(achievedAward => {
     if (!achievedAward.isGiven) {
@@ -380,31 +435,40 @@ volunteerSchema.methods.findAwardsNotGiven = async function (this: IVolunteer, a
       const achievedDate = calculateAchievedDate(this.startDate, this.breakDuration, award.requiredServiceLength)
       notGivenAwards.push({
         ...achievedAward,
-        achievedDate: achievedDate.toDate()
+        achievedDate: achievedDate
       })
     }
   })
   return notGivenAwards
 }
 
-// Updates the awards that are overdue at the time of the call (called on the model)
-// Not currently implemented within schema so need to take the code from the api call and put it here
-volunteerSchema.statics.updateUpcomingAwards = async function (awards) {
-  let volunteers = await this.find()
+/**
+ * Updates the awards that are upcoming at the time of the call (called on all volunteers)
+ * @param awards - The awards fetched from the database
+ * @returns {Promise<IVolunteer[]>}The volunteers with their awards updated
+ */
+volunteerSchema.statics.updateUpcomingAwards = async function (awards): Promise<IVolunteer[]> {
+  const volunteers = await this.find({})
 
-  return await Promise.all(volunteers.map(async (volunteer) => {
+  const updatedVolunteers = await Promise.all(volunteers.map(async (volunteer) => {
     let updatedAwards = await volunteer.updateUpcomingAwards(awards)
     if (updatedAwards.length > 0) {
       volunteer.awards = updatedAwards
       return volunteer
     }
   }))
+
+  return updatedVolunteers.filter(volunteer => volunteer !== undefined) as IVolunteer[]
 }
 
-// Updates the awards that are overdue at the time of the call (called on a specific volunteer)
-// Code from the check awards function needs to go here
-//TODO: Any awards which have a given date that is valid should have the isGiven field set to true
-volunteerSchema.methods.updateUpcomingAwards = async function (this: IVolunteer, awards) {
+/**
+ * Updates the awards that are upcoming for the volunteer
+ * @param this - The volunteer document
+ * @param awards - The awards fetched from the database
+ * @todo Any awards which have a given date that is valid should have the isGiven field set to true
+ * @returns {Promise<IVolunteerAward[]>}The awards that are upcoming for the volunteer
+ */
+volunteerSchema.methods.updateUpcomingAwards = async function (this: IVolunteer, awards): Promise<IVolunteerAward[]> {
   let upcomingAwards = [] as IVolunteerAward[]
 
   const addAwardsNotGiven = () => {
@@ -417,7 +481,7 @@ volunteerSchema.methods.updateUpcomingAwards = async function (this: IVolunteer,
         const achievedDate = calculateAchievedDate(this.startDate, this.breakDuration, correspondingAward.requiredServiceLength)
         upcomingAwards.push({
           ...achievedAward,
-          achievedDate: achievedDate.toDate()
+          achievedDate: achievedDate
         })
       }
     })
@@ -432,7 +496,7 @@ volunteerSchema.methods.updateUpcomingAwards = async function (this: IVolunteer,
           {
             awardId: award._id,
             name: award.name,
-            achievedDate: achievedDate.toDate(),
+            achievedDate: achievedDate,
             givenDate: null,
             isGiven: false
           }
@@ -460,73 +524,6 @@ volunteerSchema.methods.updateUpcomingAwards = async function (this: IVolunteer,
   addPreviousAwards()
 
   return upcomingAwards
-}
-
-//Helper functions for awards
-
-const calculateServiceTimeInMonths = (startDate: Date, breakDuration: number, daysThreshold: number) => {
-  let adjustedDate = moment().subtract(breakDuration, 'days')
-  adjustedDate = adjustedDate.add(daysThreshold, 'days')
-  let temp = adjustedDate.diff(startDate, 'months')
-  return temp
-}
-
-const calculateAchievedDate = (startDate: Date, breakDuration: number, requiredServiceLength: number) => {
-  let start = moment(startDate)
-  let addedDays = start.add(breakDuration, 'days')
-  let addedLength = addedDays.add(requiredServiceLength, 'months')
-  return addedLength
-}
-
-const hasAchievedAward = (awards: IVolunteerAward[], idToCheck: mongoose.Types.ObjectId) => {
-  return awards.some(achievedAward => String(achievedAward.awardId) === String(idToCheck))
-}
-
-const getAwardById = (awards: AwardDocument[], id: mongoose.Types.ObjectId) => {
-  return awards.find(award => String(award._id) === String(id))
-}
-
-// Helper functions for training
-
-const isTrainingValid = (volunteerTraining: IVolunteerTraining, fetchedTraining: TrainingDocument, daysThreshold: number) => {
-  if (volunteerTraining.completedOn === null) {
-    return false
-  }
-
-  if (volunteerTraining.needsRetraining) {
-    return false
-  }
-
-  if (!fetchedTraining) {
-    return false
-  }
-
-  let currentDateWithThreshold = moment().add(daysThreshold, 'days')
-  let timeSinceCompleted = currentDateWithThreshold.diff(moment(volunteerTraining.completedOn), 'years', true)
-  return timeSinceCompleted < fetchedTraining.renewalFrequency
-}
-
-const trainingMatches = (volunteerTraining: IVolunteerTraining, fetchedTraining: TrainingDocument) => {
-  if (volunteerTraining === null || fetchedTraining === null) {
-    return false
-  }
-  return String(volunteerTraining.trainingId) === String(fetchedTraining._id)
-}
-
-const isRoleExcluded = (volunteerRoles: IVolunteerRole[], excludedRoles: IExcludedRole[]) => {
-  // If the training does not have any roles then every volunteer should have it
-  if (excludedRoles === undefined || excludedRoles.length === 0) {
-    return false
-  }
-  // Extract the role ids from the excluded roles for difference calculation
-  const excludedRoleIds = excludedRoles.map(excludedRole => excludedRole.roleId.toString())
-  // Get the difference between the volunteer's roles and the excluded roles based on the role ids
-  const roleDifference = volunteerRoles.filter(volunteerRole => {
-    return !excludedRoleIds.includes(volunteerRole.roleId.toString())
-  })
-  // If the difference is empty, then the volunteer has all the excluded roles
-  // e.g. volunteer has roles [Monday, Tuesday] and training excluded roles [Monday, Tuesday]
-  return (roleDifference.length === 0)
 }
 
 export const Volunteer = mongoose.model<IVolunteer, VolunteerModel>("Volunteer", volunteerSchema);

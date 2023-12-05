@@ -1,8 +1,8 @@
 import mongoose, { Schema, Model } from "mongoose";
-import moment from "moment";
 import { IVolunteerAward, Volunteer } from "./Volunteer";
 import { DuplicateKeyError } from '../utils/errors/DuplicateKeyError'
 import { ignoreCaseRegex } from "../utils/utils";
+import { calculateServiceTimeInMonths, calculateAchievedDate } from "./sharedUtils";
 
 export interface IAward {
   name: string,
@@ -92,7 +92,7 @@ awardSchema.static('autoFill', async function (startDate: Date, breakDuration: n
 })
 
 const addUpcomingAwards = (fetchedAwards: AwardDocument[], startDate: Date, breakDuration: number): IVolunteerAward[] => {
-  const serviceTimeInMonths = calculateServiceTimeInMonths(startDate, breakDuration)
+  const serviceTimeInMonths = calculateServiceTimeInMonths(startDate, breakDuration, 0)
   let upcomingAwards: IVolunteerAward[] = []
   fetchedAwards.forEach((award) => {
     if (award.requiredServiceLength <= serviceTimeInMonths) {
@@ -107,18 +107,6 @@ const addUpcomingAwards = (fetchedAwards: AwardDocument[], startDate: Date, brea
     }
   });
   return upcomingAwards
-}
-
-const calculateServiceTimeInMonths = (startDate: Date, breakDuration: number): number => {
-  const currentDateMinusBreakDuration = moment().subtract(breakDuration, 'days')
-  const serviceTimeInMonths = currentDateMinusBreakDuration.diff(moment(startDate), 'months')
-  return serviceTimeInMonths
-}
-
-const calculateAchievedDate = (startDate: Date, breakDuration: number, requiredServiceLength: number): Date => {
-  const startDateWithBreak = moment(startDate).add(breakDuration, 'days');
-  const achievedDate = startDateWithBreak.add(requiredServiceLength, 'months');
-  return achievedDate.toDate();
 }
 
 export const Award = mongoose.model<IAward, AwardModel>("Award", awardSchema);
