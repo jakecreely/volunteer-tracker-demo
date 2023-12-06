@@ -164,8 +164,15 @@ const findUpcomingBirthdays = async function (daysThreshold: number): Promise<Up
         }
     })
 
-    // Sort upcoming birthdays by days remaining
-    upcomingBirthdays.sort((a, b) => a.daysUntilBirthday - b.daysUntilBirthday);
+    // Sort upcoming birthdays by days remaining, then by name
+    upcomingBirthdays.sort((a, b) => {
+        const diff = a.daysUntilBirthday - b.daysUntilBirthday;
+        if (diff !== 0) {
+            return diff;
+        } else {
+            return a.name.localeCompare(b.name);
+        }
+    });
 
     return upcomingBirthdays
 }
