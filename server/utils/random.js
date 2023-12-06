@@ -1,14 +1,9 @@
 const { faker } = require('@faker-js/faker');
 
-const documents = ["Document 1", "Document 2", "Document 3", "Document 4"]
-const roles = ["Role 1", "Role 2", "Role 3", "Role 4"]
-const awards = ["Award 1", "Award 2", "Award 3"]
-const training = ["Training 1", "Training 2", "Training 3"]
-
 const randomVolunteer = () => {
     return {
         id: faker.database.mongodbObjectId(),
-        name: faker.person.fullName(),
+        name: faker.person.fullName() + Date.now(),
         startDate: faker.date.past({years: 10}).toISOString(),
         birthday: faker.date.birthdate().toISOString(),
         breakDuration: faker.number.int({min: 0, max: 1000}), // Max could be present - start date
