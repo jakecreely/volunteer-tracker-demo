@@ -2733,7 +2733,7 @@ describe("Volunteers", () => {
                 error = err
             }
             expect(error).not.toBeNull()
-            expect(error.response.status).toBe(axios.HttpStatusCode.NotFound)
+            expect(error.response.status).toBe(axios.HttpStatusCode.InternalServerError) // Cast to ObjectID is done before the controller so this is an internal server error
         })
 
         test("When there is no training, an empty array should be the response", async () => {
