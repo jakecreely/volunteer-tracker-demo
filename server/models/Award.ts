@@ -34,7 +34,10 @@ awardSchema.index({ name: 1 }, { unique: true });
  */
 awardSchema.pre('save', async function (next) {
   const nameRegex = ignoreCaseRegex(this.name);
-  const existingAward = await this.model('Award').findOne({ name: { $regex: nameRegex } });
+  const existingAward = await this.model('Award').findOne({
+    _id: { $ne: this._id }, // Exclude the current award
+    name: { $regex: nameRegex } 
+  });
   if (existingAward) {
     return next(new DuplicateKeyError('An Award with the same name already exists.'));
   }
@@ -55,7 +58,10 @@ awardSchema.pre('findOneAndUpdate', async function (next) {
 
   if (updateFields.name && updateFields.name !== awardToUpdate.name) {
     const nameRegex = ignoreCaseRegex(updateFields.name);
-    const existingAward = await this.model.findOne({ name: { $regex: nameRegex } }) as AwardDocument | null;
+    const existingAward = await this.model.findOne({
+      _id: { $ne: awardToUpdate._id }, // Exclude the current award
+      name: { $regex: nameRegex } 
+    }) as AwardDocument | null;
     if (existingAward) {
       return next(new DuplicateKeyError('A award with the same name already exists.'));
     }

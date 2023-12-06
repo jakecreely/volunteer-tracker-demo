@@ -21,7 +21,10 @@ export type DocumentDocument = IDocument & mongoose.Document
  */
 documentSchema.pre('save', async function (next) {
   const nameRegex = ignoreCaseRegex(this.name);
-  const existingDocument = await this.model('Document').findOne({ name: { $regex: nameRegex } });
+  const existingDocument = await this.model('Document').findOne({
+    _id: { $ne: this._id }, // Exclude the current document
+    name: { $regex: nameRegex } 
+  });
   if (existingDocument) {
     return next(new DuplicateKeyError('A document with the same name already exists.'));
   }
@@ -41,7 +44,10 @@ documentSchema.pre('findOneAndUpdate', async function (next) {
 
   if (updateFields.name && updateFields.name !== documentToUpdate.name) {
     const nameRegex = ignoreCaseRegex(updateFields.name);
-    const existingDocument = await this.model.findOne({ name: { $regex: nameRegex } }) as DocumentDocument | null;
+    const existingDocument = await this.model.findOne({
+      _id: { $ne: documentToUpdate._id }, // Exclude the current document
+      name: { $regex: nameRegex } 
+    }) as DocumentDocument | null;
     if (existingDocument) {
       return next(new DuplicateKeyError('A document with the same name already exists.'));
     }

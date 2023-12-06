@@ -49,7 +49,10 @@ export type TrainingDocument = ITraining & mongoose.Document;
  */
 trainingSchema.pre('save', async function (next) {
   const nameRegex = ignoreCaseRegex(this.name);
-  const existingTraining = await this.model('Training').findOne({ name: { $regex: nameRegex } });
+  const existingTraining = await this.model('Training').findOne({ 
+    _id: { $ne: this._id }, // Exclude the current training
+    name: { $regex: nameRegex } 
+  });
   if (existingTraining) {
     return next(new DuplicateKeyError('Training with the same name already exists.'));
   }
@@ -70,7 +73,10 @@ trainingSchema.pre('findOneAndUpdate', async function (next) {
 
   if (updateFields.name && updateFields.name !== updateFields.name) {
     const nameRegex = ignoreCaseRegex(updateFields.name);
-    const existingTraining = await this.model.findOne({ name: { $regex: nameRegex } }) as TrainingDocument;
+    const existingTraining = await this.model.findOne({
+      _id: { $ne: trainingToUpdate._id }, // Exclude the current training
+      name: { $regex: nameRegex } 
+    }) as TrainingDocument;
     if (existingTraining) {
       return next(new DuplicateKeyError('Training with the same name already exists.'));
     }

@@ -22,7 +22,10 @@ export type RoleDocument = IRole & mongoose.Document;
  */
 roleSchema.pre('save', async function (next) {
   const nameRegex = ignoreCaseRegex(this.name);
-  const existingRole = await this.model('Role').findOne({ name: { $regex: nameRegex } });
+  const existingRole = await this.model('Role').findOne({
+    _id: { $ne: this._id }, // Exclude the current role
+    name: { $regex: nameRegex }
+  });
   if (existingRole) {
     return next(new DuplicateKeyError('A Role with the same name already exists.'));
   }
@@ -43,7 +46,10 @@ roleSchema.pre('findOneAndUpdate', async function (next) {
 
   if (updateFields.name && updateFields.name !== roleToUpdate.name) {
     const nameRegex = ignoreCaseRegex(updateFields.name);
-    const existingRole = await this.model.findOne({ name: { $regex: nameRegex } }) as RoleDocument | null;
+    const existingRole = await this.model.findOne({
+      _id: { $ne: roleToUpdate._id }, // Exclude the current role
+      name: { $regex: nameRegex } 
+    }) as RoleDocument | null;
     if (existingRole) {
       return next(new DuplicateKeyError('A Role with the same name already exists.'));
     }

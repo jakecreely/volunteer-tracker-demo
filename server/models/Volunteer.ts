@@ -198,11 +198,14 @@ type VolunteerDocument = (mongoose.Document<unknown, {}, IVolunteer> & Omit<IVol
  * Validates that the volunteer name is unique before creating a new volunteer.
  */
 volunteerSchema.pre('save', async function (next) {
-  const existingVolunteer = await this.model('Volunteer').findOne({ name: { $regex: new RegExp(`^${this.name}$`, 'i') } });
+  const existingVolunteer = await this.model('Volunteer').findOne({ 
+    _id: { $ne: this._id }, // Exclude the current document
+    name: { $regex: new RegExp(`^${this.name}$`, 'i') } 
+  })
   if (existingVolunteer) {
     return next(new DuplicateKeyError('A Volunteer with the same name already exists.'));
   }
-  next();
+  next()
 });
 
 /**
@@ -219,7 +222,10 @@ volunteerSchema.pre('findOneAndUpdate', async function (next) {
   const updateFields = this.getUpdate() as UpdateVolunteer; // Can be missing fields
 
   if (updateFields.name !== volunteerToUpdate.name) {
-    const existingVolunteer = await this.model.findOne({ name: { $regex: new RegExp(`^${updateFields.name}$`, 'i') } })
+    const existingVolunteer = await this.model.findOne({
+      _id: { $ne: volunteerToUpdate._id }, // Exclude the current document
+      name: { $regex: new RegExp(`^${updateFields.name}$`, 'i') } 
+    })
     if (existingVolunteer) {
       return next(new DuplicateKeyError('A Volunteers with the same name already exists.'));
     }
