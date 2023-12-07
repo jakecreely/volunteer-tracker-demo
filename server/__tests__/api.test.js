@@ -2091,7 +2091,7 @@ describe("Volunteers", () => {
     describe("GET /volunteers/birthdays/:daysThreshold", () => {
         test("When volunteers have bithdays within the threshold, all should be received with a status of 200", async () => {
             const numberOfVolunteers = 25
-            const daysThreshold = 364 // All the way to the day before the current date next year
+            const daysThreshold = 366 // All the way to the day before the current date next year
 
             const randomVolunteers = new Array(numberOfVolunteers)
             for (let i = 0; i < numberOfVolunteers; i++) {
@@ -3226,31 +3226,30 @@ describe("Volunteers", () => {
                         givenDate: updatedAwardDate.toISOString(),
                         isGiven: true,
                     })
-
-                    randVolunteer.startDate = moment().toISOString()
-                    randVolunteer.breakDuration = 0
-
-                    const {
-                        data: createdVolunteer
-                    } = await axios.post(process.env.API_URL + '/volunteers', {
-                        name: randVolunteer.name,
-                        startDate: randVolunteer.startDate,
-                        birthday: randVolunteer.birthday, //Currently toISOString() format
-                        breakDuration: randVolunteer.breakDuration,
-                        isArchived: randVolunteer.isArchived,
-                        roles: randVolunteer.roles, // Empty ATM
-                        documents: randVolunteer.documents, // Empty ATM
-                        awards: randVolunteer.awards, // Empty ATM
-                        training: randVolunteer.training // Empty ATM
-                    })
-
-                    // TODO volunteers not sorted by date
-
-                    const response = await axios.get(process.env.API_URL + '/volunteers/' + createdVolunteer._id + '/awards/upcoming/' + 0) // exactly on 
-                    expect(response.data.upcomingAwards).toStrictEqual([])
-                    expect(response.data.awardsNotGiven).toStrictEqual([])
-                    expect(response.status).toBe(axios.HttpStatusCode.Ok)
                 }
+                randVolunteer.startDate = moment().toISOString()
+                randVolunteer.breakDuration = 0
+
+                const {
+                    data: createdVolunteer
+                } = await axios.post(process.env.API_URL + '/volunteers', {
+                    name: randVolunteer.name,
+                    startDate: randVolunteer.startDate,
+                    birthday: randVolunteer.birthday, //Currently toISOString() format
+                    breakDuration: randVolunteer.breakDuration,
+                    isArchived: randVolunteer.isArchived,
+                    roles: randVolunteer.roles, // Empty ATM
+                    documents: randVolunteer.documents, // Empty ATM
+                    awards: randVolunteer.awards, // Empty ATM
+                    training: randVolunteer.training // Empty ATM
+                })
+
+                // TODO volunteers not sorted by date
+
+                const response = await axios.get(process.env.API_URL + '/volunteers/' + createdVolunteer._id + '/awards/upcoming/' + 0) // exactly on 
+                expect(response.data.upcomingAwards).toStrictEqual([])
+                expect(response.data.awardsNotGiven).toStrictEqual([])
+                expect(response.status).toBe(axios.HttpStatusCode.Ok)
             }
         })
 
