@@ -461,6 +461,16 @@ describe("Awards", () => {
             expect(error).not.toBeNull()
         })
     })
+
+    describe("GET /awards/auto-fill/:startDate&:breakDuration", () => {
+    })
+
+    describe("GET /awards/:id/volunteer-usage", () => {
+        test.todo("When asked for volunteer usage of an existing award, it should return a list of volunteers and status of 200")
+        test.todo("When asked for volunteer usage of a non-existent award with an invalid object ID, it should respond with status of 400")
+        test.todo("When asked for volunteer usage of a non-existent award with a valid object ID, it should respond with status of 404")
+        test.todo("An error during volunteer usage retrieval should result in a response with status of 500")
+    })
 })
 
 describe("Roles", () => {
@@ -826,6 +836,13 @@ describe("Roles", () => {
             expect(error.response.status).toBe(axios.HttpStatusCode.InternalServerError)
             Role.findOneAndDelete.mockRestore()
         })
+    })
+
+    describe("GET /roles/:id/volunteer-usage", () => {
+        test.todo("When asked for volunteer usage of an existing role, it should return a list of volunteers and status of 200")
+        test.todo("When asked for volunteer usage of a non-existent role with an invalid object ID, it should respond with status of 400")
+        test.todo("When asked for volunteer usage of a non-existent role with a valid object ID, it should respond with status of 404")
+        test.todo("An error during volunteer usage retrieval should result in a response with status of 500")
     })
 })
 
@@ -1221,6 +1238,13 @@ describe("Training", () => {
             Training.findOneAndDelete.mockRestore()
         })
     })
+
+    describe("GET /training/:id/volunteer-usage", () => {
+        test.todo("When asked for volunteer usage of an existing training, it should return a list of volunteers and status of 200")
+        test.todo("When asked for volunteer usage of a non-existent training with an invalid object ID, it should respond with status of 400")
+        test.todo("When asked for volunteer usage of a non-existent training with a valid object ID, it should respond with status of 404")
+        test.todo("An error during volunteer usage retrieval should result in a response with status of 500")
+    })
 })
 
 describe("Documents", () => {
@@ -1543,6 +1567,48 @@ describe("Documents", () => {
             expect(error.response.status).toBe(axios.HttpStatusCode.InternalServerError)
             Document.findOneAndDelete.mockRestore()
         })
+    })
+
+    describe("GET /documents/:id/volunteer-usage", () => {
+        test.todo("When asked for volunteer usage of an existing document, it should return a list of volunteers and status of 200")
+        test.todo("When asked for volunteer usage of a non-existent document with an invalid object ID, it should respond with status of 400")
+        test.todo("When asked for volunteer usage of a non-existent traindocumenting with a valid object ID, it should respond with status of 404")
+        test.todo("An error during volunteer usage retrieval should result in a response with status of 500")
+    })
+})
+
+describe("MailingList", () => {
+    describe("GET /mailing-list", () => {
+        test.todo("Retrieving all mailing list entries should return a list of mailing list entries with a status of 200")
+        test.todo("An error during mailing list entry retrieval should response with a status of 404")
+    })
+
+    describe("GET /mailing-list/:id", () => {
+        test.todo("Retrieving an existing mailing list entry should respond with the mailing list entry with status of 200")
+        test.todo("Retrieving a non-existent mailing list entry with an invalid object ID should respond with status of 500")
+        test.todo("Retrieving a non-existent mailing list entry with a valid object ID should respond with status of 404")
+        test.todo("An error during mailing list entry retrieval should result in a response with status of 500")
+    })
+
+    describe("POST /mailing-list", () => {
+        test.todo("Creating a new mailing list entry with all required fields should respond with the created mailing list entry and status of 201")
+        test.todo("Creating a new mailing list entry with missing required fields should respond with status of 400")
+        test.todo("An error during mailing list entry creation should result in a response with status of 500")
+    })
+
+    describe("PUT /mailing-list/:id", () => {
+        test.todo("Updating an existing mailing list entry with all required fields should respond with the updated mailing list entry and status of 200")
+        test.todo("Updating an existing mailing list entry with invalid required fields should respond with status of 400")
+        test.todo("Updating a non-existent mailing list entry with an invalid object ID should respond with status of 400")
+        test.todo("Updating a non-existent mailing list entry with a valid object ID should respond with status of 404")
+        test.todo("An error during mailing list entry update should result in a response with status of 500")
+    })
+
+    describe("DELETE /mailing-list/:id", () => {
+        test.todo("Deleting an existing mailing list entry should respond with the deleted mailing list entry and status of 200")
+        test.todo("Deleting a non-existent mailing list entry with an invalid object ID should respond with status of 400")
+        test.todo("Deleting a non-existent mailing list entry with a valid object ID should respond with status of 404")
+        test.todo("An error during mailing list entry deletion should result in a response with status of 500")
     })
 })
 
