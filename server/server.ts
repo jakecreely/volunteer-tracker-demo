@@ -20,7 +20,7 @@ import roleRoutes from './routes/roleRoutes';
 import documentRoutes from './routes/documentRoutes';
 import mailingListRoutes from './routes/mailingListRoutes';
 
-let connection: Server;
+let server: Server;
 
 /**
  * Sets up the server with necessary middleware and routes.
@@ -40,7 +40,7 @@ export const setupServer = () => {
       audience: process.env.AUTH0_AUDIENCE,
     }));
 
-    connection = app.listen(process.env.PORT || 8080, () =>
+    server = app.listen(process.env.PORT || 8080, () =>
       console.log(`Server running on port ${process.env.PORT}!`),
     );
 
@@ -54,7 +54,7 @@ export const setupServer = () => {
     app.use('/documents', documentRoutes);
     app.use('/mailing-list', mailingListRoutes);
 
-    resolve(connection)
+    resolve(server)
   })
 }
 
@@ -64,11 +64,12 @@ export const setupServer = () => {
  */
 export const stopServer = () => {
   return new Promise<void>((resolve, reject) => {
-    connection.close((err) => {
+    server.close((err) => {
       if (err) {
         console.error(err)
         reject(err)
       } else {
+        console.log('Server closed successfully')
         resolve()
       }
     })
