@@ -5,6 +5,7 @@ import { HttpStatusCode } from 'axios';
 import { requiredScopes } from 'express-oauth2-jwt-bearer';
 import { trainingController } from '../controllers/trainingController';
 import { DuplicateKeyError } from '../utils/errors/DuplicateKeyError';
+import { HttpError } from 'http-errors';
 
 const router = Router();
 
@@ -13,7 +14,11 @@ router.get('/', requiredScopes('read:training'), async (req: Request, res: Respo
         const training = await Training.find({}).sort({ renewalFrequency: 1 })
         res.status(HttpStatusCode.Ok).send(training)
     } catch (err) {
-        res.status(HttpStatusCode.InternalServerError).send((err as Error).message)
+        if (err instanceof HttpError) {
+            res.status(err.status).send(err.message)
+        } else {
+            res.status(HttpStatusCode.InternalServerError).send((err as Error).message)
+        }
     }
 })
 
@@ -29,7 +34,9 @@ router.post('/', requiredScopes('write:training'), async (req: Request<{}, {}, I
         const savedTraining = await tempTraining.save()
         res.status(HttpStatusCode.Created).send(savedTraining)
     } catch (err) {
-        if (err instanceof mongoose.Error.ValidationError) {
+        if (err instanceof HttpError) {
+            res.status(err.status).send(err.message)
+        } else if (err instanceof mongoose.Error.ValidationError) {
             res.status(HttpStatusCode.BadRequest).send(err.message)
         } else if (err instanceof DuplicateKeyError) {
             res.status(HttpStatusCode.Conflict).send(err.message)
@@ -47,7 +54,9 @@ router.get('/:id', requiredScopes('read:training'), async (req: Request<{ id: st
         }
         res.status(HttpStatusCode.Ok).send(training)
     } catch (err) {
-        if (err instanceof mongoose.Error.CastError) {
+        if (err instanceof HttpError) {
+            res.status(err.status).send(err.message)
+        } else if (err instanceof mongoose.Error.CastError) {
             res.status(HttpStatusCode.BadRequest).send('Provided ID is invalid')
         } else {
             res.status(HttpStatusCode.InternalServerError).send((err as Error).message)
@@ -61,7 +70,9 @@ router.put('/:id', requiredScopes('write:training'), async (req: Request<{ id: s
         const updatedTraining = await Training.findOne({ _id: req.params.id })
         res.status(HttpStatusCode.Ok).send(updatedTraining)
     } catch (err) {
-        if (err instanceof mongoose.Error.ValidationError) { // Not being reached - findOneAndUpdate doesn't trigger validation
+        if (err instanceof HttpError) {
+            res.status(err.status).send(err.message)
+        } else if (err instanceof mongoose.Error.ValidationError) { // Not being reached - findOneAndUpdate doesn't trigger validation
             res.status(HttpStatusCode.BadRequest).send(err.message)
         } else if (err instanceof mongoose.Error.DocumentNotFoundError) {
             res.status(HttpStatusCode.NotFound).send(err.message)
@@ -83,7 +94,9 @@ router.delete('/:id', requiredScopes('delete:training'), async (req: Request<{ i
         }
         res.status(HttpStatusCode.Ok).send(deletedTraining)
     } catch (err) {
-        if (err instanceof mongoose.Error.CastError) {
+        if (err instanceof HttpError) {
+            res.status(err.status).send(err.message)
+        } else if (err instanceof mongoose.Error.CastError) {
             res.status(HttpStatusCode.BadRequest).send('Provided ID is invalid')
         } else {
             res.status(HttpStatusCode.InternalServerError).send((err as Error).message)
@@ -97,7 +110,11 @@ router.get('/:id/volunteer-usage', requiredScopes('read:training'), async (req: 
         const trainingsWithUsage = await trainingController.getVolunteersUsage(id)
         res.status(HttpStatusCode.Ok).send(trainingsWithUsage)
     } catch (err) {
-        res.status(HttpStatusCode.InternalServerError).send((err as Error).message)
+        if (err instanceof HttpError) {
+            res.status(err.status).send(err.message)
+        } else {
+            res.status(HttpStatusCode.InternalServerError).send((err as Error).message)
+        }
     }
 })
 

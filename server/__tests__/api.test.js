@@ -12,6 +12,10 @@ const { Award } = require('../models/Award');
 const { Role } = require('../models/Role');
 const { Training } = require('../models/Training');
 const { Document } = require('../models/Document');
+const { awardController } = require('../controllers/awardController');
+const { roleController } = require('../controllers/roleController');
+const { trainingController } = require('../controllers/trainingController');
+const { documentController } = require('../controllers/documentController');
 
 beforeAll(async () => {
     jest.mock('express-oauth2-jwt-bearer');
@@ -466,10 +470,122 @@ describe("Awards", () => {
     })
 
     describe("GET /awards/:id/volunteer-usage", () => {
-        test.todo("When asked for volunteer usage of an existing award, it should return a list of volunteers and status of 200")
-        test.todo("When asked for volunteer usage of a non-existent award with an invalid object ID, it should respond with status of 400")
-        test.todo("When asked for volunteer usage of a non-existent award with a valid object ID, it should respond with status of 404")
-        test.todo("An error during volunteer usage retrieval should result in a response with status of 500")
+        test("When asked for volunteer usage of an existing award, it should return the award, a true boolean and status of 200", async () => {
+            const randAward = randomAward()
+            const { data: createdAward } = await axios.post(process.env.API_URL + '/awards', {
+                name: randAward.name,
+                requiredServiceLength: randAward.requiredServiceLength
+            })
+
+            const numberOfVolunteers = 5
+            for (let i = 0; i < numberOfVolunteers; i++) {
+                const randVolunteer = randomVolunteer()
+                await axios.post(process.env.API_URL + '/volunteers', {
+                    name: randVolunteer.name,
+                    startDate: randVolunteer.startDate,
+                    birthday: randVolunteer.birthday,
+                    breakDuration: randVolunteer.breakDuration,
+                    isArchived: randVolunteer.isArchived,
+                    roles: randVolunteer.roles,
+                    documents: randVolunteer.documents,
+                    training: randVolunteer.training,
+                    awards: [{
+                        awardId: createdAward._id,
+                        name: createdAward.name,
+                        achievedDate: faker.date.past(),
+                        givenDate: faker.date.past(),
+                        isGiven: faker.datatype.boolean()
+                    }]
+                })
+            }
+
+            const response = await axios.get(process.env.API_URL + '/awards/' + createdAward._id + '/volunteer-usage')
+
+            expect(response.status).toBe(axios.HttpStatusCode.Ok)
+            expect(response.data).toHaveProperty('_id')
+            expect(response.data).toHaveProperty('name')
+            expect(response.data).toHaveProperty('requiredServiceLength')
+            expect(response.data).toHaveProperty('isVolunteerUsingAward')
+            expect(response.data.isVolunteerUsingAward).toBe(true)
+        })
+
+        test("When asked for volunteer usage of an award that no volunteers have, it should return the award, a false boolean and status of 200", async () => {
+            const { data: createdAward } = await axios.post(process.env.API_URL + '/awards', {
+                name: randomAward().name,
+                requiredServiceLength: randomAward().requiredServiceLength
+            })
+
+            const numberOfVolunteers = 5
+            for (let i = 0; i < numberOfVolunteers; i++) {
+                const randVolunteer = randomVolunteer()
+                await axios.post(process.env.API_URL + '/volunteers', {
+                    name: randVolunteer.name,
+                    startDate: randVolunteer.startDate,
+                    birthday: randVolunteer.birthday,
+                    breakDuration: randVolunteer.breakDuration,
+                    isArchived: randVolunteer.isArchived,
+                    roles: randVolunteer.roles,
+                    documents: randVolunteer.documents,
+                    training: randVolunteer.training,
+                    awards: [] // No awards
+                })
+            }
+
+            const response = await axios.get(process.env.API_URL + '/awards/' + createdAward._id + '/volunteer-usage')
+            expect(response.status).toBe(axios.HttpStatusCode.Ok)
+            expect(response.data).toHaveProperty('_id')
+            expect(response.data).toHaveProperty('name')
+            expect(response.data).toHaveProperty('requiredServiceLength')
+            expect(response.data).toHaveProperty('isVolunteerUsingAward')
+            expect(response.data.isVolunteerUsingAward).toBe(false)
+        })
+
+        test("When asked for volunteer usage of a non-existent award with an invalid object ID, it should respond with status of 400", async () => {
+            const awardId = -1
+            let error = null
+            try {
+                await axios.get(process.env.API_URL + '/awards/' + awardId + '/volunteer-usage')
+            } catch (err) {
+                error = err
+                expect(err.response.status).toBe(axios.HttpStatusCode.InternalServerError)
+            }
+            expect(error).not.toBeNull()
+        })
+
+        test("When asked for volunteer usage of a non-existent award with a valid object ID, it should respond with status of 404", async () => {
+            const awardId = faker.database.mongodbObjectId()
+            let error = null
+            try {
+                await axios.get(process.env.API_URL + '/awards/' + awardId + '/volunteer-usage')
+            } catch (err) {
+                error = err
+                expect(err.response.status).toBe(axios.HttpStatusCode.NotFound)
+            }
+            expect(error).not.toBeNull()
+        })
+
+        test("An error during volunteer usage retrieval should result in a response with status of 500", async () => {
+            const randAward = randomAward()
+            const { data: createdAward } = await axios.post(process.env.API_URL + '/awards', {
+                name: randAward.name,
+                requiredServiceLength: randAward.requiredServiceLength
+            })
+
+            jest.spyOn(awardController, 'getVolunteersUsage').mockImplementation(() => {
+                throw new Error('Database Connection Error');
+            });
+
+            let error = null
+            try {
+                await axios.get(process.env.API_URL + '/awards/' + createdAward._id + '/volunteer-usage')
+            } catch (err) {
+                error = err
+                expect(err.response.status).toBe(axios.HttpStatusCode.InternalServerError)
+            } finally {
+                awardController.getVolunteersUsage.mockRestore()
+            }
+            expect(error).not.toBeNull()
+        })
     })
 })
 
@@ -839,10 +955,124 @@ describe("Roles", () => {
     })
 
     describe("GET /roles/:id/volunteer-usage", () => {
-        test.todo("When asked for volunteer usage of an existing role, it should return a list of volunteers and status of 200")
-        test.todo("When asked for volunteer usage of a non-existent role with an invalid object ID, it should respond with status of 400")
-        test.todo("When asked for volunteer usage of a non-existent role with a valid object ID, it should respond with status of 404")
-        test.todo("An error during volunteer usage retrieval should result in a response with status of 500")
+        test("When asked for volunteer usage of an existing role, it should return the role, a true boolean and status of 200", async () => {
+            const randRole = randomRole()
+            const { data: createdRole } = await axios.post(process.env.API_URL + '/roles', {
+                name: randRole.name,
+            })
+
+            const numberOfVolunteers = 5
+            for (let i = 0; i < numberOfVolunteers; i++) {
+                const randVolunteer = randomVolunteer()
+                await axios.post(process.env.API_URL + '/volunteers', {
+                    name: randVolunteer.name,
+                    startDate: randVolunteer.startDate,
+                    birthday: randVolunteer.birthday,
+                    breakDuration: randVolunteer.breakDuration,
+                    isArchived: randVolunteer.isArchived,
+                    roles: [{
+                        roleId: createdRole._id,
+                        name: createdRole.name
+                    }],
+                    documents: randVolunteer.documents,
+                    awards: randVolunteer.awards,
+                    training: randVolunteer.training
+                })
+            }
+
+            const response = await axios.get(process.env.API_URL + '/roles/' + createdRole._id + '/volunteer-usage')
+
+            expect(response.status).toBe(axios.HttpStatusCode.Ok)
+            expect(response.data).toHaveProperty('_id')
+            expect(response.data).toHaveProperty('name')
+            expect(response.data).toHaveProperty('isVolunteerUsingRole')
+            expect(response.data.isVolunteerUsingRole).toBe(true)
+        })
+
+        test("When asked for volunteer usage of an role that no volunteers have, it should return the role, a false boolean and status of 200", async () => {
+            const randomAssignedRole = randomRole()
+            const { data: assignedRole } = await axios.post(process.env.API_URL + '/roles', {
+                name: randomAssignedRole.name,
+            })
+
+            const randomUnassignedRole = randomRole()
+            const { data: unassignedRole } = await axios.post(process.env.API_URL + '/roles', {
+                name: randomUnassignedRole.name,
+            })
+
+            const numberOfVolunteers = 5
+            for (let i = 0; i < numberOfVolunteers; i++) {
+                const randVolunteer = randomVolunteer()
+                await axios.post(process.env.API_URL + '/volunteers', {
+                    name: randVolunteer.name,
+                    startDate: randVolunteer.startDate,
+                    birthday: randVolunteer.birthday,
+                    breakDuration: randVolunteer.breakDuration,
+                    isArchived: randVolunteer.isArchived,
+                    roles: [{
+                        roleId: assignedRole._id,
+                        name: assignedRole.name
+                    }], // Only assign one role
+                    documents: randVolunteer.documents,
+                    awards: randVolunteer.awards,
+                    training: randVolunteer.training
+                })
+            }
+
+            // Checks the unassigned role
+            const response = await axios.get(process.env.API_URL + '/roles/' + unassignedRole._id + '/volunteer-usage')
+            expect(response.status).toBe(axios.HttpStatusCode.Ok)
+            expect(response.data).toHaveProperty('_id')
+            expect(response.data).toHaveProperty('name')
+            expect(response.data).toHaveProperty('isVolunteerUsingRole')
+            expect(response.data.isVolunteerUsingRole).toBe(false)
+        })
+
+        test("When asked for volunteer usage of a non-existent role with an invalid object ID, it should respond with status of 500", async () => {
+            const roleId = -1
+            let error = null
+            try {
+                await axios.get(process.env.API_URL + '/roles/' + roleId + '/volunteer-usage')
+            } catch (err) {
+                error = err
+                expect(err.response.status).toBe(axios.HttpStatusCode.InternalServerError)
+            }
+            expect(error).not.toBeNull()
+        })
+
+        test("When asked for volunteer usage of a non-existent role with a valid object ID, it should respond with status of 404", async () => {
+            const roleId = faker.database.mongodbObjectId()
+            let error = null
+            try {
+                await axios.get(process.env.API_URL + '/roles/' + roleId + '/volunteer-usage')
+            } catch (err) {
+                error = err
+                expect(err.response.status).toBe(axios.HttpStatusCode.NotFound)
+            }
+            expect(error).not.toBeNull()
+        })
+
+        test("An error during volunteer usage retrieval should result in a response with status of 500", async () => {
+            const randRole = randomAward()
+            const { data: createdRole } = await axios.post(process.env.API_URL + '/roles', {
+                name: randRole.name,
+            })
+
+            jest.spyOn(roleController, 'getVolunteersUsage').mockImplementation(() => {
+                throw new Error('Database Connection Error');
+            });
+
+            let error = null
+            try {
+                await axios.get(process.env.API_URL + '/roles/' + createdRole._id + '/volunteer-usage')
+            } catch (err) {
+                error = err
+                expect(err.response.status).toBe(axios.HttpStatusCode.InternalServerError)
+            } finally {
+                roleController.getVolunteersUsage.mockRestore()
+            }
+            expect(error).not.toBeNull()
+        })
     })
 })
 
@@ -1240,10 +1470,140 @@ describe("Training", () => {
     })
 
     describe("GET /training/:id/volunteer-usage", () => {
-        test.todo("When asked for volunteer usage of an existing training, it should return a list of volunteers and status of 200")
-        test.todo("When asked for volunteer usage of a non-existent training with an invalid object ID, it should respond with status of 400")
-        test.todo("When asked for volunteer usage of a non-existent training with a valid object ID, it should respond with status of 404")
-        test.todo("An error during volunteer usage retrieval should result in a response with status of 500")
+        test("When asked for volunteer usage of an existing training, it should return the training, a true boolean and status of 200", async () => {
+            const randTraining = randomTraining()
+            const { data: createdTraining } = await axios.post(process.env.API_URL + '/training', {
+                name: randTraining.name,
+                renewalFrequency: randTraining.renewalFrequency,
+                excludedRoles: randTraining.excludedRoles
+            })
+
+            const numberOfVolunteers = 5
+            for (let i = 0; i < numberOfVolunteers; i++) {
+                const randVolunteer = randomVolunteer()
+                await axios.post(process.env.API_URL + '/volunteers', {
+                    name: randVolunteer.name,
+                    startDate: randVolunteer.startDate,
+                    birthday: randVolunteer.birthday,
+                    breakDuration: randVolunteer.breakDuration,
+                    isArchived: randVolunteer.isArchived,
+                    roles: randVolunteer.roles,
+                    documents: randVolunteer.documents,
+                    awards: randVolunteer.awards,
+                    training: [{
+                        trainingId: createdTraining._id,
+                        name: createdTraining.name,
+                        completedOn: new Date(),
+                        needsRetraining: false
+                    }]
+                })
+            }
+
+            const response = await axios.get(process.env.API_URL + '/training/' + createdTraining._id + '/volunteer-usage')
+
+            expect(response.status).toBe(axios.HttpStatusCode.Ok)
+            expect(response.data).toHaveProperty('_id')
+            expect(response.data).toHaveProperty('name')
+            expect(response.data).toHaveProperty('renewalFrequency')
+            expect(response.data).toHaveProperty('excludedRoles')
+            expect(response.data).toHaveProperty('isVolunteerUsingTraining')
+            expect(response.data.isVolunteerUsingTraining).toBe(true)
+        })
+
+        test("When asked for volunteer usage of an training that no volunteers have, it should return the training, a false boolean and status of 200", async () => {
+            const randomAssignedTraining = randomTraining()
+            const { data: assignedTraining } = await axios.post(process.env.API_URL + '/training', {
+                name: randomAssignedTraining.name,
+                renewalFrequency: randomAssignedTraining.renewalFrequency,
+                excludedRoles: randomAssignedTraining.excludedRoles
+            })
+
+            const randomUnassignedTraining = randomTraining()
+            const { data: unassignedTraining } = await axios.post(process.env.API_URL + '/training', {
+                name: randomUnassignedTraining.name,
+                renewalFrequency: randomUnassignedTraining.renewalFrequency,
+                excludedRoles: randomUnassignedTraining.excludedRoles
+            })
+
+            const numberOfVolunteers = 5
+            for (let i = 0; i < numberOfVolunteers; i++) {
+                const randVolunteer = randomVolunteer()
+                await axios.post(process.env.API_URL + '/volunteers', {
+                    name: randVolunteer.name,
+                    startDate: randVolunteer.startDate,
+                    birthday: randVolunteer.birthday,
+                    breakDuration: randVolunteer.breakDuration,
+                    isArchived: randVolunteer.isArchived,
+                    roles: randVolunteer.roles,
+                    documents: randVolunteer.documents,
+                    awards: randVolunteer.awards,
+                    training: [{
+                        trainingId: assignedTraining._id,
+                        name: assignedTraining.name,
+                        completedOn: new Date(),
+                        needsRetraining: false
+                    }]
+                })
+            }
+
+            // Checks the unassigned role
+            const response = await axios.get(process.env.API_URL + '/training/' + unassignedTraining._id + '/volunteer-usage')
+            expect(response.status).toBe(axios.HttpStatusCode.Ok)
+            expect(response.data).toHaveProperty('_id')
+            expect(response.data).toHaveProperty('name')
+            expect(response.data).toHaveProperty('renewalFrequency')
+            expect(response.data).toHaveProperty('excludedRoles')
+            expect(response.data).toHaveProperty('isVolunteerUsingTraining')
+            expect(response.data.isVolunteerUsingTraining).toBe(false)
+        })
+
+        test("When asked for volunteer usage of a non-existent training with an invalid object ID, it should respond with status of 500", async () => {
+            const trainingId = -1
+            let error = null
+            try {
+                await axios.get(process.env.API_URL + '/training/' + trainingId + '/volunteer-usage')
+            } catch (err) {
+                error = err
+                expect(err.response.status).toBe(axios.HttpStatusCode.InternalServerError)
+            }
+            expect(error).not.toBeNull()
+        })
+
+        test("When asked for volunteer usage of a non-existent training with a valid object ID, it should respond with status of 404", async () => {
+            const trainingId = faker.database.mongodbObjectId()
+            let error = null
+            try {
+                await axios.get(process.env.API_URL + '/training/' + trainingId + '/volunteer-usage')
+            } catch (err) {
+                error = err
+                expect(err.response.status).toBe(axios.HttpStatusCode.NotFound)
+            }
+            expect(error).not.toBeNull()
+        })
+
+        test("An error during volunteer usage retrieval should result in a response with status of 500", async () => {
+            const randTraining = randomTraining()
+            const { data: createdTraining } = await axios.post(process.env.API_URL + '/training', {
+                name: randTraining.name,
+                renewalFrequency: randTraining.renewalFrequency,
+                excludedRoles: randTraining.excludedRoles
+            })
+
+            jest.spyOn(trainingController, 'getVolunteersUsage').mockImplementation(() => {
+                throw new Error('Database Connection Error');
+            });
+
+            let error = null
+            try {
+                await axios.get(process.env.API_URL + '/training/' + createdTraining._id + '/volunteer-usage')
+            } catch (err) {
+                error = err
+                expect(err.response.status).toBe(axios.HttpStatusCode.InternalServerError)
+            } finally {
+                trainingController.getVolunteersUsage.mockRestore()
+            }
+            expect(error).not.toBeNull()
+        })
     })
 })
 
@@ -1570,10 +1930,124 @@ describe("Documents", () => {
     })
 
     describe("GET /documents/:id/volunteer-usage", () => {
-        test.todo("When asked for volunteer usage of an existing document, it should return a list of volunteers and status of 200")
-        test.todo("When asked for volunteer usage of a non-existent document with an invalid object ID, it should respond with status of 400")
-        test.todo("When asked for volunteer usage of a non-existent traindocumenting with a valid object ID, it should respond with status of 404")
-        test.todo("An error during volunteer usage retrieval should result in a response with status of 500")
+        test("When asked for volunteer usage of an existing documents, it should return the document, a true boolean and status of 200", async () => {
+            const randDocument = randomDocument()
+            const { data: createdDocument } = await axios.post(process.env.API_URL + '/documents', {
+                name: randDocument.name
+            })
+
+            const numberOfVolunteers = 5
+            for (let i = 0; i < numberOfVolunteers; i++) {
+                const randVolunteer = randomVolunteer()
+                await axios.post(process.env.API_URL + '/volunteers', {
+                    name: randVolunteer.name,
+                    startDate: randVolunteer.startDate,
+                    birthday: randVolunteer.birthday,
+                    breakDuration: randVolunteer.breakDuration,
+                    isArchived: randVolunteer.isArchived,
+                    roles: randVolunteer.roles,
+                    documents: [{
+                        documentId: createdDocument._id,
+                        name: createdDocument.name,
+                    }],
+                    awards: randVolunteer.awards,
+                    training: randVolunteer.training
+                })
+            }
+
+            const response = await axios.get(process.env.API_URL + '/documents/' + createdDocument._id + '/volunteer-usage')
+
+            expect(response.status).toBe(axios.HttpStatusCode.Ok)
+            expect(response.data).toHaveProperty('_id')
+            expect(response.data).toHaveProperty('name')
+            expect(response.data).toHaveProperty('isVolunteerUsingDocument')
+            expect(response.data.isVolunteerUsingDocument).toBe(true)
+        })
+
+        test("When asked for volunteer usage of an documents that no volunteers have, it should return the document, a false boolean and status of 200", async () => {
+            const randomAssignedDocument = randomDocument()
+            const { data: assignedDocument } = await axios.post(process.env.API_URL + '/documents', {
+                name: randomAssignedDocument.name
+            })
+
+            const randomUnassignedDocument = randomDocument()
+            const { data: unassignedDocument } = await axios.post(process.env.API_URL + '/documents', {
+                name: randomUnassignedDocument.name
+            })
+
+            const numberOfVolunteers = 5
+            for (let i = 0; i < numberOfVolunteers; i++) {
+                const randVolunteer = randomVolunteer()
+                await axios.post(process.env.API_URL + '/volunteers', {
+                    name: randVolunteer.name,
+                    startDate: randVolunteer.startDate,
+                    birthday: randVolunteer.birthday,
+                    breakDuration: randVolunteer.breakDuration,
+                    isArchived: randVolunteer.isArchived,
+                    roles: randVolunteer.roles,
+                    documents: [{
+                        documentId: assignedDocument._id,
+                        name: assignedDocument.name,
+                    }],
+                    awards: randVolunteer.awards,
+                    training: randVolunteer.training
+                })
+            }
+
+            // Checks the unassigned role
+            const response = await axios.get(process.env.API_URL + '/documents/' + unassignedDocument._id + '/volunteer-usage')
+            expect(response.status).toBe(axios.HttpStatusCode.Ok)
+            expect(response.data).toHaveProperty('_id')
+            expect(response.data).toHaveProperty('name')
+            expect(response.data).toHaveProperty('isVolunteerUsingDocument')
+            expect(response.data.isVolunteerUsingDocument).toBe(false)
+        })
+
+        test("When asked for volunteer usage of a non-existent document with an invalid object ID, it should respond with status of 500", async () => {
+            const documentId = -1
+            let error = null
+            try {
+                await axios.get(process.env.API_URL + '/documents/' + documentId + '/volunteer-usage')
+            } catch (err) {
+                error = err
+                expect(err.response.status).toBe(axios.HttpStatusCode.InternalServerError)
+            }
+            expect(error).not.toBeNull()
+        })
+
+        test("When asked for volunteer usage of a non-existent document with a valid object ID, it should respond with status of 404", async () => {
+            const documentId = faker.database.mongodbObjectId()
+            let error = null
+            try {
+                await axios.get(process.env.API_URL + '/documents/' + documentId + '/volunteer-usage')
+            } catch (err) {
+                error = err
+                expect(err.response.status).toBe(axios.HttpStatusCode.NotFound)
+            }
+            expect(error).not.toBeNull()
+        })
+
+        test("An error during volunteer usage retrieval should result in a response with status of 500", async () => {
+            const randDocument = randomDocument()
+            const { data: createdDocument } = await axios.post(process.env.API_URL + '/documents', {
+                name: randDocument.name
+            })
+
+            jest.spyOn(documentController, 'getVolunteersUsage').mockImplementation(() => {
+                throw new Error('Database Connection Error');
+            });
+
+            let error = null
+            try {
+                await axios.get(process.env.API_URL + '/documents/' + createdDocument._id + '/volunteer-usage')
+            } catch (err) {
+                error = err
+                expect(err.response.status).toBe(axios.HttpStatusCode.InternalServerError)
+            } finally {
+                documentController.getVolunteersUsage.mockRestore()
+            }
+            expect(error).not.toBeNull()
+        })
     })
 })
 

@@ -5,6 +5,7 @@ import { requiredScopes } from 'express-oauth2-jwt-bearer';
 import { awardController } from '../controllers/awardController';
 import { DuplicateKeyError } from '../utils/errors/DuplicateKeyError';
 import { Request, Router, Response } from 'express';
+import { HttpError } from 'http-errors';
 
 const router = Router();
 
@@ -13,7 +14,11 @@ router.get('/', requiredScopes('read:awards'), async (req: Request, res: Respons
         const awards = await Award.find({}).sort({ requiredServiceLength: 1 })
         res.status(HttpStatusCode.Ok).send(awards)
     } catch (err) {
-        res.status(HttpStatusCode.InternalServerError).send((err as Error).message)
+        if (err instanceof HttpError) {
+            res.status(err.status).send(err.message)
+        } else {
+            res.status(HttpStatusCode.InternalServerError).send((err as Error).message)
+        }
     }
 })
 
@@ -24,7 +29,9 @@ router.post('/', requiredScopes('write:awards'), async (req: Request<{}, {}, IAw
         const savedAward = await tempAward.save()
         res.status(HttpStatusCode.Created).send(savedAward)
     } catch (err) {
-        if (err instanceof mongoose.Error.ValidationError) {
+        if (err instanceof HttpError) {
+            res.status(err.status).send(err.message)
+        } else if (err instanceof mongoose.Error.ValidationError) {
             res.status(HttpStatusCode.BadRequest).send(err.message)
         } else if (err instanceof DuplicateKeyError) {
             res.status(HttpStatusCode.Conflict).send(err.message)
@@ -42,7 +49,9 @@ router.get('/:id', requiredScopes('read:awards'), async (req: Request<{ id: stri
         }
         res.status(HttpStatusCode.Ok).send(award)
     } catch (err) {
-        if (err instanceof mongoose.Error.CastError) {
+        if (err instanceof HttpError) {
+            res.status(err.status).send(err.message)
+        } else if (err instanceof mongoose.Error.CastError) {
             res.status(HttpStatusCode.BadRequest).send('Provided ID is invalid')
         } else {
             res.status(HttpStatusCode.InternalServerError).send((err as Error).message)
@@ -56,7 +65,9 @@ router.put('/:id', requiredScopes('write:awards'), async (req: Request<{ id: str
         const updatedAward = await Award.findOne({ _id: req.params.id })
         res.status(HttpStatusCode.Ok).send(updatedAward)
     } catch (err) {
-        if (err instanceof mongoose.Error.ValidationError) { // Not being reached - findOneAndUpdate doesn't trigger validation
+        if (err instanceof HttpError) {
+            res.status(err.status).send(err.message)
+        } else if (err instanceof mongoose.Error.ValidationError) { // Not being reached - findOneAndUpdate doesn't trigger validation
             res.status(HttpStatusCode.BadRequest).send(err.message)
         } else if (err instanceof mongoose.Error.DocumentNotFoundError) {
             res.status(HttpStatusCode.NotFound).send(err.message)
@@ -78,7 +89,9 @@ router.delete('/:id', requiredScopes('delete:awards'), async (req: Request<{ id:
         }
         res.status(HttpStatusCode.Ok).send(deletedAward)
     } catch (err) {
-        if (err instanceof mongoose.Error.CastError) {
+        if (err instanceof HttpError) {
+            res.status(err.status).send(err.message)
+        } else if (err instanceof mongoose.Error.CastError) {
             res.status(HttpStatusCode.BadRequest).send('Provided ID is invalid')
         } else {
             res.status(HttpStatusCode.InternalServerError).send((err as Error).message)
@@ -105,7 +118,11 @@ router.get('/:id/volunteer-usage', requiredScopes('read:awards'), async (req: Re
         const awardsWithUsage = await awardController.getVolunteersUsage(id)
         res.status(HttpStatusCode.Ok).send(awardsWithUsage)
     } catch (err) {
-        res.status(HttpStatusCode.InternalServerError).send((err as Error).message)
+        if (err instanceof HttpError) {
+            res.status(err.status).send(err.message)
+        } else {
+            res.status(HttpStatusCode.InternalServerError).send((err as Error).message)
+        }
     }
 })
 
