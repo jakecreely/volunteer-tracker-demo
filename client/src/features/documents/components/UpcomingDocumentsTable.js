@@ -52,7 +52,7 @@ export default function UpcomingDocumentsTable(props) {
                         <TableRow key={elem.volunteer._id + index}>
                             <TableCell width={'40%'} component="th" scope="row">{elem.volunteer.name}</TableCell>
                             <TableCell width={'40%'}>{elem.document.name}</TableCell>
-                            <TableCell width={'20%'}><Button variant="text" onClick={() => navigate('/dashboard/volunteer/' + elem.volunteer._id)}>{"Profile"}</Button></TableCell>
+                            <TableCell width={'20%'}><Button variant="text" onClick={() => navigate('/dashboard/volunteers/' + elem.volunteer._id)}>{"Profile"}</Button></TableCell>
                         </TableRow>
                     ))
                     }
