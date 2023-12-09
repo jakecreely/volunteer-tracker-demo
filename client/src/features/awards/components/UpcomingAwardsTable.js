@@ -56,7 +56,7 @@ export function UpcomingAwardsTable(props) {
                             <TableCell width={'35%'} component="th" scope="row">{elem.volunteer.name}</TableCell>
                             <TableCell width={'25%'}>{elem.award.name}</TableCell>
                             <TableCell width={'25%'}>{moment(elem.award.achievedDate).format("DD-MM-YYYY")}</TableCell>
-                            <TableCell width={'15%'}><Button variant="text" onClick={() => navigate('/dashboard/volunteer/' + elem.volunteer._id)}>{"Profile"}</Button></TableCell>
+                            <TableCell width={'15%'}><Button variant="text" onClick={() => navigate('/dashboard/volunteers/' + elem.volunteer._id)}>{"Profile"}</Button></TableCell>
                         </TableRow>
                     ))}
                     {emptyRows > 0 && (

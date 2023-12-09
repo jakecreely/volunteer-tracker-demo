@@ -61,7 +61,7 @@ export function UpcomingTrainingTable(props) {
                                 {elem.training.completedOn ? moment(elem.training.completedOn).format("DD-MM-YYYY") : "Never Been Completed"}
                             </TableCell>
                             <TableCell width={'15%'}>
-                                <Button variant="text" onClick={() => navigate('/dashboard/volunteer/' + elem.volunteer._id)}>
+                                <Button variant="text" onClick={() => navigate('/dashboard/volunteers/' + elem.volunteer._id)}>
                                     Profile
                                 </Button>
                             </TableCell>
