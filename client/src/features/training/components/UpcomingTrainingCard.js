@@ -1,5 +1,5 @@
 import Box from '@mui/material/Box';
-import { TableContainer, Paper, Grid, Collapse } from '@mui/material'
+import { TableContainer, Paper, Grid, Collapse, Skeleton } from '@mui/material'
 import { UpcomingTrainingTable } from './UpcomingTrainingTable';
 import orderBy from 'lodash/orderBy'
 import { FilterSelect } from '../../../components/FilterSelect';
@@ -192,6 +192,8 @@ function FilterSelectionContainer(props) {
 }
 
 function UpcomingTrainingDisplay(props) {
+    if (props.fetchingUpcomingTraining) return (<Skeleton variant='wave' />)
+
     if (props.filteredTraining && props.filteredTraining.length > 0) {
         return (
             <TableContainer component={Paper}>

@@ -1,5 +1,5 @@
 import Box from '@mui/material/Box';
-import { TableContainer, Paper, Grid, Collapse } from '@mui/material'
+import { TableContainer, Paper, Grid, Collapse, Skeleton } from '@mui/material'
 import { FilterSelect } from '../../../components/FilterSelect';
 import { ResetButton } from '../../../components/ResetButton';
 import orderBy from 'lodash/orderBy'
@@ -181,6 +181,8 @@ function FilterSelectionContainer(props) {
 }
 
 function OutstandingDocumentsDisplay(props) {
+    if (props.fetchingOutstandingDocuments) return (<Skeleton variant='wave' />)
+
     if (props.filteredDocuments && props.filteredDocuments.length > 0) {
         return (
             <TableContainer component={Paper}>
