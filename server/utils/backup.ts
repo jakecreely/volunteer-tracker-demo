@@ -1,10 +1,10 @@
 // backup.js
-const { MongoClient } = require('mongodb');
-const moment = require('moment')
+import { MongoClient } from 'mongodb';
+import moment from 'moment';
 
-async function performBackup(connection_url) {
+export async function performBackup(connection_url: string) {
     console.log("Starting Backup Process")
-    const client = new MongoClient(connection_url, { useNewUrlParser: true, useUnifiedTopology: true });
+    const client = new MongoClient(connection_url);
     try {
         await client.connect();
 
@@ -74,5 +74,3 @@ async function performBackup(connection_url) {
         process.exit();
     }
 }
-
-module.exports = performBackup;

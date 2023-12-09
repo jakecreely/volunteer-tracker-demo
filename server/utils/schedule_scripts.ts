@@ -1,7 +1,7 @@
 import cron from 'node-cron';
 import moment from 'moment';
 
-import performBackup from './backup';
+import { performBackup } from './backup';
 import { sendUpdateEmail } from './emails/upcomingEmailHandler';
 import { volunteerController } from '../controllers/volunteerController';
 import { mailingListController } from '../controllers/mailingListController';

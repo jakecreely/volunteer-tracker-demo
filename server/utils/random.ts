@@ -1,6 +1,6 @@
-const { faker } = require('@faker-js/faker');
+import { faker } from '@faker-js/faker';
 
-const randomVolunteer = () => {
+export const randomVolunteer = () => {
     return {
         id: faker.database.mongodbObjectId(),
         name: faker.person.fullName() + Date.now(),
@@ -15,7 +15,7 @@ const randomVolunteer = () => {
     }
 }
 
-const randomDocument = () => {
+export const randomDocument = () => {
     const randomName = "Document" + faker.number.int({min: 1, max: 1000000})
     return {
         id: faker.database.mongodbObjectId(),
@@ -23,7 +23,7 @@ const randomDocument = () => {
     }
 }
 
-const randomRole = () => {
+export const randomRole = () => {
     const randomName = "Role" + faker.number.int({min: 1, max: 1000000})
     return {
         id: faker.database.mongodbObjectId(),
@@ -31,7 +31,7 @@ const randomRole = () => {
     }
 }
 
-const randomAward = () => {
+export const randomAward = () => {
     const randomName = "Award" + faker.number.int({min: 1, max: 1000000})
     return {
         id: faker.database.mongodbObjectId(),
@@ -40,7 +40,7 @@ const randomAward = () => {
     }
 }
 
-const randomTraining = () => {
+export const randomTraining = () => {
     const randomName = "Training" + faker.number.int({min: 1, max: 1000000})
     return {
         id: faker.database.mongodbObjectId(),
@@ -49,5 +49,3 @@ const randomTraining = () => {
         excludedRoles: []
     }
 }
-
-module.exports = { randomVolunteer, randomAward, randomDocument, randomRole, randomTraining }
