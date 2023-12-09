@@ -45,6 +45,11 @@ export const startDB = async (): Promise<void> => {
  * @returns {Promise<void>} A Promise that resolves when the connection is established successfully.
  */
 export const connectToDB = async (connectionURL: string): Promise<void> => {
+    if (mongoose.connection.readyState === 1) { // 1 = connected
+        console.log('MongoDB database connection already established')
+        return
+    }
+
     mongoose.set('strictQuery', true);
     await mongoose.connect(connectionURL);
     mongoose.connection.once("open", function () {
@@ -57,6 +62,12 @@ export const connectToDB = async (connectionURL: string): Promise<void> => {
  * @returns A Promise that resolves when the operation is complete.
  */
 export const stopDB = async (): Promise<void> => {
+    const isDockerRunning = await isDockerDBRunning()
+    if (!isDockerDBRunning) {
+        console.log('Docker Databases already stopped')
+        return
+    }        
+
     await dockerCompose.down({ cwd: path.join(__dirname), log: true });
     console.log('Docker compose stopped all database containers')
     await mongoose.disconnect();

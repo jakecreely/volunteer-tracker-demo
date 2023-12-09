@@ -28,6 +28,11 @@ let server: Server;
  */
 export const setupServer = () => {
   return new Promise<Server>((resolve, reject) => {
+    if (server) {
+      console.log('Server already running')
+      reject('Server already running')
+    }
+
     const app = express();
     // Handle this so it is not a duplicate with startBackend
 
@@ -64,6 +69,11 @@ export const setupServer = () => {
  */
 export const stopServer = () => {
   return new Promise<void>((resolve, reject) => {
+    if (!server) {
+      console.log('Server already stopped')
+      reject('Server already stopped')
+    }
+
     server.close((err) => {
       if (err) {
         console.error(err)
