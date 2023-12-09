@@ -5,7 +5,7 @@
   "main": "index.js",
   "scripts": {
     "start:development": "NODE_ENV=development && tsc && ncp ./db/docker-compose.yml ./dist/db/docker-compose.yml && nodemon ./dist/main.js",
-    "start:production": "NODE_ENV=production tsc && nodemon ./dist/main.js",
+    "start:production": "NODE_ENV=production && nodemon ./dist/main.js",
     "start": "tsc && nodemon ./dist/main.js",
     "test": "tsc && ncp ./db/docker-compose.yml ./dist/db/docker-compose.yml && jest"
   },
