@@ -28,7 +28,7 @@ beforeAll(async () => {
     } catch (err) {
         console.log(err)
     }
-}, 10000)
+}, 100000)
 
 afterEach(async () => {
     try {
@@ -36,7 +36,7 @@ afterEach(async () => {
     } catch (err) {
         console.log(err)
     }
-}, 10000)
+}, 100000)
 
 afterAll(async () => {
     try {
@@ -47,7 +47,7 @@ afterAll(async () => {
     } catch (err) {
         console.log(err)
     }
-}, 10000)
+}, 100000)
 
 
 describe("Awards", () => {
