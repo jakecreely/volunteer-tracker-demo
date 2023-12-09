@@ -18,22 +18,36 @@ const { trainingController } = require('../controllers/trainingController');
 const { documentController } = require('../controllers/documentController');
 
 beforeAll(async () => {
-    jest.mock('express-oauth2-jwt-bearer');
-    loadEnv()
-    await startDB()
-    await connectToDB("mongodb://127.0.0.1:27018/testDB")
-    await initTestDB()
-    await setupServer()
-}, 100000)
+    try {
+        jest.mock('express-oauth2-jwt-bearer');
+        loadEnv()
+        await startDB()
+        await connectToDB("mongodb://127.0.0.1:27018/testDB")
+        await initTestDB()
+        await setupServer()
+    } catch (err) {
+        console.log(err)
+    }
+}, 10000)
 
 afterEach(async () => {
-    await emptyTestDB()
-}, 100000)
+    try {
+        await emptyTestDB()
+    } catch (err) {
+        console.log(err)
+    }
+}, 10000)
 
 afterAll(async () => {
-    await stopDB()
-    await stopServer()
-}, 100000)
+    try {
+        jest.unmock('express-oauth2-jwt-bearer')
+        await emptyTestDB()
+        await stopDB()
+        await stopServer()
+    } catch (err) {
+        console.log(err)
+    }
+}, 10000)
 
 
 describe("Awards", () => {

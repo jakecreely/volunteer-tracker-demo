@@ -63,15 +63,16 @@ export const connectToDB = async (connectionURL: string): Promise<void> => {
  */
 export const stopDB = async (): Promise<void> => {
     const isDockerRunning = await isDockerDBRunning()
-    if (!isDockerDBRunning) {
+    if (!isDockerRunning) {
         console.log('Docker Databases already stopped')
         return
     }        
+    
+    await mongoose.disconnect();
+    console.log('MongoDB database connection closed successfully')
 
     await dockerCompose.down({ cwd: path.join(__dirname), log: true });
     console.log('Docker compose stopped all database containers')
-    await mongoose.disconnect();
-    console.log('MongoDB database connection closed successfully')
 }
 
 /**
@@ -79,11 +80,13 @@ export const stopDB = async (): Promise<void> => {
  * @returns A promise that resolves when all collections have been created.
  */
 export const initTestDB = async (): Promise<void> => {
-    await Role.createCollection()
-    await Award.createCollection()
-    await Volunteer.createCollection()
-    await Training.createCollection()
-    await Document.createCollection()
+    await Promise.all([
+        Role.createCollection(),
+        Award.createCollection(),
+        Volunteer.createCollection(),
+        Training.createCollection(),
+        Document.createCollection()
+    ])
 }
 
 /**
@@ -91,9 +94,11 @@ export const initTestDB = async (): Promise<void> => {
  * @returns A promise that resolves when all documents have been deleted.
  */
 export const emptyTestDB = async (): Promise<void> => {
-    await Role.deleteMany({})
-    await Award.deleteMany({})
-    await Volunteer.deleteMany({})
-    await Training.deleteMany({})
-    await Document.deleteMany({})
+    await Promise.all([
+        Role.deleteMany({}),
+        Award.deleteMany({}),
+        Volunteer.deleteMany({}),
+        Training.deleteMany({}),
+        Document.deleteMany({})
+    ])
 }
