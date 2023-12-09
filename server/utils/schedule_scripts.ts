@@ -1,18 +1,25 @@
-const cron = require('node-cron');
-const performBackup = require('./backup');
-const { sendUpdateEmail } = require('./emails/upcomingEmailHandler');
-const moment = require('moment');
-const { findUpcomingAwards, findUpcomingTraining, findOutstandingDocuments, findUpcomingBirthdays } = require('../controllers/volunteerController');
-const mailingListController = require('../controllers/mailingListController');
+import cron from 'node-cron';
+import moment from 'moment';
+
+import performBackup from './backup';
+import { sendUpdateEmail } from './emails/upcomingEmailHandler';
+import { volunteerController } from '../controllers/volunteerController';
+import { mailingListController } from '../controllers/mailingListController';
 
 let backupTask = cron.schedule('0 0 * * *', async () => {// Run every day at midnight
+    if (!process.env.CONNECTION_URL) {
+        console.log("No connection URL specified")
+        return
+    }
+
     await performBackup(process.env.CONNECTION_URL);
 });
 
 let updateEmailTask = cron.schedule('0 0 * * *', async () => { // Run every day at midnight
     // Get Mailing List - email and name
     const mailList = await mailingListController.findAll()
-    if (process.env.SOURCE_EMAIL === undefined) {
+    const sourceEmail = process.env.SOURCE_EMAIL
+    if (sourceEmail === undefined) {
         console.log("No source email specified")
         return
     }
@@ -25,7 +32,7 @@ let updateEmailTask = cron.schedule('0 0 * * *', async () => { // Run every day 
             const daysSinceLastSent = currentDate.diff(lastSentDate, 'days');
             if (daysSinceLastSent >= frequency) {
 
-                const upcomingAwards = await findUpcomingAwards(upcomingDays)
+                const upcomingAwards = await volunteerController.findUpcomingAwards(upcomingDays)
                 let noOfAwards = 0
                 upcomingAwards.forEach(volunteer => {
                     if (volunteer.upcomingAwards.length > 0 || volunteer.awardsNotGiven.length > 0) {
@@ -33,7 +40,7 @@ let updateEmailTask = cron.schedule('0 0 * * *', async () => { // Run every day 
                     }
                 })
 
-                const upcomingTraining = await findUpcomingTraining(upcomingDays)
+                const upcomingTraining = await volunteerController.findUpcomingTraining(upcomingDays)
                 let noOfTraining = 0
                 upcomingTraining.forEach(volunteer => {
                     if (volunteer.missingTraining.length > 0 || volunteer.overdueTraining.length > 0) {
@@ -41,7 +48,7 @@ let updateEmailTask = cron.schedule('0 0 * * *', async () => { // Run every day 
                     }
                 })
 
-                const outstandingDocument = await findOutstandingDocuments()
+                const outstandingDocument = await volunteerController.findOutstandingDocuments()
                 let noOfDocuments = 0
                 outstandingDocument.forEach(volunteer => {
                     if (volunteer.outstandingDocuments.length > 0 || volunteer.missingDocuments.length > 0) {
@@ -50,14 +57,14 @@ let updateEmailTask = cron.schedule('0 0 * * *', async () => { // Run every day 
                 })
 
                 // Birthdays
-                const upcomingBirthdays = await findUpcomingBirthdays(upcomingDays);
+                const upcomingBirthdays = await volunteerController.findUpcomingBirthdays(upcomingDays);
                 const noOfBirthdays = upcomingBirthdays.length;
 
-                mail.lastSent = currentDate
+                mail.lastSent = currentDate.toDate()
                 await mail.save()
 
                 console.log(`Sending email to ${name}`)
-                await sendUpdateEmail(name, emailAddress, upcomingDays, noOfAwards, noOfTraining, noOfDocuments, noOfBirthdays, process.env.SOURCE_EMAIL);
+                await sendUpdateEmail(name, emailAddress, upcomingDays, noOfAwards, noOfTraining, noOfDocuments, noOfBirthdays, sourceEmail);
             } else {
                 console.log(`User ${name} has already been sent an email in the last ${frequency} days on ${lastSent}`)
             }
@@ -67,11 +74,10 @@ let updateEmailTask = cron.schedule('0 0 * * *', async () => { // Run every day 
     })
 });
 
-module.exports = {
-    startBackup: () => {
-        backupTask.start()
-    },
-    startEmailTask: () => {
-        updateEmailTask.start()
-    }
-};
+export const startBackup = () => {
+    backupTask.start()
+}
+
+export const startEmailTask = () => {
+    updateEmailTask.start()
+}
