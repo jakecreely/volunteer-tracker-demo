@@ -9,7 +9,7 @@ on:
       - main
       
 jobs:
-  install_and_test:
+  install_dependencies_and_run_api_test:
     runs-on: ubuntu-latest
     defaults:
       run:
