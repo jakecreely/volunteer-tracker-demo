@@ -3,13 +3,15 @@ name: API Tests
 on:
   push:
     branches:
-      - main
+      - master
+      - v2
   pull_request:
     branches:
-      - main
+      - master
+      - v2
 
 jobs:
-  install_dependencies_and_run_api_test:
+  install_and_test:
     runs-on: ubuntu-latest
     defaults:
       run:
