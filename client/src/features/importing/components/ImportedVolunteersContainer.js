@@ -24,18 +24,9 @@ export function ImportedVolunteersContainer(props) {
             <Grid item>
                 <Box pt={1}>
                     <Grid container justifyContent="right">
-                        {
-                            props.editedVolunteers.every((elem) => {
-                                return elem.errors.every((elem) => { return elem.fixed === true }) || elem.skipped
-                            }) ?
-                                <Button variant="contained" component="label" pt={3} onClick={(e) => props.handleSaveAll(e)}>
-                                    Create Selected Volunteers
-                                </Button>
-                                :
-                                <Button variant="contained" component="label" pt={3} disabled>
-                                    Create Selected Volunteers
-                                </Button>
-                        }
+                        <Button variant="contained" component="label" pt={3} onClick={(e) => props.handleSaveAll(e)}>
+                            Create Fixed Volunteers
+                        </Button>
                     </Grid>
                 </Box>
             </Grid>
