@@ -8,12 +8,20 @@ export function ImportedVolunteersContainer(props) {
     if (props.importVolunteersFailed) return <BasicError error={props.importVolunteersErrorData.data} />
     if (props.importingVolunteers) return <LoadingTableSkeleton />
 
+    const numberOfFixedVolunteers = props.editedVolunteers.filter((elem) => {
+        return elem.errors.every((elem) => { return elem.fixed === true })
+    }).length
+
+    const numberOfVolunteersWithErrors = props.editedVolunteers.filter((elem) => {
+        return elem.errors.length > 0
+    }).length
+
     return (
         <Grid container direction="column" spacing={2}>
             <Grid item>
                 <Alert severity="error" >
                     <AlertTitle>
-                        Import Failed For {props.editedVolunteers.filter(elem => elem.errors.length > 0).length} out of {props.editedVolunteers.length} volunteers!
+                        Import Failed For {numberOfVolunteersWithErrors} out of {props.editedVolunteers.length} volunteers!
                     </AlertTitle>
                     No volunteer have been created. You will need to fix each volunteer errors before you can create them.
                 </Alert>
@@ -25,16 +33,13 @@ export function ImportedVolunteersContainer(props) {
                 <Box pt={1}>
                     <Grid container justifyContent="right">
                         {
-                            props.editedVolunteers.every((elem) => {
-                                return elem.errors.every((elem) => { return elem.fixed === true }) || elem.skipped
-                            }) ?
-                                <Button variant="contained" component="label" pt={3} onClick={(e) => props.handleSaveAll(e)}>
-                                    Create Selected Volunteers
-                                </Button>
-                                :
-                                <Button variant="contained" component="label" pt={3} disabled>
-                                    Create Selected Volunteers
-                                </Button>
+                            numberOfFixedVolunteers > 0 ?
+                            <Button variant="contained" component="label" pt={3} onClick={(e) => props.handleSaveFixed(e)}>
+                                Create {numberOfFixedVolunteers} Fixed Volunteers
+                            </Button> :
+                            <Button variant="contained" component="label" pt={3} disabled>
+                                Create {numberOfFixedVolunteers} Fixed Volunteers
+                            </Button>
                         }
                     </Grid>
                 </Box>
