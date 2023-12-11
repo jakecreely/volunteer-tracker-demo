@@ -5,6 +5,8 @@ import Title from "../../../components/Title";
 import { VolunteerModal } from "./VolunteerModal";
 import { useCreateFeedbackDisplay } from "../../../hooks/useCreateFeedbackDisplay";
 import { ImportedVolunteersContainer } from "./ImportedVolunteersContainer";
+import { useNavigate } from "react-router-dom";
+import { StatusSnackbar } from "../../../components/StatusSnackbar";
 
 export function ImportingContainer() {
     const [file, setFile] = useState(null)
@@ -12,6 +14,7 @@ export function ImportingContainer() {
     const [selectedVolunteer, setSelectedVolunteer] = useState(null)
     const [selectedIndex, setSelectedIndex] = useState(null)
     const [modalOpen, setModalOpen] = useState(false)
+    const navigate = useNavigate()
 
     const [
         importVolunteers,
@@ -36,7 +39,7 @@ export function ImportingContainer() {
         }
     ] = useAddVolunteerMutation()
 
-    const feedbackDisplay = useCreateFeedbackDisplay('Volunteer', creatingVolunteers, createVounteersSuccess, createVolunteersFailed, createVolunteersErrorData)
+    const [feedbackDisplay, setFeedbackDisplay] = useState(null);
 
     useEffect(() => {
         if (importVolunteersSuccess) {
@@ -179,22 +182,58 @@ export function ImportingContainer() {
         // e.target.value needs to be filled
     }
 
-    const handleSaveAll = (e) => {
+    const handleSaveAll = async (e) => {
         e.preventDefault()
 
-        // Save all volunteers
-        editedVolunteers.forEach((elem, index) => {
+        const volunteersToSave = editedVolunteers.filter((elem) => {
             const allErrorsFixed = elem.errors.every((elem) => { return elem.fixed === true })
-            if (allErrorsFixed && !elem.skipped) {
-                createVolunteer(elem.volunteer)
-                    .unwrap()
-                    .then((payload) => {
-                    })
-                    .catch((error) => {
-                        console.log(error)
-                    })
-            }
+            return allErrorsFixed && !elem.skipped
         })
+
+        if (volunteersToSave.length === 0) {
+            setFeedbackDisplay(
+                <StatusSnackbar
+                    statusTitle={`No Volunteers Fixed!`}
+                    errorMessage={`All volunteers have errors or have been skipped!`}
+                    statusType={"error"}
+                />
+            );
+            return
+        }
+
+        const createVolunteerPromises = volunteersToSave.map((elem) => {
+            return createVolunteer(elem.volunteer)
+                .unwrap()
+                .then(() => {
+                    return true
+                })
+                .catch(() => {
+                    return false
+                })
+        })
+
+        setFeedbackDisplay(
+            <StatusSnackbar
+                statusTitle={`Please wait while the ${volunteersToSave.length} volunteers are being created...`}
+                statusType={"info"}
+            />
+        );    
+
+        const createVolunteerResults = await Promise.all(createVolunteerPromises)
+        const numberOfSavedVolunteers = createVolunteerResults.filter((elem) => { return elem === true }).length
+        const numberOfFailedVolunteers = createVolunteerResults.filter((elem) => { return elem === false }).length
+
+        if (numberOfSavedVolunteers === volunteersToSave.length) {
+            navigate('/dashboard/volunteers?imported=true')
+        } else {
+            setFeedbackDisplay(
+                <StatusSnackbar
+                    statusTitle={`Failed to Create Volunteers`}
+                    errorMessage={`${numberOfFailedVolunteers} out of ${createVolunteerResults.length} failed to create!`}
+                    statusType={"error"}
+                />
+            );
+        }
     }
 
     const handleUpdate = (e, volunteer, index) => {
