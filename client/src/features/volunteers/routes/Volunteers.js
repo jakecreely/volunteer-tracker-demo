@@ -3,12 +3,16 @@ import { FilterVolunteers, VolunteerFilterForm } from "../components/FilterVolun
 import { useGetRolesQuery, useGetVolunteersQuery } from "../../../lib/apiSlice";
 import { ContentLayout } from "../../../components/ContentLayout";
 import { VolunteersList } from "../components/VolunteersList";
+import { useSearchParams } from "react-router-dom";
+import { StatusSnackbar } from "../../../components/StatusSnackbar";
 
 export function Volunteers() {
     const [selectedRoles, setSelectedRoles] = useState([])
     const [nameInput, setNameInput] = useState('')
     const [showArchived, setShowArchived] = useState(false)
     const [filteredVolunteerData, setFilteredVolunteerData] = useState([])
+    const [searchParams] = useSearchParams()
+    const [feedbackDisplay, setFeedbackDisplay] = useState(null)
 
     const {
         data: volunteers,
@@ -33,6 +37,19 @@ export function Volunteers() {
             handleFilter([], '', false)
         }
     }, [volunteersSuccess, rolesSuccess])
+
+    useEffect(() => {
+        if (searchParams.get('imported') === 'true') {
+            setFeedbackDisplay(
+                <StatusSnackbar
+                    statusTitle={"Fixed Volunteers Imported Successfully"}
+                    statusType={'success'}
+                />
+            )
+        } else {
+            setFeedbackDisplay(null)
+        }
+    }, [searchParams])
 
     const handleFilter = (selectedRoles, nameInput, showArchived) => {
         const filterRoles = async (volunteers) => {
@@ -131,6 +148,7 @@ export function Volunteers() {
                 rolesFailed={rolesFailed}
                 rolesErrorData={rolesErrorData}
             />
+            {feedbackDisplay}
         </ContentLayout>
     )
 
