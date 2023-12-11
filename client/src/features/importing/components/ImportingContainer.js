@@ -182,7 +182,7 @@ export function ImportingContainer() {
         // e.target.value needs to be filled
     }
 
-    const handleSaveAll = async (e) => {
+    const handleSaveFixed = async (e) => {
         e.preventDefault()
 
         const volunteersToSave = editedVolunteers.filter((elem) => {
@@ -292,7 +292,7 @@ export function ImportingContainer() {
                             setSelectedIndex={setSelectedIndex}
                             setModalOpen={setModalOpen}
                             handleSkipVolunteer={handleSkipVolunteer}
-                            handleSaveAll={handleSaveAll}
+                            handleSaveFixed={handleSaveFixed}
                         />}
                         {selectedVolunteer && <VolunteerModal
                             data={selectedVolunteer}
