@@ -7,6 +7,7 @@ import { AwardDocument } from "./Award";
 import { calculateAchievedDate, calculateServiceTimeInMonths, getAwardById, hasAchievedAward, isRoleExcluded, isTrainingValid, trainingMatches } from './sharedUtils'
 
 export interface IVolunteerTraining {
+  [x: string]: any;
   trainingId: mongoose.Types.ObjectId,
   name: string,
   completedOn: Date | null,
@@ -316,13 +317,17 @@ volunteerSchema.methods.updateOverdueTraining = async function (this: IVolunteer
           if (!isTrainingValid(volunteerTraining, fetchedTraining, 0)) {
             // If the training is not valid, it is added with the needsRetraining property set to true
             overdueTraining.push({
-              ...volunteerTraining,
+              trainingId: volunteerTraining.trainingId,
+              name: volunteerTraining.name,
+              completedOn: volunteerTraining.completedOn,
               needsRetraining: true
             })
           } else {
             // If the training is valid, it is added with the needsRetraining property set to false
             overdueTraining.push({
-              ...volunteerTraining,
+              trainingId: volunteerTraining.trainingId,
+              name: volunteerTraining.name,
+              completedOn: volunteerTraining.completedOn,
               needsRetraining: false
             })
           }
@@ -387,9 +392,11 @@ volunteerSchema.methods.findOverdueTraining = async function (this: IVolunteer, 
           !isRoleExcluded(this.roles, fetchedTraining.excludedRoles)) {
 
           const dateDue = moment(volunteerTraining.completedOn).add(fetchedTraining.renewalFrequency, 'years')
-
           overdueTraining.push({
-            ...volunteerTraining,
+            trainingId: volunteerTraining.trainingId,
+            name: volunteerTraining.name,
+            completedOn: volunteerTraining.completedOn,
+            needsRetraining: volunteerTraining.needsRetraining,
             dateDue: dateDue.toDate()
           })
         }
@@ -440,7 +447,10 @@ volunteerSchema.methods.findAwardsNotGiven = async function (this: IVolunteer, a
       }
       const achievedDate = calculateAchievedDate(this.startDate, this.breakDuration, award.requiredServiceLength)
       notGivenAwards.push({
-        ...achievedAward,
+        awardId: achievedAward.awardId,
+        name: achievedAward.name,
+        givenDate: null,
+        isGiven: false,
         achievedDate: achievedDate
       })
     }
@@ -486,7 +496,10 @@ volunteerSchema.methods.updateUpcomingAwards = async function (this: IVolunteer,
         }
         const achievedDate = calculateAchievedDate(this.startDate, this.breakDuration, correspondingAward.requiredServiceLength)
         upcomingAwards.push({
-          ...achievedAward,
+          awardId: achievedAward.awardId,
+          name: achievedAward.name,
+          givenDate: null,
+          isGiven: false,
           achievedDate: achievedDate
         })
       }
@@ -519,7 +532,11 @@ volunteerSchema.methods.updateUpcomingAwards = async function (this: IVolunteer,
       }
       if (hasAchievedAward(this.awards, correspondingAward._id) && achievedAward.isGiven === true) {
         upcomingAwards.push({
-          ...achievedAward
+          awardId: achievedAward.awardId,
+          name: achievedAward.name,
+          givenDate: achievedAward.givenDate,
+          isGiven: true,
+          achievedDate: achievedAward.achievedDate
         })
       }
     })
