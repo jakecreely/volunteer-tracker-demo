@@ -6,7 +6,7 @@ import { sendUpdateEmail } from './emails/upcomingEmailHandler';
 import { volunteerController } from '../controllers/volunteerController';
 import { mailingListController } from '../controllers/mailingListController';
 
-let backupTask = cron.schedule('0 0 * * *', async () => {// Run every day at midnight
+const backupTask = cron.schedule('0 0 * * *', async () => {// Run every day at midnight
     if (!process.env.CONNECTION_URL) {
         console.log("No connection URL specified")
         return
@@ -15,7 +15,7 @@ let backupTask = cron.schedule('0 0 * * *', async () => {// Run every day at mid
     await performBackup(process.env.CONNECTION_URL);
 });
 
-let updateEmailTask = cron.schedule('0 0 * * *', async () => { // Run every day at midnight
+const updateEmailTask = cron.schedule('0 0 * * *', async () => { // Run every day at midnight
     // Get Mailing List - email and name
     const mailList = await mailingListController.findAll()
     const sourceEmail = process.env.SOURCE_EMAIL
@@ -75,9 +75,11 @@ let updateEmailTask = cron.schedule('0 0 * * *', async () => { // Run every day 
 });
 
 export const startBackup = () => {
+    console.log("Backup Task Scheduled")
     backupTask.start()
 }
 
 export const startEmailTask = () => {
+    console.log("Update Email Task Scheduled")
     updateEmailTask.start()
 }
