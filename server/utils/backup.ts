@@ -14,6 +14,7 @@ export async function performBackup(connection_url: string) {
         const sourceTrainingCollection = sourceDB.collection('trainings'); // Name of your production collection
         const sourceDocumentsCollection = sourceDB.collection('documents'); // Name of your production collection
         const sourceRolesCollection = sourceDB.collection('roles'); // Name of your production collection
+        const sourceEmailsCollection = sourceDB.collection('emails'); // Name of your production collection
 
         const timestamp = moment().format('DD-MM-YYYY-HH:mm:ss') // Generate a timestamp for uniqueness - UK time
         const backupDBName = `backup_${timestamp}`;
@@ -24,6 +25,7 @@ export async function performBackup(connection_url: string) {
         const backupTrainingCollection = backupDB.collection('trainings'); // Name of your backup collection
         const backupDocumentsCollection = backupDB.collection('documents'); // Name of your backup collection
         const backupRolesCollection = backupDB.collection('roles'); // Name of your backup collection
+        const backupEmailsCollection = backupDB.collection('emails'); // Name of your backup collection
 
         // Fetch data from production collection
         const volunteerData = await sourceVolunteerCollection.find({}).toArray();
@@ -65,6 +67,15 @@ export async function performBackup(connection_url: string) {
         } else {
             console.log('No role data to backup.');
         }
+
+        const emailsData = await sourceEmailsCollection.find({}).toArray();
+        if (emailsData.length > 0) {
+            await backupEmailsCollection.insertMany(emailsData);
+            console.log(`Data copied to ${backupDBName}.${'Emails'}.`);
+        } else {
+            console.log('No email data to backup.');
+        }
+
 
     } catch (e) {
         console.error(e);
