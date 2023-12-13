@@ -86,6 +86,7 @@ export function CreatePerson() {
                                     name="emailAddress"
                                     label="Email Address"
                                     size="small"
+                                    type='email'
                                     required
                                     fullWidth
                                     value={person.emailAddress}
