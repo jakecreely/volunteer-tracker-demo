@@ -1,6 +1,6 @@
 import cron from 'node-cron';
 
-import { performBackup } from './backup';
+import { processDatabaseBackup } from './backup';
 import { processEmailList } from './emails/upcomingEmailHandler';
 import { mailingListController } from '../controllers/mailingListController';
 
@@ -13,7 +13,7 @@ const backupDatabaseTask = cron.schedule('0 0 * * *', async () => {// Run every 
             return
         }
     
-        await performBackup(connectionUrl);
+        await processDatabaseBackup(connectionUrl);
     } catch (error) {
         console.error("Error in backupDatabaseTask:", error)
         // TODO: Add monitoring

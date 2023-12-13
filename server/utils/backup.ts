@@ -2,32 +2,34 @@
 import { MongoClient } from 'mongodb';
 import moment from 'moment';
 
-export async function performBackup(connection_url: string) {
+export async function processDatabaseBackup(connection_url: string) {
     console.log("Starting Backup Process")
     const client = new MongoClient(connection_url);
     try {
         await client.connect();
 
         const sourceDB = client.db() // Assuming your production database is the default one
-        const sourceVolunteerCollection = sourceDB.collection('volunteers'); // Name of your production collection
-        const sourceAwardCollection = sourceDB.collection('awards'); // Name of your production collection
-        const sourceTrainingCollection = sourceDB.collection('trainings'); // Name of your production collection
-        const sourceDocumentsCollection = sourceDB.collection('documents'); // Name of your production collection
-        const sourceRolesCollection = sourceDB.collection('roles'); // Name of your production collection
-        const sourceEmailsCollection = sourceDB.collection('emails'); // Name of your production collection
+        // Name of your production collections
+        const sourceVolunteerCollection = sourceDB.collection('volunteers');
+        const sourceAwardCollection = sourceDB.collection('awards');
+        const sourceTrainingCollection = sourceDB.collection('trainings');
+        const sourceDocumentsCollection = sourceDB.collection('documents');
+        const sourceRolesCollection = sourceDB.collection('roles');
+        const sourceEmailsCollection = sourceDB.collection('emails');
 
-        const timestamp = moment().format('DD-MM-YYYY-HH:mm:ss') // Generate a timestamp for uniqueness - UK time
+        const timestamp = moment().format('DD-MM-YYYY-HH:mm:ss') // Generate a timestamp for uniqueness
         const backupDBName = `backup_${timestamp}`;
 
-        const backupDB = client.db(backupDBName); // Name of the new backup database
-        const backupVolunteerCollection = backupDB.collection('volunteers'); // Name of your backup collection
-        const backupAwardCollection = backupDB.collection('awards'); // Name of your backup collection
-        const backupTrainingCollection = backupDB.collection('trainings'); // Name of your backup collection
-        const backupDocumentsCollection = backupDB.collection('documents'); // Name of your backup collection
-        const backupRolesCollection = backupDB.collection('roles'); // Name of your backup collection
-        const backupEmailsCollection = backupDB.collection('emails'); // Name of your backup collection
+        const backupDB = client.db(backupDBName); // Specify the name of the new backup database
+        // Name of your backup collections
+        const backupVolunteerCollection = backupDB.collection('volunteers');
+        const backupAwardCollection = backupDB.collection('awards');
+        const backupTrainingCollection = backupDB.collection('trainings');
+        const backupDocumentsCollection = backupDB.collection('documents');
+        const backupRolesCollection = backupDB.collection('roles');
+        const backupEmailsCollection = backupDB.collection('emails');
 
-        // Fetch data from production collection
+        // Fetch data from production collections and insert into backup collections
         const volunteerData = await sourceVolunteerCollection.find({}).toArray();
         if (volunteerData.length > 0) {
             await backupVolunteerCollection.insertMany(volunteerData);
@@ -76,12 +78,11 @@ export async function performBackup(connection_url: string) {
             console.log('No email data to backup.');
         }
 
-
     } catch (e) {
         console.error(e);
     } finally {
-        console.log("Copying data complete. Closing connection.")
+        console.log("Copying data complete. Closing connection...")
         await client.close();
-        process.exit();
+        console.log("Closed connection.")
     }
 }
