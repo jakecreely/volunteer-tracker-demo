@@ -2,7 +2,7 @@ import express from 'express';
 import { Server } from 'http';
 import cors from 'cors';
 import { auth } from 'express-oauth2-jwt-bearer';
-import { startBackup, startEmailTask } from './utils/schedule_scripts';
+import { startBackup, startEmailTask } from './utils/scheduleTasks';
 
 // Models
 require('./models/Training')
