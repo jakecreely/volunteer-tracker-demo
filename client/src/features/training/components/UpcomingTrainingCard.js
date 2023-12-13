@@ -136,8 +136,8 @@ export function UpcomingTrainingCard(props) {
         setSelectedTraining([])
     }
 
-    if (upcomingTrainingFailed) return (<BasicError error={upcomingTrainingError} />)
-    if (fetchedTrainingFailed) return (<BasicError error={fetchedTrainingError} />)
+    if (upcomingTrainingFailed) return (<BasicError error={upcomingTrainingError.data} />)
+    if (fetchedTrainingFailed) return (<BasicError error={fetchedTrainingError.data} />)
 
     return (
         <Box p={2}>
