@@ -23,12 +23,16 @@ const emailSchema = new Schema<IEmail>({
   frequency: {
     type: Number,
     required: true,
-    default: 7 // Weekly
+    default: 7, // Weekly
+    min: [1, 'Frequency must be greater than or equal to 1'],
+    max: [365, 'Frequency must be less than or equal to 365']
   },
   upcomingDays: {
     type: Number,
     required: true,
-    default: 7 // Looking 1 week ahead by default
+    default: 7, // Looking 1 week ahead by default
+    min: [1, 'Upcoming days must be greater than or equal to 1'],
+    max: [365, 'Upcoming days must be less than or equal to 365']
   },
   lastSent: { // Null when no emails have been sent - send next email immediately
     type: Date,

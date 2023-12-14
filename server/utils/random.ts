@@ -49,3 +49,16 @@ export const randomTraining = () => {
         excludedRoles: []
     }
 }
+
+export const randomMailingListEntry = () => {
+    const randomName = "MailingListEntry" + faker.number.int({min: 1, max: 1000000})
+    return {
+        id: faker.database.mongodbObjectId(),
+        name: randomName,
+        emailAddress: faker.internet.email(),
+        frequency: faker.number.int({min: 1, max: 365}),
+        upcomingDays: faker.number.int({min: 1, max: 365}),
+        lastSent: faker.date.past().toISOString(),
+        subscribed: faker.datatype.boolean()
+    }
+}

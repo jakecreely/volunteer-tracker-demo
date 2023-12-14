@@ -9,7 +9,7 @@ type MailingListControllerType = {
  * @returns A promise that resolves to an array of emails.
  */
 const findAll = async function (): Promise<EmailDocument[]> {
-    const mailingList = await Email.find({}).sort({ name: 1 }).exec();
+    const mailingList = await Email.find({}).sort({ name: 1 });
     return mailingList;
 };
 
