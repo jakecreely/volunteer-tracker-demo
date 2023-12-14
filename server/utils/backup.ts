@@ -17,7 +17,7 @@ export async function processDatabaseBackup(connection_url: string) {
         const sourceRolesCollection = sourceDB.collection('roles');
         const sourceEmailsCollection = sourceDB.collection('emails');
 
-        const timestamp = moment().format('DD-MM-YYYY-HH:mm:ss') // Generate a timestamp for uniqueness
+        const timestamp = moment().format('DD-MM-YYYY-HH_mm_ss') // Generate a timestamp for uniqueness
         const backupDBName = `backup_${timestamp}`;
 
         const backupDB = client.db(backupDBName); // Specify the name of the new backup database
