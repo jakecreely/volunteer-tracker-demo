@@ -134,8 +134,8 @@ export function UpcomingAwardCard(props) {
         setSelectedAwards([])
     }
 
-    if (upcomingAwardsFailed) return (<BasicError error={upcomingAwardErrorData.data} />)
-    if (fetchedAwardFailed) return (<BasicError error={fetchedAwardErrorData.data} />)
+    if (upcomingAwardsFailed) return (<BasicError error={upcomingAwardErrorData} />)
+    if (fetchedAwardFailed) return (<BasicError error={fetchedAwardErrorData} />)
 
     return (
         <Box p={2}>

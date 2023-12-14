@@ -8,6 +8,7 @@ import UpcomingDocumentsTable from './UpcomingDocumentsTable';
 import { UpcomingEmpty } from '../../../components/UpcomingEmpty';
 import { useEffect, useState } from 'react';
 import { UpcomingTitle } from '../../../components/UpcomingTitle';
+import { BasicError } from '../../../components/BasicError';
 
 export function OutstandingDocumentsCard(props) {
     const [sorting, setSorting] = useState({ columnToSort: '', sortDirection: 'asc' })
@@ -127,6 +128,9 @@ export function OutstandingDocumentsCard(props) {
         setSelectedDocuments([])
         setSorting({ columnToSort: defaultColumn, sortDirection: defaultDirection })
     }
+
+    if (outstandingDocumentsFailed) return (<BasicError error={outstandingDocumentsError} />)
+    if (fetchedDocumentsFailed) return (<BasicError error={fetchedDocumentsError} />)
 
     return (
         <Box p={2}>
