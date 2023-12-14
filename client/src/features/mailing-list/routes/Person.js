@@ -117,7 +117,7 @@ export function Person() {
                                     <TextField
                                         id="name"
                                         name="name"
-                                        label="Name"
+                                        label="Person Name"
                                         required
                                         size="small"
                                         fullWidth
@@ -141,7 +141,7 @@ export function Person() {
                                     <TextField
                                         id="frequency"
                                         name="frequency"
-                                        label="Email Frequency (Days)"
+                                        label="Email Frequency (Send Every X Days)"
                                         type="number"
                                         size="small"
                                         required
@@ -154,7 +154,7 @@ export function Person() {
                                     <TextField
                                         id="upcomingDays"
                                         name="upcomingDays"
-                                        label="Days To Search Ahead By"
+                                        label="Days In Advance To Check For Upcoming"
                                         type="number"
                                         size="small"
                                         required
@@ -171,7 +171,11 @@ export function Person() {
                                         fullWidth
                                         checked={person.subscribed}
                                         onChange={(e) => handleSubscribedChange(e)}
-                                    />} label="Subscribed" />
+                                    />} 
+                                    label="Subscribed to Mailing List" 
+                                    labelPlacement='start'
+                                    style={{marginLeft: 0}}
+                                    />
                                 </Grid>
                                 <Grid item sx={{ textAlign: 'center' }} xs={6}>
                                     <Button variant="outlined" type="submit">

@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from "react-router-dom";
 import { useAddPersonToMailingListMutation } from '../../../lib/apiSlice';
 import { useCreateFeedbackDisplay } from '../../../hooks/useCreateFeedbackDisplay';
-import { MailingListContainer } from './MailingListContainer';
+import { CreatePersonContainer } from './CreatePersonContainer';
 
 export function CreatePerson() {
     const navigate = useNavigate();
@@ -60,7 +60,7 @@ export function CreatePerson() {
     const feedbackDisplay = useCreateFeedbackDisplay('Person', addingPerson, addPersonSuccess, addPersonFailed, addPersonErrorData)
 
     return (
-        <MailingListContainer>
+        <CreatePersonContainer>
             <Card>
                 <Box
                     component="form"
@@ -72,7 +72,7 @@ export function CreatePerson() {
                                 <TextField
                                     id="name"
                                     name="name"
-                                    label="Name"
+                                    label="Person Name"
                                     required
                                     size="small"
                                     fullWidth
@@ -97,7 +97,7 @@ export function CreatePerson() {
                                 <TextField
                                     id="frequency"
                                     name="frequency"
-                                    label="Email Frequency (Days)"
+                                    label="Email Frequency (Send Every X Days)"
                                     type="number"
                                     size="small"
                                     required
@@ -110,7 +110,7 @@ export function CreatePerson() {
                                 <TextField
                                     id="upcomingDays"
                                     name="upcomingDays"
-                                    label="Days To Search Ahead By"
+                                    label="Days In Advance To Check For Upcoming"
                                     type="number"
                                     size="small"
                                     required
@@ -127,7 +127,11 @@ export function CreatePerson() {
                                     fullWidth
                                     checked={person.subscribed}
                                     onChange={(e) => handleSubscribedChange(e)}
-                                />} label="Subscribed" />
+                                />} 
+                                label="Subcribed to Mailing List" 
+                                labelPlacement='start'
+                                style={{marginLeft: 0}}
+                                />
                             </Grid>
                             <Grid item xs={10} textAlign={'center'}>
                                 <Button variant="outlined" type="submit">
@@ -139,6 +143,6 @@ export function CreatePerson() {
                 </Box>
             </Card>
             {feedbackDisplay}
-        </MailingListContainer>
+        </CreatePersonContainer>
     )
 }
