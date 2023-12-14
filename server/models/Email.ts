@@ -5,7 +5,7 @@ export interface IEmail {
   emailAddress: string,
   frequency: number,
   upcomingDays: number,
-  lastSent: Date,
+  lastSent: Date | null,
   subscribed: boolean
 }
 
@@ -26,12 +26,11 @@ const emailSchema = new Schema<IEmail>({
   upcomingDays: {
     type: Number,
     required: true,
-    default: 7 // Looking 1 week ahead
+    default: 7 // Looking 1 week ahead by default
   },
-  lastSent: { // Not Passed When Creating
+  lastSent: { // Null when no emails have been sent - send next email immediately
     type: Date,
-    required: true,
-    default: Date.now
+    default: null
   },
   subscribed: {
     type: Boolean,
