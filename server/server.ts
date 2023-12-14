@@ -34,6 +34,7 @@ export const setupServer = () => {
     }
 
     const app = express();
+    const DEFAULT_PORT = 8080;
     // Handle this so it is not a duplicate with startBackend
 
     app.use(cors());
@@ -45,9 +46,13 @@ export const setupServer = () => {
       audience: process.env.AUTH0_AUDIENCE,
     }));
 
-    server = app.listen(process.env.PORT || 8080, () =>
-      console.log(`Server running on port ${process.env.PORT}!`),
-    );
+    server = app.listen(process.env.PORT || DEFAULT_PORT, () => {
+      if (process.env.PORT) {
+        console.log(`Server running on port ${process.env.PORT}!`)
+      } else {
+        console.log(`Server running on port ${DEFAULT_PORT}!`)
+      }
+    });
 
     startBackup()
     startEmailTask()
