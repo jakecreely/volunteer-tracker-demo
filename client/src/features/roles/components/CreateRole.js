@@ -6,7 +6,6 @@ import { useNavigate } from 'react-router-dom';
 import { RoleContainer } from './RoleContainer';
 import { useCreateFeedbackDisplay } from '../../../hooks/useCreateFeedbackDisplay';
 import { LoadingTableSkeleton } from '../../../components/LoadingTableSkeleton';
-import { BasicError } from '../../../components/BasicError';
 
 export function CreateRole(props) {
     const navigate = useNavigate()

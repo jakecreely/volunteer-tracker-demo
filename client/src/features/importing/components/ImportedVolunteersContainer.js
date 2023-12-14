@@ -5,7 +5,7 @@ import { ImportedVolunteersList } from "./ImportedVolunteersList"
 
 export function ImportedVolunteersContainer(props) {
 
-    if (props.importVolunteersFailed) return <BasicError error={props.importVolunteersErrorData.data} />
+    if (props.importVolunteersFailed) return <BasicError error={props.importVolunteersErrorData} />
     if (props.importingVolunteers) return <LoadingTableSkeleton />
 
     const numberOfFixedVolunteers = props.editedVolunteers.filter((elem) => {

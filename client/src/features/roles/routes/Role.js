@@ -99,8 +99,8 @@ export const Role = () => {
     }
 
     if (isFetchingRole || isFetchingRolesWithVolunteerUsage) return (<LoadingTableSkeleton />)
-    if (fetchedRoleFailed) return (<BasicError error={fetchedRoleErrorData.data} />)
-    if (fetchedRolesWithVolunteerUsageFailed) return (<BasicError error={fetchedRolesWithVolunteerUsageErrorData.data} />)
+    if (fetchedRoleFailed) return (<BasicError error={fetchedRoleErrorData} />)
+    if (fetchedRolesWithVolunteerUsageFailed) return (<BasicError error={fetchedRolesWithVolunteerUsageErrorData} />)
 
     if (fetchedRoleSuccess && fetchedRolesWithVolunteerUsageSuccess) {
         return (

@@ -7,7 +7,6 @@ import { StatusSnackbar } from '../../../components/StatusSnackbar';
 import { useCreateFeedbackDisplay } from '../../../hooks/useCreateFeedbackDisplay';
 import { AwardContainer } from './AwardContainer';
 import { LoadingTableSkeleton } from '../../../components/LoadingTableSkeleton';
-import { BasicError } from '../../../components/BasicError';
 
 export function CreateAward() {
     const navigate = useNavigate();
