@@ -76,7 +76,7 @@ export function CreateTraining() {
     }
 
     if (fetchingRoles) return (<LoadingTableSkeleton />)
-    if (fetchedRolesFailed) return (<BasicError error={fetchedRolesError.data} />)
+    if (fetchedRolesFailed) return (<BasicError error={fetchedRolesError} />)
 
     return (
         <TrainingContainer>

@@ -133,9 +133,9 @@ export function Training() {
     }
 
     if (isFetchingTraining || isFetchingRoles || fetchingTrainingWithVolunteerUsage) return (<LoadingTableSkeleton />)
-    if (fetchedTrainingFailed) return (<BasicError error={fetchedTrainingErrorData.data} />)
-    if (fetchedRolesFailed) return (<BasicError error={fetchedRolesErrorData.data} />)
-    if (fetchedRolesWithVolunteerUsageFailed) return (<BasicError error={fetchedRolesWithVolunteerUsageErrorData.data} />)
+    if (fetchedTrainingFailed) return (<BasicError error={fetchedTrainingErrorData} />)
+    if (fetchedRolesFailed) return (<BasicError error={fetchedRolesErrorData} />)
+    if (fetchedRolesWithVolunteerUsageFailed) return (<BasicError error={fetchedRolesWithVolunteerUsageErrorData} />)
 
     if (trainingSuccess && fetchedTrainingSuccess && fetchedRoles && fetchedTrainingWithVolunteerUsageSuccess) {
         return (

@@ -129,8 +129,8 @@ export function OutstandingDocumentsCard(props) {
         setSorting({ columnToSort: defaultColumn, sortDirection: defaultDirection })
     }
 
-    if (outstandingDocumentsFailed) return (<BasicError error={outstandingDocumentsError.data} />)
-    if (fetchedDocumentsFailed) return (<BasicError error={fetchedDocumentsError.data} />)
+    if (outstandingDocumentsFailed) return (<BasicError error={outstandingDocumentsError} />)
+    if (fetchedDocumentsFailed) return (<BasicError error={fetchedDocumentsError} />)
 
     return (
         <Box p={2}>

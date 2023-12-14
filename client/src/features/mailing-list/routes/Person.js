@@ -104,7 +104,7 @@ export function Person() {
     }
 
     if (fetchingPerson) return (<LoadingTableSkeleton />)
-    if (fetchedPersonFailed) return <BasicError error={fetchedPersonErrorData.data} />
+    if (fetchedPersonFailed) return <BasicError error={fetchedPersonErrorData} />
 
     if (personSuccess && fetchedPersonSuccess) {
         return (

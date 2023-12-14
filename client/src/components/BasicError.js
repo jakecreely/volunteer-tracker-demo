@@ -1,9 +1,17 @@
 import { Box } from "@mui/material";
 
+// BasicError is a component that displays an error message.
+// Expects the error prop to be an object with a data property.
 export const BasicError = ({ error }) => {
+    if (!error) return (
+        <Box>
+        An unknown error has occurred.
+        </Box>
+    )
+
     return (
         <Box>
-        {error}
+        {error.data}
         </Box>
     );  
 };

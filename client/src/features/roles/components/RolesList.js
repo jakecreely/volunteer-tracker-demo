@@ -14,7 +14,7 @@ export function RolesList() {
     } = useGetRolesQuery()
 
     if (isFetchingRoles) return (<LoadingTableSkeleton />)
-    if (fetchedRolesFailed) return (<BasicError error={fetchedRolesErrorData.data} />)
+    if (fetchedRolesFailed) return (<BasicError error={fetchedRolesErrorData} />)
 
     if (fetchedRolesSuccess && fetchedRoles.length > 0) {
         return (<RoleTable roles={fetchedRoles} />)
