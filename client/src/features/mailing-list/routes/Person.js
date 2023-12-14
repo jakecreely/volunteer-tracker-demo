@@ -103,8 +103,13 @@ export function Person() {
         setIsPersonDeleted(true)
     }
 
-    if (fetchingPerson) return (<LoadingTableSkeleton />)
-    if (fetchedPersonFailed) return <BasicError error={fetchedPersonErrorData.data} />
+    if (fetchingPerson) return (<MailingListContainer>
+        <LoadingTableSkeleton />
+    </MailingListContainer>)
+    
+    if (fetchedPersonFailed) return (<MailingListContainer>
+        <BasicError error={fetchedPersonErrorData.data} />
+    </MailingListContainer>)
 
     if (personSuccess && fetchedPersonSuccess) {
         return (
@@ -171,10 +176,10 @@ export function Person() {
                                         fullWidth
                                         checked={person.subscribed}
                                         onChange={(e) => handleSubscribedChange(e)}
-                                    />} 
-                                    label="Subscribed to Mailing List" 
-                                    labelPlacement='start'
-                                    style={{marginLeft: 0}}
+                                    />}
+                                        label="Subscribed to Mailing List"
+                                        labelPlacement='start'
+                                        style={{ marginLeft: 0 }}
                                     />
                                 </Grid>
                                 <Grid item sx={{ textAlign: 'center' }} xs={6}>
