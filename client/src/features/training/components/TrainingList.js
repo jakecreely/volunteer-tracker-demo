@@ -14,7 +14,7 @@ export function TrainingList() {
     } = useGetTrainingQuery()
 
     if (isFetchingTraining) return (<LoadingTableSkeleton />)
-    if (fetchedTrainingFailed) return (<BasicError error={fetchedTrainingErrorData.data} />)
+    if (fetchedTrainingFailed) return (<BasicError error={fetchedTrainingErrorData} />)
 
     if (fetchedTrainingSuccess && fetchedTraining.length > 0) {
         return (

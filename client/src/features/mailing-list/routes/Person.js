@@ -108,7 +108,7 @@ export function Person() {
     </MailingListContainer>)
     
     if (fetchedPersonFailed) return (<MailingListContainer>
-        <BasicError error={fetchedPersonErrorData.data} />
+        <BasicError error={fetchedPersonErrorData} />
     </MailingListContainer>)
 
     if (personSuccess && fetchedPersonSuccess) {
