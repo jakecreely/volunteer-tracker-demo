@@ -24,8 +24,8 @@ router.get('/', requiredScopes('read:mailing-list'), async (req: Request, res: R
 
 router.post('/', requiredScopes('write:mailing-list'), async (req: Request<{}, {}, IEmail>, res: Response) => {
     try {
-        const { name, emailAddress, frequency, upcomingDays, subscribed } = req.body
-        const tempEmail = new Email({ name, emailAddress, frequency, upcomingDays, subscribed })
+        const { name, emailAddress, frequency, upcomingDays, lastSent, subscribed } = req.body
+        const tempEmail = new Email({ name, emailAddress, frequency, upcomingDays, lastSent, subscribed })
         const savedEmail = await tempEmail.save()
         res.status(HttpStatusCode.Created).send(savedEmail)
     } catch (err) {
@@ -74,7 +74,7 @@ router.put('/:id', requiredScopes('write:mailing-list'), async (req: Request<{ i
         } else if (err instanceof mongoose.Error.CastError) {
             res.status(HttpStatusCode.BadRequest).send('Provided ID is invalid')
         } else if (err instanceof DuplicateKeyError) {
-            res.status(HttpStatusCode.NotFound).send(err.message)
+            res.status(HttpStatusCode.Conflict).send(err.message)
         } else {
             res.status(HttpStatusCode.InternalServerError).send((err as Error).message)
         }

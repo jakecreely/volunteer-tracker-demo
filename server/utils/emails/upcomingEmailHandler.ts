@@ -22,7 +22,7 @@ async function processEmail(email: EmailDocument, sourceEmail: string) {
     const currentDate = moment();
     const daysSinceLastSent = currentDate.diff(lastSentDate, 'days');
 
-    if (daysSinceLastSent >= frequency) {
+    if ((daysSinceLastSent >= frequency) || !lastSent) {
 
         const noOfAwards = await countUpcomingAwards(upcomingDays)
         const noOfTraining = await countUpcomingTraining(upcomingDays)

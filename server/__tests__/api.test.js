@@ -5,7 +5,7 @@ const { beforeAll, afterAll, afterEach, describe, test, expect } = require('@jes
 
 const { setupServer, stopServer } = require('../server');
 const { stopDB, initTestDB, emptyTestDB, startDB, connectToDB } = require('../db/setup');
-const { randomAward, randomVolunteer, randomRole, randomTraining, randomDocument } = require('../utils/random');
+const { randomAward, randomVolunteer, randomRole, randomTraining, randomDocument, randomMailingListEntry } = require('../utils/random');
 const { loadEnv } = require('../utils/loadEnv');
 const { Volunteer } = require('../models/Volunteer');
 const { Award } = require('../models/Award');
@@ -16,6 +16,7 @@ const { awardController } = require('../controllers/awardController');
 const { roleController } = require('../controllers/roleController');
 const { trainingController } = require('../controllers/trainingController');
 const { documentController } = require('../controllers/documentController');
+const { Email } = require('../models/Email');
 
 beforeAll(async () => {
     try {
@@ -1621,6 +1622,572 @@ describe("Training", () => {
     })
 })
 
+describe("MailingList", () => {
+    describe("GET /mailing-list", () => {
+        test("Retrieving all mailing list entries should return a list of mailing list entries sorted by name with a status of 200", async () => {
+            const numberOfEntires = 10
+            const randomEntries = new Array(numberOfEntires)
+            for (let i = 0; i < numberOfEntires; i++) {
+                randomEntries[i] = randomMailingListEntry()
+                await axios.post(process.env.API_URL + '/mailing-list', {
+                    name: randomEntries[i].name,
+                    emailAddress: randomEntries[i].emailAddress,
+                    frequency: randomEntries[i].frequency,
+                    upcomingDays: randomEntries[i].upcomingDays,
+                    lastSent: randomEntries[i].lastSent,
+                    subscribed: randomEntries[i].subscribed
+                })
+            }
+
+            randomEntries.sort((a, b) => {
+                const nameA = a.name.toUpperCase()
+                const nameB = b.name.toUpperCase()
+                if (nameA < nameB) {
+                    return -1;
+                }
+                else if (nameA > nameB) {
+                    return 1;
+                }
+                else {
+                    return 0;
+                }
+            })
+
+            const response = await axios.get(process.env.API_URL + '/mailing-list')
+
+            for (let i = 0; i < numberOfEntires; i++) {
+                expect(response.data[i].name).toBe(randomEntries[i].name)
+                expect(response.data[i].emailAddress).toBe(randomEntries[i].emailAddress)
+                expect(response.data[i].frequency).toBe(randomEntries[i].frequency)
+                expect(response.data[i].upcomingDays).toBe(randomEntries[i].upcomingDays)
+                expect(response.data[i].lastSent).toBe(randomEntries[i].lastSent)
+                expect(response.data[i].subscribed).toBe(randomEntries[i].subscribed)
+            }
+
+            expect(response.status).toBe(axios.HttpStatusCode.Ok)
+        })
+
+        test("Retrieving an empty mailing list should return an empty list and a status of 200", async () => {
+            const response = await axios.get(process.env.API_URL + '/mailing-list')
+            expect(response.data).toStrictEqual([])
+            expect(response.status).toBe(axios.HttpStatusCode.Ok)
+        })
+
+        test("An error during mailing list entry retrieval should response with a status of 404", async () => {
+            jest.spyOn(Email, 'find').mockImplementationOnce(() => {
+                throw new Error('Database connection error');
+            });
+
+            let error = null
+            try {
+                await axios.get(process.env.API_URL + '/mailing-list')
+            } catch (err) {
+                error = err
+            }
+
+            expect(error).not.toBeNull()
+            expect(error.response.status).toBe(axios.HttpStatusCode.InternalServerError)
+            Email.find.mockRestore();
+        })
+    })
+
+    describe("GET /mailing-list/:id", () => {
+        test("Retrieving an existing mailing list entry should respond with the mailing list entry with status of 200", async () => {
+            const randMailingListEntry = randomMailingListEntry()
+            const { data: savedMailingListEntry } = await axios.post(process.env.API_URL + '/mailing-list', {
+                name: randMailingListEntry.name,
+                emailAddress: randMailingListEntry.emailAddress,
+                frequency: randMailingListEntry.frequency,
+                upcomingDays: randMailingListEntry.upcomingDays,
+                lastSent: randMailingListEntry.lastSent,
+                subscribed: randMailingListEntry.subscribed
+            })
+
+            const response = await axios.get(process.env.API_URL + '/mailing-list/' + savedMailingListEntry._id)
+
+            expect(response.data.name).toBe(randMailingListEntry.name)
+            expect(response.data.emailAddress).toBe(randMailingListEntry.emailAddress)
+            expect(response.data.frequency).toBe(randMailingListEntry.frequency)
+            expect(response.data.upcomingDays).toBe(randMailingListEntry.upcomingDays)
+            expect(response.data.lastSent).toBe(randMailingListEntry.lastSent)
+            expect(response.data.subscribed).toBe(randMailingListEntry.subscribed)
+            expect(response.status).toBe(axios.HttpStatusCode.Ok)
+
+        })
+
+        test("Retrieving a non-existent mailing list entry with an invalid object ID should respond with status of 400", async () => {
+            const mailingListEntryId = -1
+            let error = null
+            try {
+                await axios.get(process.env.API_URL + '/mailing-list/' + mailingListEntryId)
+            } catch (err) {
+                error = err
+                expect(err.response.status).toBe(axios.HttpStatusCode.BadRequest)
+            }
+            expect(error).not.toBeNull()
+        })
+
+        test("Retrieving a non-existent mailing list entry with a valid object ID should respond with status of 404", async () => {
+            const mailingListEntryId = faker.database.mongodbObjectId()
+            let error = null
+            try {
+                await axios.get(process.env.API_URL + '/mailing-list/' + mailingListEntryId)
+            } catch (err) {
+                error = err
+                expect(err.response.status).toBe(axios.HttpStatusCode.NotFound)
+            }
+            expect(error).not.toBeNull()
+        })
+
+        test("An error during mailing list entry retrieval should result in a response with status of 500", async () => {
+            jest.spyOn(Email, 'findOne').mockImplementationOnce(() => {
+                throw new Error('Database Connection Error');
+            });
+
+            let error = null
+            try {
+                await axios.get(process.env.API_URL + '/mailing-list/' + faker.database.mongodbObjectId())
+            } catch (err) {
+                error = err
+                expect(err.response.status).toBe(axios.HttpStatusCode.InternalServerError)
+            } finally {
+                Email.findOne.mockRestore()
+            }
+            expect(error).not.toBeNull()
+        })
+    })
+
+    describe("POST /mailing-list", () => {
+        test("Creating a new mailing list entry with all required fields should respond with the created mailing list entry and status of 201", async () => {
+            const noOfEntries = 5
+            for (let i = 0; i < noOfEntries; i++) {
+                const randMailingListEntry = randomMailingListEntry()
+                const response = await axios.post(process.env.API_URL + '/mailing-list', {
+                    name: randMailingListEntry.name,
+                    emailAddress: randMailingListEntry.emailAddress,
+                    frequency: randMailingListEntry.frequency,
+                    upcomingDays: randMailingListEntry.upcomingDays,
+                    lastSent: randMailingListEntry.lastSent,
+                    subscribed: randMailingListEntry.subscribed
+                })
+
+                expect(response.data.name).toBe(randMailingListEntry.name)
+                expect(response.data.emailAddress).toBe(randMailingListEntry.emailAddress)
+                expect(response.data.frequency).toBe(randMailingListEntry.frequency)
+                expect(response.data.upcomingDays).toBe(randMailingListEntry.upcomingDays)
+                expect(response.data.lastSent).toBe(randMailingListEntry.lastSent)
+                expect(response.data.subscribed).toBe(randMailingListEntry.subscribed)
+                expect(response.status).toBe(axios.HttpStatusCode.Created)
+            }
+        })
+
+        test("Creating a new mailing list entry without a last sent date should respond with the created mailing list entry where lastSent is null and status of 201", async () => {
+            const noOfEntries = 5
+            for (let i = 0; i < noOfEntries; i++) {
+                const randMailingListEntry = randomMailingListEntry()
+                const response = await axios.post(process.env.API_URL + '/mailing-list', {
+                    name: randMailingListEntry.name,
+                    emailAddress: randMailingListEntry.emailAddress,
+                    frequency: randMailingListEntry.frequency,
+                    upcomingDays: randMailingListEntry.upcomingDays,
+                    subscribed: randMailingListEntry.subscribed
+                })
+
+                expect(response.data.name).toBe(randMailingListEntry.name)
+                expect(response.data.emailAddress).toBe(randMailingListEntry.emailAddress)
+                expect(response.data.frequency).toBe(randMailingListEntry.frequency)
+                expect(response.data.upcomingDays).toBe(randMailingListEntry.upcomingDays)
+                expect(response.data.lastSent).toBe(null)
+                expect(response.data.subscribed).toBe(randMailingListEntry.subscribed)
+                expect(response.status).toBe(axios.HttpStatusCode.Created)
+            }
+        })
+
+        test("Creating a new mailing list entry with missing required fields should respond with status of 400", async () => {
+            let error = null
+            try {
+                await axios.post(process.env.API_URL + '/mailing-list', { invalid: 'invalid' })
+            } catch (err) {
+                error = err
+            }
+            expect(error).not.toBeNull()
+            expect(error.response.status).toBe(axios.HttpStatusCode.BadRequest)
+        })
+
+        test("Creating a new mailing list entry with the same name as an existing entry should not be created and respond with status of 409", async () => {
+            const randMailingListEntry = randomMailingListEntry()
+            await axios.post(process.env.API_URL + '/mailing-list', {
+                name: randMailingListEntry.name,
+                emailAddress: randMailingListEntry.emailAddress,
+                frequency: randMailingListEntry.frequency,
+                upcomingDays: randMailingListEntry.upcomingDays,
+                lastSent: randMailingListEntry.lastSent,
+                subscribed: randMailingListEntry.subscribed
+            })
+
+            let error = null
+            try {
+                const randMailingListEntry2 = randomMailingListEntry()
+                await axios.post(process.env.API_URL + '/mailing-list', {
+                    name: randMailingListEntry.name, // Same name as the first entry
+                    emailAddress: randMailingListEntry2.emailAddress,
+                    frequency: randMailingListEntry2.frequency,
+                    upcomingDays: randMailingListEntry2.upcomingDays,
+                    lastSent: randMailingListEntry2.lastSent,
+                    subscribed: randMailingListEntry2.subscribed
+                })
+            } catch (err) {
+                error = err
+            }
+            expect(error).not.toBeNull()
+            expect(error.response.status).toBe(axios.HttpStatusCode.Conflict)
+        })
+
+        test("An error during mailing list entry creation should result in a response with status of 500", async () => {
+            jest.spyOn(Email.prototype, 'save').mockImplementationOnce(() => {
+                throw new Error('Database Connection Error');
+            });
+
+            let error = null
+            try {
+                const randMailingListEntry = randomMailingListEntry()
+                await axios.post(process.env.API_URL + '/mailing-list', {
+                    name: randMailingListEntry.name,
+                    emailAddress: randMailingListEntry.emailAddress,
+                    frequency: randMailingListEntry.frequency,
+                    upcomingDays: randMailingListEntry.upcomingDays,
+                    lastSent: randMailingListEntry.lastSent,
+                    subscribed: randMailingListEntry.subscribed
+                })
+            } catch (err) {
+                error = err
+            }
+            expect(error).not.toBeNull()
+            expect(error.response.status).toBe(axios.HttpStatusCode.InternalServerError)
+            Email.prototype.save.mockRestore()
+        
+        })
+    })
+
+    describe("PUT /mailing-list/:id", () => {
+        test("Updating an existing mailing list entry with all required fields should respond with the updated mailing list entry and status of 200", async () => {
+            const randMailingListEntry = randomMailingListEntry()
+            const { data: savedMailingListEntry } = await axios.post(process.env.API_URL + '/mailing-list', {
+                name: randMailingListEntry.name,
+                emailAddress: randMailingListEntry.emailAddress,
+                frequency: randMailingListEntry.frequency,
+                upcomingDays: randMailingListEntry.upcomingDays,
+                lastSent: randMailingListEntry.lastSent,
+                subscribed: randMailingListEntry.subscribed
+            })
+
+            let updatedMailingListEntry = randomMailingListEntry()
+            while (updatedMailingListEntry.name === savedMailingListEntry.name) {
+                updatedMailingListEntry = randomMailingListEntry()
+            }
+
+            const response = await axios.put(process.env.API_URL + '/mailing-list/' + savedMailingListEntry._id, {
+                name: updatedMailingListEntry.name,
+                emailAddress: updatedMailingListEntry.emailAddress,
+                frequency: updatedMailingListEntry.frequency,
+                upcomingDays: updatedMailingListEntry.upcomingDays,
+                lastSent: updatedMailingListEntry.lastSent,
+                subscribed: updatedMailingListEntry.subscribed
+            })
+
+            expect(response.data.name).toBe(updatedMailingListEntry.name)
+            expect(response.data.emailAddress).toBe(updatedMailingListEntry.emailAddress)
+            expect(response.data.frequency).toBe(updatedMailingListEntry.frequency)
+            expect(response.data.upcomingDays).toBe(updatedMailingListEntry.upcomingDays)
+            expect(response.data.lastSent).toBe(updatedMailingListEntry.lastSent)
+            expect(response.data.subscribed).toBe(updatedMailingListEntry.subscribed)
+            expect(response.status).toBe(axios.HttpStatusCode.Ok)
+        
+        })
+
+        test("Updating an existing mailing list entry with invalid required fields should not update the entry and respond with status of 400", async () => {
+            const randMailingListEntry = randomMailingListEntry()
+            const { data: savedMailingListEntry } = await axios.post(process.env.API_URL + '/mailing-list', {
+                name: randMailingListEntry.name,
+                emailAddress: randMailingListEntry.emailAddress,
+                frequency: randMailingListEntry.frequency,
+                upcomingDays: randMailingListEntry.upcomingDays,
+                lastSent: randMailingListEntry.lastSent,
+                subscribed: randMailingListEntry.subscribed
+            })
+
+            let error = null
+            try {
+                await axios.put(process.env.API_URL + '/mailing-list/' + savedMailingListEntry._id, { name: "" })
+            } catch (err) {
+                error = err
+            }
+            expect(error).not.toBeNull()
+            expect(error.response.status).toBe(axios.HttpStatusCode.BadRequest)
+
+            error = null
+            try {
+                await axios.put(process.env.API_URL + '/mailing-list/' + savedMailingListEntry._id, { emailAddress: "" })
+            } catch (err) {
+                error = err
+            }
+            expect(error).not.toBeNull()
+            expect(error.response.status).toBe(axios.HttpStatusCode.BadRequest)
+
+            error = null
+            try {
+                await axios.put(process.env.API_URL + '/mailing-list/' + savedMailingListEntry._id, { frequency: -1 })
+            } catch (err) {
+                error = err
+            }
+            expect(error).not.toBeNull()
+            expect(error.response.status).toBe(axios.HttpStatusCode.BadRequest)
+
+            error = null
+            try {
+                await axios.put(process.env.API_URL + '/mailing-list/' + savedMailingListEntry._id, { upcomingDays: -1 })
+            } catch (err) {
+                error = err
+            }
+            expect(error).not.toBeNull()
+            expect(error.response.status).toBe(axios.HttpStatusCode.BadRequest)
+
+            error = null
+            try {
+                await axios.put(process.env.API_URL + '/mailing-list/' + savedMailingListEntry._id, { lastSent: "invalidDate" })
+            } catch (err) {
+                error = err
+            }
+            expect(error).not.toBeNull()
+            expect(error.response.status).toBe(axios.HttpStatusCode.BadRequest)
+
+            error = null
+            try {
+                await axios.put(process.env.API_URL + '/mailing-list/' + savedMailingListEntry._id, { subscribed: "" })
+            } catch (err) {
+                error = err
+            }
+            expect(error).not.toBeNull()
+            expect(error.response.status).toBe(axios.HttpStatusCode.BadRequest)
+
+            const { data: fetchedMailingListEntry } = await axios.get(process.env.API_URL + '/mailing-list/' + savedMailingListEntry._id)
+            expect(fetchedMailingListEntry.name).toBe(randMailingListEntry.name)
+            expect(fetchedMailingListEntry.emailAddress).toBe(randMailingListEntry.emailAddress)
+            expect(fetchedMailingListEntry.frequency).toBe(randMailingListEntry.frequency)
+            expect(fetchedMailingListEntry.upcomingDays).toBe(randMailingListEntry.upcomingDays)
+            expect(fetchedMailingListEntry.lastSent).toBe(randMailingListEntry.lastSent)
+            expect(fetchedMailingListEntry.subscribed).toBe(randMailingListEntry.subscribed)
+        })
+
+        test("Updating a non-existent mailing list entry with an invalid object ID should respond with status of 400", async () => {
+            const mailingListEntryId = -1
+            let error = null
+            try {
+                await axios.put(process.env.API_URL + '/mailing-list/' + mailingListEntryId, {
+                    name: randomMailingListEntry().name,
+                    emailAddress: randomMailingListEntry().emailAddress,
+                    frequency: randomMailingListEntry().frequency,
+                    upcomingDays: randomMailingListEntry().upcomingDays,
+                    lastSent: randomMailingListEntry().lastSent,
+                    subscribed: randomMailingListEntry().subscribed
+                })
+            } catch (err) {
+                error = err
+            }
+            expect(error).not.toBeNull()
+            expect(error.response.status).toBe(axios.HttpStatusCode.BadRequest)
+        })
+
+        test("Updating a non-existent mailing list entry with a valid object ID should respond with status of 404", async () => {
+            const mailingListEntryId = faker.database.mongodbObjectId()
+            let error = null
+            try {
+                await axios.put(process.env.API_URL + '/mailing-list/' + mailingListEntryId, {
+                    name: randomMailingListEntry().name,
+                    emailAddress: randomMailingListEntry().emailAddress,
+                    frequency: randomMailingListEntry().frequency,
+                    upcomingDays: randomMailingListEntry().upcomingDays,
+                    lastSent: randomMailingListEntry().lastSent,
+                    subscribed: randomMailingListEntry().subscribed
+                })
+            } catch (err) {
+                error = err
+            }
+            expect(error).not.toBeNull()
+            expect(error.response.status).toBe(axios.HttpStatusCode.NotFound)
+        })
+
+        test("Updating a mailing list entry with the same name as an existing entry should not be updated and respond with status of 409", async () => {
+            const randMailingListEntry = randomMailingListEntry()
+            const { data: savedMailingListEntry } = await axios.post(process.env.API_URL + '/mailing-list', {
+                name: randMailingListEntry.name,
+                emailAddress: randMailingListEntry.emailAddress,
+                frequency: randMailingListEntry.frequency,
+                upcomingDays: randMailingListEntry.upcomingDays,
+                lastSent: randMailingListEntry.lastSent,
+                subscribed: randMailingListEntry.subscribed
+            })
+
+            const randMailingListEntry2 = randomMailingListEntry()
+            const { data: savedMailingListEntry2 } = await axios.post(process.env.API_URL + '/mailing-list', {
+                name: randMailingListEntry2.name,
+                emailAddress: randMailingListEntry2.emailAddress,
+                frequency: randMailingListEntry2.frequency,
+                upcomingDays: randMailingListEntry2.upcomingDays,
+                lastSent: randMailingListEntry2.lastSent,
+                subscribed: randMailingListEntry2.subscribed
+            })
+
+            let error = null
+            try {
+                await axios.put(process.env.API_URL + '/mailing-list/' + savedMailingListEntry2._id, {
+                    name: savedMailingListEntry.name, // Same name as savedMailingListEntry - duplicate
+                    emailAddress: savedMailingListEntry.emailAddress,
+                    frequency: savedMailingListEntry.frequency,
+                    upcomingDays: savedMailingListEntry.upcomingDays,
+                    lastSent: savedMailingListEntry.lastSent,
+                    subscribed: savedMailingListEntry.subscribed
+                })
+            } catch (err) {
+                error = err
+            }
+            expect(error).not.toBeNull()
+            expect(error.response.status).toBe(axios.HttpStatusCode.Conflict)
+
+            const { data: fetchedMailingListEntry } = await axios.get(process.env.API_URL + '/mailing-list/' + savedMailingListEntry2._id)
+            expect(fetchedMailingListEntry.name).toBe(randMailingListEntry2.name)
+            expect(fetchedMailingListEntry.emailAddress).toBe(randMailingListEntry2.emailAddress)
+            expect(fetchedMailingListEntry.frequency).toBe(randMailingListEntry2.frequency)
+            expect(fetchedMailingListEntry.upcomingDays).toBe(randMailingListEntry2.upcomingDays)
+            expect(fetchedMailingListEntry.lastSent).toBe(randMailingListEntry2.lastSent)
+            expect(fetchedMailingListEntry.subscribed).toBe(randMailingListEntry2.subscribed)
+        })
+
+        test("An error during mailing list entry update should result in a response with status of 500", async () => {
+            const randMailingListEntry = randomMailingListEntry()
+            const { data: savedMailingListEntry } = await axios.post(process.env.API_URL + '/mailing-list', {
+                name: randMailingListEntry.name,
+                emailAddress: randMailingListEntry.emailAddress,
+                frequency: randMailingListEntry.frequency,
+                upcomingDays: randMailingListEntry.upcomingDays,
+                lastSent: randMailingListEntry.lastSent,
+                subscribed: randMailingListEntry.subscribed
+            })
+
+            jest.spyOn(Email, 'findOneAndUpdate').mockImplementation(() => {
+                throw new Error('Database Connection Error');
+            });
+
+            let error = null
+            try {
+                await axios.put(process.env.API_URL + '/mailing-list/' + savedMailingListEntry._id, {
+                    name: randomMailingListEntry().name,
+                    emailAddress: randomMailingListEntry().emailAddress,
+                    frequency: randomMailingListEntry().frequency,
+                    upcomingDays: randomMailingListEntry().upcomingDays,
+                    lastSent: randomMailingListEntry().lastSent,
+                    subscribed: randomMailingListEntry().subscribed
+                })
+            } catch (err) {
+                error = err
+            }
+
+            expect(error).not.toBeNull()
+            expect(error.response.status).toBe(axios.HttpStatusCode.InternalServerError)
+            Email.findOneAndUpdate.mockRestore()
+        })
+    })
+
+    describe("DELETE /mailing-list/:id", () => {
+        test("Deleting an existing mailing list entry should respond with the deleted mailing list entry and status of 200", async () => {
+            const randMailingListEntry = randomMailingListEntry()
+            const { data: savedMailingListEntry } = await axios.post(process.env.API_URL + '/mailing-list', {
+                name: randMailingListEntry.name,
+                emailAddress: randMailingListEntry.emailAddress,
+                frequency: randMailingListEntry.frequency,
+                upcomingDays: randMailingListEntry.upcomingDays,
+                lastSent: randMailingListEntry.lastSent,
+                subscribed: randMailingListEntry.subscribed
+            })
+
+            const response = await axios.delete(process.env.API_URL + '/mailing-list/' + savedMailingListEntry._id)
+            expect(response.data.name).toBe(savedMailingListEntry.name)
+            expect(response.data.emailAddress).toBe(savedMailingListEntry.emailAddress)
+            expect(response.data.frequency).toBe(savedMailingListEntry.frequency)
+            expect(response.data.upcomingDays).toBe(savedMailingListEntry.upcomingDays)
+            expect(response.data.lastSent).toBe(savedMailingListEntry.lastSent)
+            expect(response.data.subscribed).toBe(savedMailingListEntry.subscribed)
+            expect(response.status).toBe(axios.HttpStatusCode.Ok)
+
+            // Checks that the mailing list entry was deleted
+            let error = null
+            try {
+                await axios.get(process.env.API_URL + '/mailing-list/' + savedMailingListEntry._id)
+            } catch (err) {
+                error = err
+            }
+            expect(error).not.toBeNull()
+            expect(error.response.status).toBe(axios.HttpStatusCode.NotFound)
+        })
+
+        test("Deleting a non-existent mailing list entry with an invalid object ID should respond with status of 400", async () => {
+            const mailingListEntryId = -1
+            let error = null
+            try {
+                await axios.delete(process.env.API_URL + '/mailing-list/' + mailingListEntryId)
+            } catch (err) {
+                error = err
+            }
+            expect(error).not.toBeNull()
+            expect(error.response.status).toBe(axios.HttpStatusCode.BadRequest)
+        })
+
+        test("Deleting a non-existent mailing list entry with a valid object ID should respond with status of 404", async () => {
+            const mailingListEntryId = faker.database.mongodbObjectId()
+            let error = null
+            try {
+                await axios.delete(process.env.API_URL + '/mailing-list/' + mailingListEntryId)
+            } catch (err) {
+                error = err
+            }
+            expect(error).not.toBeNull()
+            expect(error.response.status).toBe(axios.HttpStatusCode.NotFound)
+        })
+
+        test("An error during mailing list entry deletion should result in a response with status of 500", async () => {
+            const randMailingListEntry = randomMailingListEntry()
+            const { data: savedMailingListEntry } = await axios.post(process.env.API_URL + '/mailing-list', {
+                name: randMailingListEntry.name,
+                emailAddress: randMailingListEntry.emailAddress,
+                frequency: randMailingListEntry.frequency,
+                upcomingDays: randMailingListEntry.upcomingDays,
+                lastSent: randMailingListEntry.lastSent,
+                subscribed: randMailingListEntry.subscribed
+            })
+
+            jest.spyOn(Email, 'findOneAndDelete').mockImplementation(() => {
+                throw new Error('Database Connection Error');
+            });
+
+            let error = null
+            try {
+                await axios.delete(process.env.API_URL + '/mailing-list/' + savedMailingListEntry._id)
+            } catch (err) {
+                error = err
+            } finally {
+                Email.findOneAndDelete.mockRestore()
+            }
+
+            expect(error).not.toBeNull()
+            expect(error.response.status).toBe(axios.HttpStatusCode.InternalServerError)
+        })
+    })
+
+    describe("Sending emails", () => {
+        test.todo("Handle cases")
+    })
+})
+
 describe("Documents", () => {
     describe("GET /documents", () => {
         test("Retrieving all documents should respond with a list of roles and a status of 200", async () => {
@@ -2062,41 +2629,6 @@ describe("Documents", () => {
             }
             expect(error).not.toBeNull()
         })
-    })
-})
-
-describe("MailingList", () => {
-    describe("GET /mailing-list", () => {
-        test.todo("Retrieving all mailing list entries should return a list of mailing list entries with a status of 200")
-        test.todo("An error during mailing list entry retrieval should response with a status of 404")
-    })
-
-    describe("GET /mailing-list/:id", () => {
-        test.todo("Retrieving an existing mailing list entry should respond with the mailing list entry with status of 200")
-        test.todo("Retrieving a non-existent mailing list entry with an invalid object ID should respond with status of 500")
-        test.todo("Retrieving a non-existent mailing list entry with a valid object ID should respond with status of 404")
-        test.todo("An error during mailing list entry retrieval should result in a response with status of 500")
-    })
-
-    describe("POST /mailing-list", () => {
-        test.todo("Creating a new mailing list entry with all required fields should respond with the created mailing list entry and status of 201")
-        test.todo("Creating a new mailing list entry with missing required fields should respond with status of 400")
-        test.todo("An error during mailing list entry creation should result in a response with status of 500")
-    })
-
-    describe("PUT /mailing-list/:id", () => {
-        test.todo("Updating an existing mailing list entry with all required fields should respond with the updated mailing list entry and status of 200")
-        test.todo("Updating an existing mailing list entry with invalid required fields should respond with status of 400")
-        test.todo("Updating a non-existent mailing list entry with an invalid object ID should respond with status of 400")
-        test.todo("Updating a non-existent mailing list entry with a valid object ID should respond with status of 404")
-        test.todo("An error during mailing list entry update should result in a response with status of 500")
-    })
-
-    describe("DELETE /mailing-list/:id", () => {
-        test.todo("Deleting an existing mailing list entry should respond with the deleted mailing list entry and status of 200")
-        test.todo("Deleting a non-existent mailing list entry with an invalid object ID should respond with status of 400")
-        test.todo("Deleting a non-existent mailing list entry with a valid object ID should respond with status of 404")
-        test.todo("An error during mailing list entry deletion should result in a response with status of 500")
     })
 })
 

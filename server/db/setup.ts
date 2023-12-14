@@ -7,6 +7,7 @@ import { Award } from '../models/Award';
 import { Volunteer } from '../models/Volunteer';
 import { Training } from '../models/Training';
 import { Document } from '../models/Document';
+import { Email } from '../models/Email';
 
 /**
  * Checks if the Docker database is running.
@@ -85,7 +86,8 @@ export const initTestDB = async (): Promise<void> => {
         Award.createCollection(),
         Volunteer.createCollection(),
         Training.createCollection(),
-        Document.createCollection()
+        Document.createCollection(),
+        Email.createCollection()
     ])
 }
 
@@ -99,6 +101,7 @@ export const emptyTestDB = async (): Promise<void> => {
         Award.deleteMany({}),
         Volunteer.deleteMany({}),
         Training.deleteMany({}),
-        Document.deleteMany({})
+        Document.deleteMany({}),
+        Email.deleteMany({})
     ])
 }
