@@ -4,9 +4,9 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "build": "tsc",
-    "start:development": "cross-env NODE_ENV=development && tsc && ncp ./db/docker-compose.yml ./dist/db/docker-compose.yml && nodemon ./dist/main.js",
-    "start:production": "cross-env NODE_ENV=production && node ./dist/main.js",
+    "build": "tsc && ncp ./db/docker-compose.yml ./dist/db/docker-compose.yml",
+    "start:development": "cross-env NODE_ENV=development nodemon ./dist/main.js",
+    "start:production": "cross-env NODE_ENV=production node ./dist/main.js",
     "start": "tsc && node ./dist/main.js",
     "test": "tsc && ncp ./db/docker-compose.yml ./dist/db/docker-compose.yml && jest --forceExit"
   },

@@ -13,5 +13,7 @@ export const loadEnv = () => {
             throw configOutput.error;
         }
         console.log(`Loaded ${envPath}`)
+    } else {
+        console.log('Production environment detected. Skipping .env file load.')
     }
 }
