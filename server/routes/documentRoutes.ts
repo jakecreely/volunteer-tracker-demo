@@ -1,4 +1,4 @@
-import mongoose, { mongo } from 'mongoose';
+import mongoose from 'mongoose';
 import { Router, Request, Response } from 'express';
 import { Document, IDocument } from '../models/Document';
 import { HttpStatusCode } from 'axios';

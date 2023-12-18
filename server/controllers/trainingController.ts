@@ -1,9 +1,9 @@
+import mongoose from 'mongoose';
+import createHttpError from 'http-errors';
+import { HttpStatusCode } from 'axios';
 import { volunteerController } from './volunteerController';
 import { ITraining, Training } from '../models/Training';
 import { IVolunteer } from '../models/Volunteer';
-import mongoose from 'mongoose';
-import { HttpStatusCode } from 'axios';
-import createHttpError from 'http-errors';
 
 type VolunteerUsageResponse = ITraining & {
     _id: mongoose.Types.ObjectId;
