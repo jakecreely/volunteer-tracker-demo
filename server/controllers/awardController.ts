@@ -1,9 +1,9 @@
-import { Award, IAward } from "../models/Award";
-import { IVolunteer } from "../models/Volunteer";
 import createHttpError from 'http-errors';
-import { volunteerController } from './volunteerController';
 import mongoose from "mongoose";
 import { HttpStatusCode } from "axios";
+import { Award, IAward } from "../models/Award";
+import { IVolunteer } from "../models/Volunteer";
+import { volunteerController } from './volunteerController';
 
 type VolunteerUsageResponse = IAward & {
     _id: mongoose.Types.ObjectId;

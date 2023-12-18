@@ -1,12 +1,12 @@
 import moment from 'moment';
-import { IVolunteer, IVolunteerAward, IVolunteerDocument, MissingTrainingResponse, OverdueTrainingResponse, Volunteer } from '../models/Volunteer';
 import createHttpError from 'http-errors';
+import mongoose from 'mongoose';
+import { HttpStatusCode } from 'axios';
+import { IVolunteer, IVolunteerAward, IVolunteerDocument, MissingTrainingResponse, OverdueTrainingResponse, Volunteer } from '../models/Volunteer';
 import { Training } from '../models/Training';
 import { Document, DocumentDocument } from '../models/Document';
 import { Award } from '../models/Award';
 import { Role } from '../models/Role';
-import mongoose from 'mongoose';
-import { HttpStatusCode } from 'axios';
 
 type VolunteerControllerType = {
     findAll: () => Promise<IVolunteer[]>;

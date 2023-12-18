@@ -1,5 +1,5 @@
-import { Router, Request, Response } from 'express';
 import mongoose from 'mongoose';
+import { Router, Request, Response } from 'express';
 import { HttpStatusCode } from 'axios';
 import { requiredScopes } from 'express-oauth2-jwt-bearer';
 import { Email, IEmail } from '../models/Email';

@@ -32,10 +32,6 @@ const isDockerDBRunning = async (): Promise<boolean> => {
  * @returns A Promise that resolves when the database is started.
  */
 export const startDB = async (): Promise<void> => {
-    if (await isDockerDBRunning()) {
-        console.log('Docker Databases already running')
-        return
-    }
     await dockerCompose.upAll({ cwd: path.join(__dirname), log: true })
     console.log('Docker compose started all database containers')
 }

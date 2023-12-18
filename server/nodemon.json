@@ -1,5 +1,5 @@
 {
-    "ignore": [
-      "*.test.js"
-    ]
-  }
+  "watch": ["./**/*.js", "./**/*.ts"],
+  "ignore": ["*.test.js"],
+  "exec": "ts-node ./main.ts"
+}
