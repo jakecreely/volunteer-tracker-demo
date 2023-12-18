@@ -108,6 +108,6 @@
   }, 
   "include": [
     // anything in the server folder but we are already in the server folder so dont need to specify it
-    "/**/*"
+    "./**/*"
   ]
 }
