@@ -156,7 +156,7 @@ export function CreateVolunteer(props) {
 
     useEffect(() => {
         if (updateSuccess) {
-            navigate('/dashboard/volunteer/' + createdVolunteer._id)
+            navigate('/dashboard/volunteers/' + createdVolunteer._id)
         }
     }, [updateSuccess])
 
