@@ -389,7 +389,8 @@ const createVolunteerFromData = async function (volunteer: string[]): Promise<Cr
         FoodHygieneLvl3 = 38,
         Naloxone = 39,
         SafegaurdingTraining = 40,
-        FirstAidTraining = 41
+        FirstAidTraining = 41,
+        Archived = 46
     }
 
     const errors = [] as CreateError[]
@@ -415,8 +416,19 @@ const createVolunteerFromData = async function (volunteer: string[]): Promise<Cr
         }    
     }
 
-    async function handleIsArchived(isArchived: boolean) {
-        newVolunteer.isArchived = isArchived
+    async function handleIsArchived(isArchived: string) {
+        if (isArchived.toLowerCase() !== 'y' && isArchived.toLowerCase() !== 'n' && isArchived !== '') {
+            errors.push({
+                message: `${isArchived} is not a valid value for isArchived. Must be either y or n`,
+                type: 'formatError',
+                field: 'isArchived'
+            })
+        }
+        if (isArchived === '') {
+            newVolunteer.isArchived = false
+        } else {
+            newVolunteer.isArchived = isArchived.toLowerCase() === 'y'
+        }
     }
 
     async function handleBreakDuration(breakDuration: string) {
@@ -580,7 +592,7 @@ const createVolunteerFromData = async function (volunteer: string[]): Promise<Cr
 
     await handleStartDate(volunteer[VolunteerFields.StartDate])
 
-    await handleIsArchived(false)
+    await handleIsArchived(volunteer[VolunteerFields.Archived])
 
     await handleBreakDuration(volunteer[VolunteerFields.BreakDuration])
 

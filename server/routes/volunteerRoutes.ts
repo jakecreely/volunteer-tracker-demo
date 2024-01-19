@@ -98,7 +98,8 @@ router.post('/import', upload.single('file'), requiredScopes('write:volunteer'),
             'Other training',
             'Supervision 1',
             'Supervision 2',
-            'Extra Information'
+            'Extra Information',
+            'Archived'
         ];
 
         let mismatchedHeaders: string[] = []
