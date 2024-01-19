@@ -3,10 +3,11 @@ import React, { useEffect, useState } from "react";
 import { useAddVolunteerMutation, useImportVolunteersMutation } from "../../../lib/apiSlice";
 import Title from "../../../components/Title";
 import { VolunteerModal } from "./VolunteerModal";
-import { useCreateFeedbackDisplay } from "../../../hooks/useCreateFeedbackDisplay";
 import { ImportedVolunteersContainer } from "./ImportedVolunteersContainer";
 import { useNavigate } from "react-router-dom";
 import { StatusSnackbar } from "../../../components/StatusSnackbar";
+import { BasicError } from "../../../components/BasicError";
+import { LoadingTableSkeleton } from "../../../components/LoadingTableSkeleton";
 
 export function ImportingContainer() {
     const [file, setFile] = useState(null)
@@ -283,10 +284,9 @@ export function ImportingContainer() {
                         handleFileUpload={(e) => handleFileUpload(e)}
                     />
                     <Box pt={3}>
+                        {importVolunteersFailed && <BasicError error={importVolunteersErrorData} />}
+                        {importingVolunteers && <LoadingTableSkeleton />}
                         {editedVolunteers && <ImportedVolunteersContainer
-                            importingVolunteers={importingVolunteers}
-                            importVolunteersFailed={importVolunteersFailed}
-                            importVolunteersErrorData={importVolunteersErrorData}
                             editedVolunteers={editedVolunteers}
                             setSelectedVolunteer={setSelectedVolunteer}
                             setSelectedIndex={setSelectedIndex}

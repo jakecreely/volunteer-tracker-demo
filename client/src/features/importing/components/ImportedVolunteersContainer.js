@@ -1,12 +1,7 @@
 import { Alert, AlertTitle, Box, Button, Grid } from "@mui/material"
-import { BasicError } from "../../../components/BasicError"
-import { LoadingTableSkeleton } from "../../../components/LoadingTableSkeleton"
 import { ImportedVolunteersList } from "./ImportedVolunteersList"
 
 export function ImportedVolunteersContainer(props) {
-
-    if (props.importVolunteersFailed) return <BasicError error={props.importVolunteersErrorData} />
-    if (props.importingVolunteers) return <LoadingTableSkeleton />
 
     const numberOfFixedVolunteers = props.editedVolunteers.filter((elem) => {
         return elem.errors.every((elem) => { return elem.fixed === true })
