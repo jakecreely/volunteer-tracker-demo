@@ -1,10 +1,9 @@
 import * as React from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Table, TableHead, TableRow, TableCell, TableBody, Button, TablePagination, Skeleton, Box } from '@mui/material'
+import { Table, TableHead, TableRow, TableCell, TableBody, TablePagination, Skeleton } from '@mui/material'
 import { SortableCell } from '../../../components/SortableCell';
+import { ProfileButton } from '../../../components/ProfileButton';
 
 export function UpcomingAwardsTable(props) {
-    const navigate = useNavigate()
     const moment = require('moment');
 
     const [page, setPage] = React.useState(0);
@@ -53,10 +52,18 @@ export function UpcomingAwardsTable(props) {
                     {/* TODO: Include isArchived in api response and add check here so they are not included} */}
                     {props.filteredData && props.filteredData.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage).map((elem, index) => (
                         <TableRow key={elem.volunteer._id + index}>
-                            <TableCell width={'35%'} component="th" scope="row">{elem.volunteer.name}</TableCell>
-                            <TableCell width={'25%'}>{elem.award.name}</TableCell>
-                            <TableCell width={'25%'}>{moment(elem.award.achievedDate).format("DD-MM-YYYY")}</TableCell>
-                            <TableCell width={'15%'}><Button variant="text" onClick={() => navigate('/dashboard/volunteers/' + elem.volunteer._id)}>{"Profile"}</Button></TableCell>
+                            <TableCell width={'35%'} component="th" scope="row">
+                                {elem.volunteer.name}
+                            </TableCell>
+                            <TableCell width={'25%'}>
+                                {elem.award.name}
+                            </TableCell>
+                            <TableCell width={'25%'}>
+                                {moment(elem.award.achievedDate).format("DD-MM-YYYY")}
+                            </TableCell>
+                            <TableCell width={'15%'}>
+                                <ProfileButton id={elem.volunteer._id} />
+                            </TableCell>
                         </TableRow>
                     ))}
                     {emptyRows > 0 && (

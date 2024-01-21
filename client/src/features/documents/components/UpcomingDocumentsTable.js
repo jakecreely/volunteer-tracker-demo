@@ -1,10 +1,8 @@
 import * as React from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Table, TableHead, TableRow, TableCell, TableBody, Button, TablePagination, Skeleton } from '@mui/material'
+import { Table, TableHead, TableRow, TableCell, TableBody, TablePagination, Skeleton } from '@mui/material'
+import { ProfileButton } from '../../../components/ProfileButton';
 
 export default function UpcomingDocumentsTable(props) {
-    const navigate = useNavigate()
-
     const [page, setPage] = React.useState(0);
     const [rowsPerPage, setRowsPerPage] = React.useState(5);
 
@@ -50,9 +48,15 @@ export default function UpcomingDocumentsTable(props) {
                 <TableBody>
                     {props.filteredData && props.filteredData.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage,).map((elem, index) => (
                         <TableRow key={elem.volunteer._id + index}>
-                            <TableCell width={'40%'} component="th" scope="row">{elem.volunteer.name}</TableCell>
-                            <TableCell width={'40%'}>{elem.document.name}</TableCell>
-                            <TableCell width={'20%'}><Button variant="text" onClick={() => navigate('/dashboard/volunteers/' + elem.volunteer._id)}>{"Profile"}</Button></TableCell>
+                            <TableCell width={'40%'} component="th" scope="row">
+                                {elem.volunteer.name}
+                            </TableCell>
+                            <TableCell width={'40%'}>
+                                {elem.document.name}
+                            </TableCell>
+                            <TableCell width={'20%'}>
+                                <ProfileButton id={elem.volunteer._id} />
+                            </TableCell>
                         </TableRow>
                     ))
                     }

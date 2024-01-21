@@ -1,10 +1,9 @@
-import { useNavigate } from 'react-router-dom';
-import { Table, TableHead, TableRow, TableCell, TableBody, Button, TablePagination, Skeleton } from '@mui/material'
+import { Table, TableHead, TableRow, TableCell, TableBody, TablePagination, Skeleton } from '@mui/material'
 import { SortableCell } from '../../../components/SortableCell';
 import { Fragment, useEffect, useState } from 'react';
+import { ProfileButton } from '../../../components/ProfileButton';
 
 export function UpcomingTrainingTable(props) {
-    const navigate = useNavigate()
     const moment = require('moment');
     const [page, setPage] = useState(0);
     const [rowsPerPage, setRowsPerPage] = useState(5);
@@ -61,9 +60,7 @@ export function UpcomingTrainingTable(props) {
                                 {elem.training.completedOn ? moment(elem.training.completedOn).format("DD-MM-YYYY") : "Never Been Completed"}
                             </TableCell>
                             <TableCell width={'15%'}>
-                                <Button variant="text" onClick={() => navigate('/dashboard/volunteers/' + elem.volunteer._id)}>
-                                    Profile
-                                </Button>
+                                <ProfileButton id={elem.volunteer._id} />
                             </TableCell>
                         </TableRow>
                     ))}

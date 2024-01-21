@@ -1,13 +1,12 @@
-import { Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Paper, Collapse, IconButton, Typography, Box, Button, TablePagination } from '@mui/material/';
+import { Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Paper, Collapse, IconButton, Typography, Box, TablePagination } from '@mui/material/';
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
 import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp';
-import { useNavigate } from 'react-router-dom';
 import React, { useEffect, useState } from 'react';
+import { ProfileButton } from '../../../components/ProfileButton';
 const moment = require('moment');
 
 export function VolunteerTable({ volunteers }) {
   const [open, setOpen] = useState(false);
-  const navigate = useNavigate();
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [noOfEmptyRows, setNoOfEmptyRows] = useState(0);
@@ -64,10 +63,18 @@ export function VolunteerTable({ volunteers }) {
                   <TableCell component="th" scope="row">
                     {row.name}
                   </TableCell>
-                  <TableCell align="right">{moment(row.birthday).format("DD-MM-YYYY")}</TableCell>
-                  <TableCell align="right">{moment(row.startDate).format("DD-MM-YYYY")}</TableCell>
-                  <TableCell align="right">{row.breakDuration} Days</TableCell>
-                  <TableCell align="right"><Button variant="outlined" size="small" onClick={() => navigate(`/dashboard/volunteers/${row._id}`)}>View Profile</Button></TableCell>
+                  <TableCell align="right">
+                    {moment(row.birthday).format("DD-MM-YYYY")}
+                  </TableCell>
+                  <TableCell align="right">
+                    {moment(row.startDate).format("DD-MM-YYYY")}
+                  </TableCell>
+                  <TableCell align="right">
+                    {row.breakDuration} Days
+                  </TableCell>
+                  <TableCell align="right">
+                    <ProfileButton id={row._id} title="View Profile" />
+                  </TableCell>
                 </TableRow>
                 <TableRow key={row._id + "sub"}>
                   <TableCell style={{ paddingBottom: 0, paddingTop: 0 }} colSpan={6}>
