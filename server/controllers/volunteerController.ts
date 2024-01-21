@@ -441,22 +441,28 @@ const createVolunteerFromData = async function (volunteer: string[]): Promise<Cr
         }
     }
 
-    async function handleRole (role: string) {
-        const roleError = await validateRole(role)
-        if (roleError) {
-            errors.push(roleError)
+    async function handleRole(role: string) {
+        if (!newVolunteer.roles) {
+            newVolunteer.roles = []
         }
-    
-        if (!roleError) {
-            const foundRole = await Role.findOne({ name: role })
+
+        // Split roles by / and remove any empty strings from the array
+        const roles = role.split('/').map(role => role.trim()).filter(role => role !== '')
+
+        for (const extractedRole of roles) {
+
+            const roleError = await validateRole(extractedRole)
+            if (roleError) {
+                errors.push(roleError)
+            }
+
+            const foundRole = await Role.findOne({ name: extractedRole })
             if (foundRole) {
-                newVolunteer.roles = [{
+                newVolunteer.roles.push({
                     roleId: foundRole._id,
                     name: foundRole.name
-                }]
+                })
             }
-        } else {
-            newVolunteer.roles = []
         }
     }
 
