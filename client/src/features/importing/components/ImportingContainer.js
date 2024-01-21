@@ -202,15 +202,17 @@ export function ImportingContainer() {
             return
         }
 
-        const createVolunteerPromises = volunteersToSave.map((elem) => {
-            return createVolunteer(elem.volunteer)
-                .unwrap()
-                .then(() => {
-                    return true
-                })
-                .catch(() => {
-                    return false
-                })
+        const createVolunteerPromises = volunteersToSave.map(async (elem) => {
+            try {
+                await createVolunteer(elem.volunteer)
+                    .unwrap();
+                return true;
+            } catch (err) {
+                return {
+                    volunteer: elem.volunteer,
+                    error: err
+                }
+            }
         })
 
         setFeedbackDisplay(
@@ -218,19 +220,35 @@ export function ImportingContainer() {
                 statusTitle={`Please wait while the ${volunteersToSave.length} volunteers are being created...`}
                 statusType={"info"}
             />
-        );    
+        );
 
         const createVolunteerResults = await Promise.all(createVolunteerPromises)
         const numberOfSavedVolunteers = createVolunteerResults.filter((elem) => { return elem === true }).length
-        const numberOfFailedVolunteers = createVolunteerResults.filter((elem) => { return elem === false }).length
+        const failedVolunteers = createVolunteerResults.filter((elem) => {
+            if (elem !== true) {
+                return elem
+            } else {
+                return false
+            }
+        })
+
+        const numberOfFailedVolunteers = failedVolunteers.length
+
+        let errorMessage = `Failed to create ${numberOfFailedVolunteers} volunteers. This is likely due to volunteers with the same names.`
+
+        if (numberOfFailedVolunteers < 5) {
+            errorMessage = failedVolunteers.map((elem) => {
+                return `Failed to create ${elem.volunteer.name} - ${elem.error.data} \n`
+            })
+        }
 
         if (numberOfSavedVolunteers === volunteersToSave.length) {
             navigate('/dashboard/volunteers?imported=true')
         } else {
             setFeedbackDisplay(
                 <StatusSnackbar
-                    statusTitle={`Failed to Create Volunteers`}
-                    errorMessage={`${numberOfFailedVolunteers} out of ${createVolunteerResults.length} failed to create!`}
+                    statusTitle={`Failed to Create (Some) Volunteers`}
+                    errorMessage={errorMessage}
                     statusType={"error"}
                 />
             );
