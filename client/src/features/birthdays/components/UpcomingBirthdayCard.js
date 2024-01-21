@@ -1,5 +1,5 @@
 import Title from '../../../components/Title.js';
-import { Grid, Paper, TableContainer } from '@mui/material';
+import { Grid, Paper, TableContainer, Typography } from '@mui/material';
 import { FormControl, MenuItem, Select } from '@mui/material'
 import { Box } from '@mui/system';
 import { useGetUpcomingVolunteerBirthdaysQuery } from '../../../lib/apiSlice.js';
@@ -25,7 +25,7 @@ export function UpcomingBirthdayCard(props) {
 
   if (props.birthdayLength) {
     return (
-      <Paper sx={{p: 2, display: 'flex', flexDirection: 'column'}}>
+      <Paper sx={{p: 2, display: 'flex', flexDirection: 'column', gap: 2}}>
         <Title>Upcoming Birthdays</Title>
         <Box>
           <FormControl fullWidth>
@@ -69,9 +69,12 @@ function UpcomingBirthdaysDisplay(props) {
 
   if (props.upcomingBirthdays && props.upcomingBirthdays.length > 0) {
     return (
-      <TableContainer>
+      <Box>
+      <TableContainer sx={{maxHeight: 400, overflow: 'scroll'}}>
         <UpcomingBirthdayTable birthdays={props.upcomingBirthdays} />
       </TableContainer>
+      {props.upcomingBirthdays.length > 14 && <Typography variant='caption'>Scroll For More Volunteer Birthdays</Typography>}
+      </Box>
     )
   } else {
     return <UpcomingEmpty message="No Upcoming Birthdays" />
