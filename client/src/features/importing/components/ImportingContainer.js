@@ -63,7 +63,16 @@ export function ImportingContainer() {
 
             // sort based on amount of errors - most first - least last
             data.volunteersFromData.sort((a, b) => {
-                return b.errors.length - a.errors.length
+                const aHasOnlyDuplicateError = a.errors.length === 1 && a.errors[0].type === 'duplicateVolunteer';
+                const bHasOnlyDuplicateError = b.errors.length === 1 && b.errors[0].type === 'duplicateVolunteer';
+            
+                if (aHasOnlyDuplicateError && !bHasOnlyDuplicateError) {
+                    return 1; // a goes after b
+                } else if (!aHasOnlyDuplicateError && bHasOnlyDuplicateError) {
+                    return -1; // a goes before b
+                } else {
+                    return b.errors.length - a.errors.length; // sort based on number of errors
+                }
             })
 
 
