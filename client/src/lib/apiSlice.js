@@ -27,7 +27,7 @@ export const apiSlice = createApi({
             providesTags: ['Volunteer']
         }),
         getUpcomingVolunteerBirthdays: builder.query({
-            query: (days) => `/volunteers/birthdays/upcoming/${days}`,
+            query: ({days, showArchived }) => `/volunteers/birthdays/upcoming/${days}?showArchived=${showArchived}`,
             providesTags: ['Volunteer']
         }),
         getOutstandingDocuments: builder.query({

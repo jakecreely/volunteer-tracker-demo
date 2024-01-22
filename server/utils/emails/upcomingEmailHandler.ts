@@ -73,7 +73,7 @@ async function countOutstandingDocuments() {
 }
 
 async function countUpcomingBirthdays(upcomingDays: number) {
-    const upcomingBirthdays = await volunteerController.findUpcomingBirthdays(upcomingDays);
+    const upcomingBirthdays = await volunteerController.findUpcomingBirthdays(upcomingDays, false); // showArchived=false
     return upcomingBirthdays.length;
 }
 

@@ -3175,7 +3175,7 @@ describe("Volunteers", () => {
     })
 
     describe("GET /volunteers/birthdays/:daysThreshold", () => {
-        test("When volunteers have bithdays within the threshold, all should be received with a status of 200", async () => {
+        test("When volunteers have bithdays within the threshold and none are archived but showArchived=true, all should be received with a status of 200", async () => {
             const numberOfVolunteers = 25
             const daysThreshold = 366 // All the way to the day before the current date next year
 
@@ -3249,7 +3249,7 @@ describe("Volunteers", () => {
                 }
             });
 
-            const response = await axios.get(process.env.API_URL + '/volunteers/birthdays/upcoming/' + daysThreshold)
+            const response = await axios.get(process.env.API_URL + '/volunteers/birthdays/upcoming/' + daysThreshold + "?showArchived=true")
 
             for (let i = 0; i < numberOfVolunteers; i++) {
                 // _id, name, birthdays are returned
@@ -3259,6 +3259,93 @@ describe("Volunteers", () => {
 
             expect(response.status).toBe(axios.HttpStatusCode.Ok)
         })
+
+        test("When volunteers have bithdays within the threshold and none are archived but showArchived=false, all should be received with a status of 200", async () => {
+            const numberOfVolunteers = 25
+            const daysThreshold = 366 // All the way to the day before the current date next year
+
+            const randomVolunteers = new Array(numberOfVolunteers)
+            for (let i = 0; i < numberOfVolunteers; i++) {
+                const currentDate = new Date()
+                const randomDays = Math.floor(Math.random() * daysThreshold)
+                const randVolunteer = randomVolunteer()
+                const updatedBirthday = moment(randVolunteer.birthday)
+                updatedBirthday.set("month", currentDate.getMonth())
+                updatedBirthday.set("date", currentDate.getDate() + randomDays)
+                randVolunteer.birthday = updatedBirthday.toISOString()
+                randomVolunteers[i] = randVolunteer
+            }
+
+            const volunteerPromises = randomVolunteers.map(randVolunteer => {
+                return axios.post(process.env.API_URL + '/volunteers', {
+                    name: randVolunteer.name,
+                    startDate: randVolunteer.startDate,
+                    birthday: randVolunteer.birthday,
+                    breakDuration: randVolunteer.breakDuration,
+                    isArchived: randVolunteer.isArchived,
+                    roles: randVolunteer.roles,
+                    documents: randVolunteer.documents,
+                    awards: randVolunteer.awards,
+                    training: randVolunteer.training
+                });
+            });
+
+            await Promise.all(volunteerPromises); // Wait for all volunteers to be created
+
+            const today = moment();
+            const upcomingDate = moment().add(daysThreshold, 'days')
+
+            // Filter volunteers to only include those with birthdays between today and upcomingDate
+            const upcomingBirthdays = randomVolunteers.filter(volunteer => {
+                const birthdayThisYear = moment(volunteer.birthday).set('year', today.year())
+
+                // True if birthday is in the same years and is between today and upcoming
+                let isBetween = birthdayThisYear.isBetween(today, upcomingDate, null, '[]')
+
+                // If upcoming is next year and birthday has not been found yet
+                if (upcomingDate.year() > today.year() && !isBetween) {
+                    const birthdayNextYear = moment(volunteer.birthday).set('year', today.year() + 1);
+                    isBetween = birthdayNextYear.isBetween(today, upcomingDate, null, '[]')
+                }
+
+                return isBetween;
+            }).map(volunteer => { // Add Days Until Birthdays To Valid Birthdays
+                const birthday = moment(volunteer.birthday).set('year', today.year());
+
+                if (upcomingDate.year() > today.year() && !birthday.isBetween(today, upcomingDate, null, '[]')) {
+                    birthday.set('year', today.year() + 1);
+                }
+
+                const daysUntilBirthday = birthday.diff(today, 'days');
+
+                return {
+                    ...volunteer,
+                    daysUntilBirthday
+                }
+            })
+
+            // Sort upcoming birthdays by days remaining, then by name
+            upcomingBirthdays.sort((a, b) => {
+                const diff = a.daysUntilBirthday - b.daysUntilBirthday;
+                if (diff !== 0) {
+                    return diff;
+                } else {
+                    return a.name.localeCompare(b.name);
+                }
+            });
+
+            const response = await axios.get(process.env.API_URL + '/volunteers/birthdays/upcoming/' + daysThreshold + "?showArchived=false")
+
+            for (let i = 0; i < numberOfVolunteers; i++) {
+                // _id, name, birthdays are returned
+                expect(response.data[i].name).toBe(upcomingBirthdays[i].name)
+                expect(response.data[i].birthday).toBe(upcomingBirthdays[i].birthday)
+            }
+
+            expect(response.status).toBe(axios.HttpStatusCode.Ok)
+        })
+
+        test.todo('When volunteers have birthdays within the threshold and some are archived, only non-archived volunteers should be returned with a status of 200')
 
         test("When no volunteers have birthdays within the threshold, an empty array should be received with a status of 200", async () => {
             let numberOfVolunteers = 5
