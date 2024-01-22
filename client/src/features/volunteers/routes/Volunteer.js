@@ -1,12 +1,11 @@
 import React, { useEffect, useState } from "react"
 import { useParams, useSearchParams } from "react-router-dom"
-import { Button, Container, Box, FormControl, Card, Grid, CardContent, Snackbar, Alert } from "@mui/material"
+import { Button, Box, FormControl, Card, Grid, CardContent, Snackbar, Alert } from "@mui/material"
 import { ProfileSkeleton } from "../components/ProfileSkeleton"
 import { useGetAwardsQuery, useGetDocumentsQuery, useGetRolesQuery, useGetTrainingQuery, useGetUpcomingAwardsByVolunteerQuery, useGetUpcomingTrainingByVolunteerQuery, useGetVolunteerByIdQuery, useUpdateVolunteerMutation } from "../../../lib/apiSlice"
 import { EditProfile } from '../components/EditProfile'
 import { ViewProfile } from "../components/ViewProfile"
 import { useUpdateFeedbackDisplay } from "../../../hooks/useUpdateFeedbackDisplay"
-import { set } from "lodash"
 
 export function Volunteer(props) {
     // Can either be passed a volunteer or an id
@@ -194,7 +193,7 @@ export function Volunteer(props) {
     }, [selectedTraining])
 
     useEffect(() => {
-        let checkAwards = () => {
+        const checkAwards = () => {
             let data = JSON.parse(JSON.stringify(formVolunteer.awards));
             let found = false
             selectedAwards.map((elem) => {
@@ -217,6 +216,17 @@ export function Volunteer(props) {
                     setFormVolunteer(prev => ({ ...prev, awards: data }))
                 }
             })
+        }
+
+        const handleUpcomingAwards = () => {
+            let storedUpcomingAwards = JSON.parse(JSON.stringify(upcomingAwards))
+            storedUpcomingAwards = storedUpcomingAwards.filter(elem => {
+                console.log(elem)
+                console.log(selectedAwards.includes(elem.name))
+                return !selectedAwards.includes(elem.name)
+            })
+            console.log(storedUpcomingAwards)
+            setUpcomingAwards(storedUpcomingAwards)
         }
 
         if (formVolunteer && selectedAwards.length > 0 && fetchedAwardsSuccess && fetchedUpcomingAwards) {
@@ -392,7 +402,8 @@ export function Volunteer(props) {
     }
 
     function handleSelectedAwardChange(e) {
-        setSelectedAwards(e.target.value)
+        const selectedAwards = e.target.value
+        setSelectedAwards(selectedAwards)
     }
 
     const handleExternalSubmit = async (e) => {
@@ -445,7 +456,7 @@ export function Volunteer(props) {
                                     editedVolunteer={formVolunteer}
                                     selectedAwards={selectedAwards}
                                     selectedTraining={selectedTraining}
-                                    upcomingAwards={upcomingAwards}
+                                    upcomingAwards={upcomingAwards.filter(elem => !selectedAwards.includes(elem.name))}
                                     awardsNotGiven={fetchedUpcomingAwards ? fetchedUpcomingAwards.awardsNotGiven : []}
                                     overdueTraining={fetchedUpcomingTraining ? fetchedUpcomingTraining.overdueTraining : []}
                                     missingTraining={missingTraining}
