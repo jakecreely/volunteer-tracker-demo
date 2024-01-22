@@ -2,6 +2,7 @@ import { useParams, useSearchParams } from "react-router-dom";
 import { useGetAwardsQuery, useGetDocumentsQuery, useGetRolesQuery, useGetTrainingQuery, useGetVolunteerByIdQuery } from "../../../lib/apiSlice";
 import { useEffect, useState } from "react";
 import { useForm, useFieldArray } from 'react-hook-form'
+import { light } from "@mui/material/styles/createPalette";
 
 export function VolunteerProfile(props) {
     // Can either be passed a volunteer or an id
@@ -31,7 +32,7 @@ export function VolunteerProfile(props) {
         name: 'documents'
     })
 
-    const [previousState, setPreviousState] = useState(null)
+    const [initialState, setInitialState] = useState(null)
     const selectedAwards = watch('selectedAwards')
     const selectedRoles = watch('selectedRoles')
     const selectedTraining = watch('selectedTraining')
@@ -80,7 +81,7 @@ export function VolunteerProfile(props) {
     } = useGetDocumentsQuery()
 
     useEffect(() => {
-        if (fetchingVolunteerSuccess) {
+        if (fetchingVolunteerSuccess && fetchedDocumentsSuccess) {
             Object.keys(volunteer).forEach(key => {
                 if (key === '_id') return
                 if (key === 'roles') {
@@ -92,12 +93,16 @@ export function VolunteerProfile(props) {
                     setValue('selectedAwards', awardNames)
                 }
                 if (key === 'documents') {
-                    // return key value pairs of document name and isProvided
-                    const documentNames = volunteer[key].reduce((acc, document) => {
-                        acc[document.name] = document.isProvided
-                        return acc
-                    }, {})
-                    setValue('selectedDocuments', documentNames)
+                    // return an object with name field and isProvided field
+                    const documents = fetchedDocuments.map(document => {
+                        // find the is provided value from the volunteer
+                        const isProvided = volunteer[key].some(volunteerDocument => volunteerDocument.name === document.name)
+                        return {
+                            name: document.name,
+                            isProvided
+                        }
+                    })
+                    setValue('selectedDocuments', documents)
                 }
                 if (key === 'birthday') {
                     // format date - remove time
@@ -113,9 +118,12 @@ export function VolunteerProfile(props) {
                 }
                 setValue(key, volunteer[key])
             })
-            setPreviousState(getValues())
+            
+            if (!initialState) {
+                setInitialState(getValues())
+            }
         }
-    }, [fetchingVolunteerSuccess, volunteer, setValue, getValues])
+    }, [fetchingVolunteerSuccess, volunteer, setValue, getValues, fetchedDocumentsSuccess, fetchedDocuments, initialState])
 
     useEffect(() => {
         if (selectedAwards && fetchedAwardsSuccess && awardFields) {
@@ -197,39 +205,41 @@ export function VolunteerProfile(props) {
         }
     }, [appendRole, roles, rolesFields, rolesSuccess, selectedRoles])
 
-    const documentCheckboxes = fetchedDocumentsSuccess && fetchedDocuments.map((document) => (
-        <label key={document._id}>
-            <input type="checkbox" {...register(`selectedDocuments.${document.name}`)} />
+    const documentCheckboxes = selectedDocuments && getValues('selectedDocuments').map((document, index) => (
+        <label key={document.name}>
+            <input type="checkbox" {...register(`selectedDocuments.${index}.isProvided`)} />
             {document.name}
         </label>
     ))
 
-    useEffect(() => {
-        if (selectedDocuments && fetchedDocumentsSuccess && documentsFields) {
-            // go through the awards in the form if it does not appear in the list then add it
-            Object.keys(selectedDocuments).forEach(document => {
-                const documentExists = documentsFields.some(field => field.name === document)
-                if (!documentExists) {
-                    // find the award in the list of fetched awards
-                    const documentData = fetchedDocuments.find(fetchedDocument => fetchedDocument.name === document)
-                    appendDocument({
-                        documentId: documentData._id,
-                        name: documentData.name,
-                        isProvided: selectedDocuments[document]
-                    }) 
-                }
-            })
-        }
-    }, [appendDocument, documentsFields, fetchedDocuments, fetchedDocumentsSuccess, selectedDocuments])
+    // useEffect(() => {
+    //     if (selectedDocuments && fetchedDocumentsSuccess && documentsFields) {
+    //         // go through the awards in the form if it does not appear in the list then add it
+    //         selectedDocuments.forEach(document => {
+    //             const documentExists = documentsFields.some(field => field.name === document.name)
+    //             if (!documentExists) {
+    //                 // find the award in the list of fetched awards
+    //                 const documentData = fetchedDocuments.find(fetchedDocument => fetchedDocument.name === document.name)
+    //                 appendDocument({
+    //                     documentId: documentData._id,
+    //                     name: documentData.name,
+    //                     isProvided: document.isProvided
+    //                 }) 
+    //             }
+    //         })
+    //     }
+    // }, [appendDocument, documentsFields, fetchedDocuments, fetchedDocumentsSuccess, selectedDocuments])
 
     const onSubmit = async (data) => {
-        console.log(data)
+        console.log("Submitting", data)
         // TODO: Add error checking
         // TODO: Filter out those not selected
+        // TODO: Handle documents
     }
 
     const handleCancel = () => {
-        reset(previousState)
+        console.log("Cancelling", initialState)
+        reset(initialState)
     }
 
     return (
