@@ -1,4 +1,4 @@
-import { Container, Grid, Paper } from '@mui/material';
+import { Container, FormControl, Grid, Paper, Select } from '@mui/material';
 import { UpcomingBirthdayCard } from '../../birthdays'
 import { SearchBar } from './SearchBar';
 import { UpcomingTrainingCard } from '../../training';
@@ -6,6 +6,7 @@ import { UpcomingAwardCard } from '../../awards';
 import { OutstandingDocumentsCard } from '../../documents';
 import { useSearchParams } from 'react-router-dom';
 import { useEffect } from 'react';
+import { SidebarItem } from './SidebarItem';
 
 export function Overview(props) {
   const [searchParams, setSearchParams] = useSearchParams()
@@ -37,11 +38,19 @@ export function Overview(props) {
             </UpcomingContainer>
           </Grid>
         </Grid>
-      <Grid item xs={12} md={12} lg={4}>
-        <Grid item xs={12}>
+        <Grid item xs={12} md={12} lg={4}>
+          <Grid item xs={12}>
             <UpcomingBirthdayCard handleBirthdaySubmit={props.handleBirthdaySubmit} birthdayLength={props.birthdayLength} birthdays={props.birthdays} setBirthdayLength={props.setBirthdayLength} />
+            <Select
+                value={[]}
+                multiple
+                displayEmpty
+                size="small"
+            >
+              <SidebarItem key={'hello'} value={'hi'}>bye</SidebarItem>
+            </Select >
+          </Grid>
         </Grid>
-      </Grid>
       </Grid>
     </Container>
   )

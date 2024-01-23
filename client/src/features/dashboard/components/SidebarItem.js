@@ -2,7 +2,7 @@ import { ListItemButton, ListItemIcon, ListItemText, Tooltip } from "@mui/materi
 import { Fragment } from "react"
 import { useNavigate } from "react-router-dom"
 
-export function MenuItem({ isOpen, title, icon, navigationUrl }) {
+export function SidebarItem({ isOpen, title, icon, navigationUrl }) {
     const navigate = useNavigate()
 
     if (isOpen) {
