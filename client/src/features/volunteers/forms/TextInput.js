@@ -1,10 +1,11 @@
 import { Controller } from "react-hook-form";
 import TextField from "@mui/material/TextField";
-export const TextInput = ({ name, control, label, disabled, readOnly, type }) => {
+export const TextInput = ({ name, control, label, disabled, readOnly, type, InputProps }) => {
   return (
     <Controller
       name={name}
       control={control}
+      defaultValue={""}
       render={({
         field: { onChange, value },
         fieldState: { error },
@@ -21,7 +22,8 @@ export const TextInput = ({ name, control, label, disabled, readOnly, type }) =>
           label={label}
           disabled={disabled}
           InputProps={{
-            readOnly: readOnly
+            readOnly: readOnly,
+            ...InputProps
           }}
           variant="outlined"
         />

@@ -1,25 +1,43 @@
 import { useParams, useSearchParams } from "react-router-dom";
 import { useGetAwardsQuery, useGetDocumentsQuery, useGetRolesQuery, useGetTrainingQuery, useGetVolunteerByIdQuery } from "../../../lib/apiSlice";
 import { useEffect, useState } from "react";
-import { useForm, useFieldArray } from 'react-hook-form'
-import { light } from "@mui/material/styles/createPalette";
+import { useForm, useFieldArray, Controller } from 'react-hook-form'
 import { TextInput } from "../forms/TextInput";
-import { SelectInput } from "../forms/SelectInput";
+import { AwardCard } from "../forms/AwardCard";
+import { Box, Button, Card, CardContent, FormControl, InputLabel, Select } from "@mui/material";
+import { PersonalInformationSection } from "../forms/PersonalInformationSection";
+import { AwardsSection } from "../forms/AwardsSection";
+import { RolesSection } from "../forms/RolesSection";
 import { MenuItem } from "../../dashboard/components/MenuItem";
-import { ListItemText } from "@mui/material";
+import { DocumentsSection } from "../forms/DocumentsSection";
+import { TrainingSection } from "../forms/TrainingSection";
 
 export function VolunteerProfile(props) {
     // Can either be passed a volunteer or an id
     const { passedVolunteer } = props;
     const { id } = useParams()
     const [searchParams, setSearchParams] = useSearchParams();
-    const isEditing = props.isEditing || searchParams.get('editing') === 'true'
-    const { control, handleSubmit, setValue, register, reset, watch, getValues, } = useForm({defaultValues: {
-        selectedAwards: '', // Set the initial value to an empty string
-        selectedTraining: '', // Set the initial value to an empty string
-        selectedDocuments: '', // Set the initial value to an empty string
-        selectedRoles: '', // Set the initial value to an empty string
-    }})
+    const [isEditing, setIsEditing] = useState(false)
+    const { control, handleSubmit, setValue, register, reset, watch, getValues, formState: {
+        isDirty,
+        isSubmitting,
+        isSubmitted,
+        isValid,
+        errors
+    } } = useForm({
+        defaultValues: {
+            selectedAwards: [], // Set the initial value to an empty string
+            selectedTraining: [], // Set the initial value to an empty string
+            selectedDocuments: [], // Set the initial value to an empty string
+            selectedRoles: [], // Set the initial value to an empty string
+        }
+    })
+
+    useEffect(() => {
+        const editModeFromProps = props.isEditing;
+        const editModeFromUrl = searchParams.get('editing') === 'true';
+        setIsEditing(editModeFromProps || editModeFromUrl);
+    }, [props.isEditing, searchParams])
 
     const { fields: awardFields, append: appendAward, remove: removeAward } = useFieldArray({
         control,
@@ -100,6 +118,33 @@ export function VolunteerProfile(props) {
                 if (key === 'awards') {
                     const awardNames = volunteer[key].map(award => award.name)
                     setValue('selectedAwards', awardNames)
+                    // format dates
+                    const awards = volunteer[key].map(award => {
+                        const achievedDate = new Date(award.achievedDate)
+                        const formattedAchievedDate = achievedDate.toISOString().split('T')[0]
+                        const givenDate = new Date(award.givenDate)
+                        const formattedGivenDate = givenDate.toISOString().split('T')[0]
+                        return {
+                            ...award,
+                            achievedDate: formattedAchievedDate,
+                            givenDate: formattedGivenDate
+                        }
+                    })
+                    return setValue('awards', awards)
+                }
+                if (key === 'training') {
+                    const trainingNames = volunteer[key].map(training => training.name)
+                    setValue('selectedTraining', trainingNames)
+                    // format dates
+                    const training = volunteer[key].map(training => {
+                        const completedOn = new Date(training.completedOn)
+                        const formattedCompletedOn = completedOn.toISOString().split('T')[0]
+                        return {
+                            ...training,
+                            completedOn: formattedCompletedOn
+                        }
+                    })
+                    return setValue('training', training)
                 }
                 if (key === 'documents') {
                     // return an object with name field and isProvided field
@@ -154,18 +199,6 @@ export function VolunteerProfile(props) {
         }
     }, [appendAward, awardFields, fetchedAwards, fetchedAwardsSuccess, selectedAwards])
 
-    const awardCards = awardFields.map((field, index) => {
-        // filter out those that are not in the selected awards
-        if (!selectedAwards.includes(field.name)) return null
-
-        return (
-            <label key={field.id}>
-                Award Date:
-                <input type="date" {...register(`awards.${index}.achievedDate`)} />
-            </label>
-        )
-    })
-
     useEffect(() => {
         if (selectedTraining && fetchedTrainingSuccess && trainingFields) {
             // go through the awards in the form if it does not appear in the list then add it
@@ -214,13 +247,6 @@ export function VolunteerProfile(props) {
         }
     }, [appendRole, roles, rolesFields, rolesSuccess, selectedRoles])
 
-    const documentCheckboxes = selectedDocuments && getValues('selectedDocuments').map((document, index) => (
-        <label key={document.name}>
-            <input type="checkbox" {...register(`selectedDocuments.${index}.isProvided`)} />
-            {document.name}
-        </label>
-    ))
-
     // useEffect(() => {
     //     if (selectedDocuments && fetchedDocumentsSuccess && documentsFields) {
     //         // go through the awards in the form if it does not appear in the list then add it
@@ -240,7 +266,34 @@ export function VolunteerProfile(props) {
     // }, [appendDocument, documentsFields, fetchedDocuments, fetchedDocumentsSuccess, selectedDocuments])
 
     const onSubmit = async (data) => {
-        console.log("Submitting", data)
+        const filteredAwards = data.awards.filter(award => selectedAwards.includes(award.name))
+        const filteredTraining = data.training.filter(training => selectedTraining.includes(training.name))
+        const filteredRoles = data.roles.filter(role => selectedRoles.includes(role.name))
+
+        // docmuents is a bit different, go through selected documents find that same one int he fetched docmunt, then add the id etc
+        const filteredDocuments = data.selectedDocuments.map(document => {
+            const fetchedDocument = fetchedDocuments.find(fetchedDocument => fetchedDocument.name === document.name)
+            return {
+                documentId: fetchedDocument._id,
+                name: fetchedDocument.name,
+                isProvided: document.isProvided
+            }
+        })
+
+        const volunteerToSubmit = {
+            _id: id,
+            name: data.name,
+            birthday: data.birthday,
+            startDate: data.startDate,
+            breakDuration: data.breakDuration,
+            awards: filteredAwards,
+            training: filteredTraining,
+            roles: filteredRoles,
+            documents: filteredDocuments,
+            isArchived: data.isArchived
+        }
+
+        console.log("Submitting", volunteerToSubmit)
         // TODO: Add error checking
         // TODO: Filter out those not selected
         // TODO: Handle documents
@@ -252,92 +305,57 @@ export function VolunteerProfile(props) {
     }
 
     return (
-        <form onSubmit={handleSubmit(onSubmit)}>
-            <TextInput
-                name="name"
-                control={control}
-                label="Name"
-                disabled={false}
-                type="text"
-            />
+        <>
+            <Box maxWidth="md" sx={{ m: 2, p: 3, margin: "auto" }}>
+                <Card>
+                    <CardContent>
+                        <form onSubmit={handleSubmit(onSubmit)}> {/* onSubmit={passedVolunteer ? (e) => handleExternalSubmit(e) : (e) => handleSubmit(e)} */}
 
-            <TextInput
-                name="birthday"
-                control={control}
-                label="Birthday"
-                disabled={false}
-                type="date"
-            />
+                            <PersonalInformationSection
+                                control={control}
+                                isEditing={isEditing}
+                            />
 
-            <TextInput
-                name="startDate"
-                control={control}
-                label="Start Date"
-                disabled={false}
-                type="date"
-            />
+                            <RolesSection
+                                control={control}
+                                isEditing={isEditing}
+                                rolesSuccess={rolesSuccess}
+                                roles={roles}
+                            />
 
-            <TextInput
-                name="breakDuration"
-                control={control}
-                label="Break Duration"
-                disabled={false}
-                type="number"
-            />
+                            <DocumentsSection
+                                selectedDocuments={getValues('selectedDocuments')}
+                                control={control}
+                                isEditing={isEditing}
+                            />
 
-            <SelectInput 
-                id="selectedRoles"
-                name="selectedRoles"
-                control={control}
-                label="Roles"
-                disabled={false}
-            >
-                {
-                    rolesSuccess && roles && roles.map(role => {
-                        console.log(role.name)
-                        return <MenuItem value={role.name} key={role._id}>
-                            <ListItemText primary={role.name} />
-                        </MenuItem>     
-                    })
-                }
-            </SelectInput>
+                            <AwardsSection
+                                fetchedAwardsSuccess={fetchedAwardsSuccess}
+                                fetchedAwards={fetchedAwards}
+                                awardFields={awardFields}
+                                selectedAwards={selectedAwards}
+                                control={control}
+                                isEditing={isEditing}
+                            />
 
-            <label>
-                Selected Roles
-            </label>
-            <select {...register('selectedRoles')} multiple>
-                {
-                    rolesSuccess && roles && roles.map(role => {
-                        return <MenuItem value={role.name} key={role._id}>{role.name}</MenuItem>     
-                    })
-                }
-            </select>
-            <label>
-                Selected Awards
-            </label>
-            <select {...register('selectedAwards')} multiple>
-                {
-                    fetchedAwardsSuccess && fetchedAwards && fetchedAwards.map(award => {
-                        return <option key={award.name} value={award.name}>{award.name}</option>
-                    })
-                }
-            </select>
-            {awardCards}
-            <label>
-                Selected Training
-            </label>
-            <select {...register('selectedTraining')} multiple>
-                {
-                    fetchedTrainingSuccess && fetchedTraining && fetchedTraining.map(training => {
-                        return <option key={training.name} value={training.name}>{training.name}</option>
-                    })
-                }
-            </select>
-            {trainingCards}
-            {documentCheckboxes}
-            <button type='button' onClick={handleCancel}>Cancel</button>
-            <button type='submit'>Submit</button>
-        </form>
+                            <TrainingSection
+                                fetchedTrainingSuccess={fetchedTrainingSuccess}
+                                fetchedTraining={fetchedTraining}
+                                trainingFields={trainingFields}
+                                selectedTraining={selectedTraining}
+                                control={control}
+                                isEditing={isEditing}
+                            />
+
+                            {isEditing && <Button variant="outlined" type='submit' disabled={!isDirty || isSubmitting}>Submit</Button>}
+                        </form>
+                        {isEditing && <Button variant="outlined" type='button' onClick={handleCancel} disabled={!isDirty}>Discard Changes</Button>}
+                        {!isEditing && <Button variant="outlined" type='button' disabled={isDirty || isSubmitting} onClick={() => setIsEditing(true)}>{'Edit'}</Button>}
+                        {isEditing && !isDirty && <Button variant="outlined" type='button' disabled={isSubmitting} onClick={() => setIsEditing(false)}>{'Cancel'}</Button>}
+                    </CardContent>
+                </Card>
+            </Box>
+        </>
     )
 
 }

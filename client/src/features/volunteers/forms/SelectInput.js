@@ -1,10 +1,11 @@
 import { Controller } from "react-hook-form";
-import { Box, FormControl, InputLabel, Select } from "@mui/material";
-import { MenuItem } from "../../dashboard/components/MenuItem";
+import { FormControl, InputLabel, Select } from "@mui/material";
 export const SelectInput = ({ id, name, control, label, disabled, readOnly, children }) => {
+    const labelId = `${id}-label`;
+
     return (
         <FormControl fullWidth>
-            <InputLabel>{label}</InputLabel>
+            <InputLabel id={labelId} size="small">{label}</InputLabel>
             <Controller
                 name={name}
                 control={control} // control from useForm()
@@ -12,20 +13,16 @@ export const SelectInput = ({ id, name, control, label, disabled, readOnly, chil
                     fieldState: { error },
                     formState, }) => (
                     <Select required
+                        {...field}
                         id={id}
-                        value={field.value}
+                        labelId={labelId}
                         label={label}
                         size="small"
                         disabled={disabled}
                         displayEmpty
-                        renderValue={(selected) => {
-                            if (selected.length === 0) {
-                                return <em>No Roles Selected</em>;
-                            }
-                            return (
-                                selected?.map((option) => option.name).join(", ") ||
-                                "No Roles Selected"
-                              );
+                        multiple
+                        inputProps={{
+                            readOnly: readOnly,
                         }}
                     >
                         {

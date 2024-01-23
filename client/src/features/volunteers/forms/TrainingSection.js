@@ -1,15 +1,44 @@
-import { useGetUpcomingAwardsByVolunteerQuery } from "../../../lib/apiSlice";
+import { Grid, MenuItem } from "@mui/material"
+import { TrainingCard } from "./TrainingCard"
+import { SelectInput } from "./SelectInput"
 
-export function TrainingSection({ passedVolunteer, id }) {
+export function TrainingSection({ trainingFields, selectedTraining, control, fetchedTrainingSuccess, fetchedTraining, isEditing }) {
+    const trainingCards = trainingFields.map((field, index) => {
+        // filter out those that are not in the selected awards
+        if (!selectedTraining.includes(field.name)) return null
 
-    const {
-        data: fetchedUpcomingTraining,
-        isLoading: fetchingUpcomingTraining,
-        isSuccess: upcomingTrainingSuccess,
-        isError: upcomingTrainingFailed,
-        error: upcomingTrainingErrorData
-    } = useGetUpcomingAwardsByVolunteerQuery({id: id, days: 0}, {
-        skip: passedVolunteer
+        return (
+            <Grid item xs={12} sm={6} md={4} lg={4} key={field.trainingId}>
+                <TrainingCard
+                    key={field.trainingId}
+                    training={field}
+                    index={index}
+                    control={control}
+                    isEditing={isEditing}
+                />
+            </Grid>
+        )
     })
 
+    return (
+        <>
+            <SelectInput
+                id="selectedTraining"
+                name="selectedTraining"
+                control={control}
+                label="Training"
+                disabled={false}
+                readOnly={!isEditing}
+            >
+                {
+                    fetchedTrainingSuccess && fetchedTraining && fetchedTraining.map(training => {
+                        return <MenuItem key={training.name} value={training.name}>{training.name}</MenuItem>
+                    })
+                }
+            </SelectInput >
+            <Grid container spacing={3} sx={{ marginTop: -1 }}>
+                {trainingCards}
+            </Grid>
+        </>
+    )
 }

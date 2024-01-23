@@ -1,0 +1,55 @@
+import { Grid, InputAdornment } from "@mui/material";
+import { TextInput } from "./TextInput";
+
+export function PersonalInformationSection({ control, isEditing }) {
+    return (
+        <Grid container spacing={2}>
+            <Grid item md={6} sm={12}>
+                <TextInput
+                    name="name"
+                    control={control}
+                    label="Name"
+                    disabled={false}
+                    readOnly={!isEditing}
+                    type="text"
+                />
+            </Grid>
+
+            <Grid item md={6} sm={12}>
+                <TextInput
+                    name="birthday"
+                    control={control}
+                    label="Birthday"
+                    disabled={false}
+                    readOnly={!isEditing}
+                    type="date"
+                />
+            </Grid>
+
+            <Grid item md={6} sm={12}>
+                <TextInput
+                    name="startDate"
+                    control={control}
+                    label="Start Date"
+                    disabled={false}
+                    readOnly={!isEditing}
+                    type="date"
+                />
+            </Grid>
+
+            <Grid item md={6} sm={12}>
+                <TextInput
+                    name="breakDuration"
+                    control={control}
+                    label="Break Duration"
+                    disabled={false}
+                    readOnly={!isEditing}
+                    type="number"
+                    InputProps={{
+                        endAdornment: <InputAdornment position="end">Days</InputAdornment>
+                    }}
+                />
+            </Grid>
+        </Grid>
+    )
+}
