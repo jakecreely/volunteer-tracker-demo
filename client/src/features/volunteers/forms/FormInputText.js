@@ -1,6 +1,7 @@
 import { Controller } from "react-hook-form";
 import TextField from "@mui/material/TextField";
-export const TextInput = ({ name, control, label, disabled, readOnly, type, InputProps }) => {
+
+export const FormInputText = ({ name, control, label, disabled, readOnly, type, InputProps }) => {
   return (
     <Controller
       name={name}

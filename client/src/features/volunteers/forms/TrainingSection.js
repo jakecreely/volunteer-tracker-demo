@@ -1,6 +1,6 @@
 import { Grid, MenuItem } from "@mui/material"
 import { TrainingCard } from "./TrainingCard"
-import { SelectInput } from "./SelectInput"
+import { FormInputSelect } from "./FormInputSelect"
 
 export function TrainingSection({ trainingFields, selectedTraining, control, fetchedTrainingSuccess, fetchedTraining, isEditing }) {
     const trainingCards = trainingFields.map((field, index) => {
@@ -22,7 +22,7 @@ export function TrainingSection({ trainingFields, selectedTraining, control, fet
 
     return (
         <>
-            <SelectInput
+            <FormInputSelect
                 id="selectedTraining"
                 name="selectedTraining"
                 control={control}
@@ -35,7 +35,7 @@ export function TrainingSection({ trainingFields, selectedTraining, control, fet
                         return <MenuItem key={training.name} value={training.name}>{training.name}</MenuItem>
                     })
                 }
-            </SelectInput >
+            </FormInputSelect >
             <Grid container spacing={3} sx={{ marginTop: -1 }}>
                 {trainingCards}
             </Grid>

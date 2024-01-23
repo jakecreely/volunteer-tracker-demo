@@ -1,7 +1,6 @@
-import { Box, Grid, MenuItem, Select } from "@mui/material"
+import { Grid, MenuItem } from "@mui/material"
 import { AwardCard } from "./AwardCard"
-import { Controller } from "react-hook-form"
-import { SelectInput } from "./SelectInput"
+import { FormInputSelect } from "./FormInputSelect"
 
 export function AwardsSection({ fetchedAwardsSuccess, fetchedAwards, register, ...props }) {
     const awardCards = props.awardFields.map((field, index) => {
@@ -23,7 +22,7 @@ export function AwardsSection({ fetchedAwardsSuccess, fetchedAwards, register, .
 
     return (
         <>
-            <SelectInput
+            <FormInputSelect
                 id="selectedAwards"
                 name="selectedAwards"
                 control={props.control}
@@ -36,7 +35,7 @@ export function AwardsSection({ fetchedAwardsSuccess, fetchedAwards, register, .
                         return <MenuItem key={award.name} value={award.name}>{award.name}</MenuItem>
                     })
                 }
-            </SelectInput >
+            </FormInputSelect >
             <Grid container spacing={3} sx={{ marginTop: -1 }}>
                 {awardCards}
             </Grid>

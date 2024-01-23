@@ -1,5 +1,5 @@
 import { Card, CardContent, Grid, Typography } from "@mui/material"
-import { TextInput } from "./TextInput"
+import { FormInputText } from "./FormInputText"
 
 export function TrainingCard({ training, control, isEditing, index }) {
     return (
@@ -16,7 +16,7 @@ export function TrainingCard({ training, control, isEditing, index }) {
                         </Grid>
                     </Grid>
                     <Grid item xs={12}>
-                        <TextInput
+                        <FormInputText
                             name={`training.${index}.completedOn`}
                             control={control}
                             label="Date Completed"

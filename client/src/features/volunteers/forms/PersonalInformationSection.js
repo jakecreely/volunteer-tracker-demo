@@ -1,11 +1,11 @@
 import { Grid, InputAdornment } from "@mui/material";
-import { TextInput } from "./TextInput";
+import { FormInputText } from "./FormInputText";
 
 export function PersonalInformationSection({ control, isEditing }) {
     return (
         <Grid container spacing={2}>
             <Grid item md={6} sm={12}>
-                <TextInput
+                <FormInputText
                     name="name"
                     control={control}
                     label="Name"
@@ -16,7 +16,7 @@ export function PersonalInformationSection({ control, isEditing }) {
             </Grid>
 
             <Grid item md={6} sm={12}>
-                <TextInput
+                <FormInputText
                     name="birthday"
                     control={control}
                     label="Birthday"
@@ -27,7 +27,7 @@ export function PersonalInformationSection({ control, isEditing }) {
             </Grid>
 
             <Grid item md={6} sm={12}>
-                <TextInput
+                <FormInputText
                     name="startDate"
                     control={control}
                     label="Start Date"
@@ -38,7 +38,7 @@ export function PersonalInformationSection({ control, isEditing }) {
             </Grid>
 
             <Grid item md={6} sm={12}>
-                <TextInput
+                <FormInputText
                     name="breakDuration"
                     control={control}
                     label="Break Duration"

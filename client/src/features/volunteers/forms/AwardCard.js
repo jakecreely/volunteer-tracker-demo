@@ -1,5 +1,5 @@
 import { Card, CardContent, Grid, Typography } from "@mui/material"
-import { TextInput } from "./TextInput"
+import { FormInputText } from "./FormInputText"
 
 export function AwardCard(props) {
     return (
@@ -16,7 +16,7 @@ export function AwardCard(props) {
                         </Grid>
                     </Grid>
                     <Grid item>
-                        <TextInput
+                        <FormInputText
                             name={`awards.${props.index}.achievedDate`}
                             control={props.control}
                             label="Achieved Date"
@@ -26,7 +26,7 @@ export function AwardCard(props) {
                         />
                     </Grid>
                     <Grid item>
-                        <TextInput
+                        <FormInputText
                             name={`awards.${props.index}.givenDate`}
                             control={props.control}
                             label="Given Date"

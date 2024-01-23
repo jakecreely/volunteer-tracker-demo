@@ -1,6 +1,6 @@
 import { Controller } from "react-hook-form";
 import { FormControl, InputLabel, Select } from "@mui/material";
-export const SelectInput = ({ id, name, control, label, disabled, readOnly, children }) => {
+export const FormInputSelect = ({ id, name, control, label, disabled, readOnly, children }) => {
     const labelId = `${id}-label`;
 
     return (

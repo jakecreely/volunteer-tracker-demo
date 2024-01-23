@@ -1,9 +1,9 @@
 import { MenuItem } from "@mui/material"
-import { SelectInput } from "./SelectInput"
+import { FormInputSelect } from "./FormInputSelect"
 
 export function RolesSection({ control, rolesSuccess, roles, isEditing }) {
     return (
-        <SelectInput
+        <FormInputSelect
             id="selectedRoles"
             name="selectedRoles"
             control={control}
@@ -16,6 +16,6 @@ export function RolesSection({ control, rolesSuccess, roles, isEditing }) {
                     return <MenuItem key={role.name} value={role.name}>{role.name}</MenuItem>
                 })
             }
-        </SelectInput>
+        </FormInputSelect>
     )
 }
