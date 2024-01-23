@@ -3,6 +3,10 @@ import { useGetAwardsQuery, useGetDocumentsQuery, useGetRolesQuery, useGetTraini
 import { useEffect, useState } from "react";
 import { useForm, useFieldArray } from 'react-hook-form'
 import { light } from "@mui/material/styles/createPalette";
+import { TextInput } from "../forms/TextInput";
+import { SelectInput } from "../forms/SelectInput";
+import { MenuItem } from "../../dashboard/components/MenuItem";
+import { ListItemText } from "@mui/material";
 
 export function VolunteerProfile(props) {
     // Can either be passed a volunteer or an id
@@ -10,7 +14,12 @@ export function VolunteerProfile(props) {
     const { id } = useParams()
     const [searchParams, setSearchParams] = useSearchParams();
     const isEditing = props.isEditing || searchParams.get('editing') === 'true'
-    const { control, handleSubmit, setValue, register, reset, watch, getValues, } = useForm()
+    const { control, handleSubmit, setValue, register, reset, watch, getValues, } = useForm({defaultValues: {
+        selectedAwards: '', // Set the initial value to an empty string
+        selectedTraining: '', // Set the initial value to an empty string
+        selectedDocuments: '', // Set the initial value to an empty string
+        selectedRoles: '', // Set the initial value to an empty string
+    }})
 
     const { fields: awardFields, append: appendAward, remove: removeAward } = useFieldArray({
         control,
@@ -118,7 +127,7 @@ export function VolunteerProfile(props) {
                 }
                 setValue(key, volunteer[key])
             })
-            
+
             if (!initialState) {
                 setInitialState(getValues())
             }
@@ -244,29 +253,62 @@ export function VolunteerProfile(props) {
 
     return (
         <form onSubmit={handleSubmit(onSubmit)}>
-            <label>
-                Name:
-                <input type="text" {...register('name')} />
-            </label>
-            <label>
-                Birthday:
-                <input type="date" {...register('birthday')} />
-            </label>
-            <label>
-                Start Date:
-                <input type="date" {...register('startDate')} />
-            </label>
-            <label>
-                Break Duration:
-                <input type="number" {...register('breakDuration')} />
-            </label>
+            <TextInput
+                name="name"
+                control={control}
+                label="Name"
+                disabled={false}
+                type="text"
+            />
+
+            <TextInput
+                name="birthday"
+                control={control}
+                label="Birthday"
+                disabled={false}
+                type="date"
+            />
+
+            <TextInput
+                name="startDate"
+                control={control}
+                label="Start Date"
+                disabled={false}
+                type="date"
+            />
+
+            <TextInput
+                name="breakDuration"
+                control={control}
+                label="Break Duration"
+                disabled={false}
+                type="number"
+            />
+
+            <SelectInput 
+                id="selectedRoles"
+                name="selectedRoles"
+                control={control}
+                label="Roles"
+                disabled={false}
+            >
+                {
+                    rolesSuccess && roles && roles.map(role => {
+                        console.log(role.name)
+                        return <MenuItem value={role.name} key={role._id}>
+                            <ListItemText primary={role.name} />
+                        </MenuItem>     
+                    })
+                }
+            </SelectInput>
+
             <label>
                 Selected Roles
             </label>
             <select {...register('selectedRoles')} multiple>
                 {
                     rolesSuccess && roles && roles.map(role => {
-                        return <option key={role.name} value={role.name}>{role.name}</option>
+                        return <MenuItem value={role.name} key={role._id}>{role.name}</MenuItem>     
                     })
                 }
             </select>
