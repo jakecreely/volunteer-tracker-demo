@@ -1,14 +1,11 @@
 import { useParams, useSearchParams } from "react-router-dom";
 import { useGetAwardsQuery, useGetDocumentsQuery, useGetRolesQuery, useGetTrainingQuery, useGetVolunteerByIdQuery } from "../../../lib/apiSlice";
 import { useEffect, useState } from "react";
-import { useForm, useFieldArray, Controller } from 'react-hook-form'
-import { TextInput } from "../forms/TextInput";
-import { AwardCard } from "../forms/AwardCard";
-import { Box, Button, Card, CardContent, FormControl, InputLabel, Select } from "@mui/material";
+import { useForm, useFieldArray } from 'react-hook-form'
+import { Box, Button, Card, CardContent } from "@mui/material";
 import { PersonalInformationSection } from "../forms/PersonalInformationSection";
 import { AwardsSection } from "../forms/AwardsSection";
 import { RolesSection } from "../forms/RolesSection";
-import { MenuItem } from "../../dashboard/components/MenuItem";
 import { DocumentsSection } from "../forms/DocumentsSection";
 import { TrainingSection } from "../forms/TrainingSection";
 
@@ -18,7 +15,8 @@ export function VolunteerProfile(props) {
     const { id } = useParams()
     const [searchParams, setSearchParams] = useSearchParams();
     const [isEditing, setIsEditing] = useState(false)
-    const { control, handleSubmit, setValue, register, reset, watch, getValues, formState: {
+    const [initialState, setInitialState] = useState(null)
+    const { control, handleSubmit, setValue, reset, watch, getValues, formState: {
         isDirty,
         isSubmitting,
         isSubmitted,
@@ -54,16 +52,9 @@ export function VolunteerProfile(props) {
         name: 'roles'
     })
 
-    const { fields: documentsFields, append: appendDocument, remove: removeDocument } = useFieldArray({
-        control,
-        name: 'documents'
-    })
-
-    const [initialState, setInitialState] = useState(null)
     const selectedAwards = watch('selectedAwards')
     const selectedRoles = watch('selectedRoles')
     const selectedTraining = watch('selectedTraining')
-    const selectedDocuments = watch('selectedDocuments')
 
     const {
         data: volunteer,
@@ -218,18 +209,6 @@ export function VolunteerProfile(props) {
         }
     }, [appendTraining, fetchedTraining, fetchedTrainingSuccess, selectedTraining, trainingFields])
 
-    const trainingCards = trainingFields.map((field, index) => {
-        // filter out those that are not in the selected awards
-        if (!selectedTraining.includes(field.name)) return null
-
-        return (
-            <label key={field.id}>
-                Completed On:
-                <input type="date" {...register(`training.${index}.completedOn`)} />
-            </label>
-        )
-    })
-
     useEffect(() => {
         if (selectedRoles && rolesSuccess && rolesFields) {
             // go through the awards in the form if it does not appear in the list then add it
@@ -246,24 +225,6 @@ export function VolunteerProfile(props) {
             })
         }
     }, [appendRole, roles, rolesFields, rolesSuccess, selectedRoles])
-
-    // useEffect(() => {
-    //     if (selectedDocuments && fetchedDocumentsSuccess && documentsFields) {
-    //         // go through the awards in the form if it does not appear in the list then add it
-    //         selectedDocuments.forEach(document => {
-    //             const documentExists = documentsFields.some(field => field.name === document.name)
-    //             if (!documentExists) {
-    //                 // find the award in the list of fetched awards
-    //                 const documentData = fetchedDocuments.find(fetchedDocument => fetchedDocument.name === document.name)
-    //                 appendDocument({
-    //                     documentId: documentData._id,
-    //                     name: documentData.name,
-    //                     isProvided: document.isProvided
-    //                 }) 
-    //             }
-    //         })
-    //     }
-    // }, [appendDocument, documentsFields, fetchedDocuments, fetchedDocumentsSuccess, selectedDocuments])
 
     const onSubmit = async (data) => {
         const filteredAwards = data.awards.filter(award => selectedAwards.includes(award.name))
