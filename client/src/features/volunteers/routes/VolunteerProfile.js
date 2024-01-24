@@ -8,6 +8,41 @@ import { AwardsSection } from "../forms/AwardsSection";
 import { RolesSection } from "../forms/RolesSection";
 import { DocumentsSection } from "../forms/DocumentsSection";
 import { TrainingSection } from "../forms/TrainingSection";
+import { z } from 'zod';
+import { zodResolver } from '@hookform/resolvers/zod';
+
+const AwardSchema = z.object({
+    achievedDate: z.string().optional(),
+    givenDate: z.string().optional()
+}).refine(data => !(data.givenDate && !data.achievedDate), {
+    message: 'Achieved date is required when given date is set',
+    path: ['achievedDate']
+}).refine(data => !(data.achievedDate && data.givenDate && new Date(data.givenDate) < new Date(data.achievedDate)), {
+    message: 'Given date must be after achieved date',
+    path: ['givenDate']
+})
+
+const TrainingSchema = z.object({
+    completedOn: z.string().min(1, 'Completed on date is required'),
+});
+
+const DocumentSchema = z.object({
+    name: z.string().min(1, 'Name is required'),
+    isProvided: z.boolean(),
+})
+
+const schema = z.object({
+    name: z.string().min(1, 'Name is required'),
+    birthday: z.string().min(1, 'Birthday is required'),
+    startDate: z.string().min(1, 'Start date is required'),
+    breakDuration: z.number().min(0, 'Break duration cannot be negative or empty'),
+    selectedRoles: z.array(z.string()).min(1, 'At least one role is required'),
+    selectedAwards: z.array(z.string()).optional(),
+    awards: z.array(AwardSchema).optional(),
+    selectedTraining: z.array(z.string()).optional(),
+    training: z.array(TrainingSchema).optional(),
+    selectedDocuments: z.array(DocumentSchema).optional(),
+});
 
 export function VolunteerProfile(props) {
     // Can either be passed a volunteer or an id
@@ -28,7 +63,8 @@ export function VolunteerProfile(props) {
             selectedTraining: [], // Set the initial value to an empty string
             selectedDocuments: [], // Set the initial value to an empty string
             selectedRoles: [], // Set the initial value to an empty string
-        }
+        },
+        resolver: zodResolver(schema)
     })
 
     useEffect(() => {
@@ -227,6 +263,8 @@ export function VolunteerProfile(props) {
     }, [appendRole, roles, rolesFields, rolesSuccess, selectedRoles])
 
     const onSubmit = async (data) => {
+        console.log("starting submit")
+
         const filteredAwards = data.awards.filter(award => selectedAwards.includes(award.name))
         const filteredTraining = data.training.filter(training => selectedTraining.includes(training.name))
         const filteredRoles = data.roles.filter(role => selectedRoles.includes(role.name))
@@ -265,12 +303,14 @@ export function VolunteerProfile(props) {
         reset(initialState)
     }
 
+    const onError = (errors, e) => console.log(errors, e)
+
     return (
         <>
             <Box maxWidth="md" sx={{ m: 2, p: 3, margin: "auto" }}>
                 <Card>
                     <CardContent>
-                        <form onSubmit={handleSubmit(onSubmit)}> {/* onSubmit={passedVolunteer ? (e) => handleExternalSubmit(e) : (e) => handleSubmit(e)} */}
+                        <form onSubmit={handleSubmit(onSubmit, onError)}> {/* onSubmit={passedVolunteer ? (e) => handleExternalSubmit(e) : (e) => handleSubmit(e)} */}
 
                             <PersonalInformationSection
                                 control={control}

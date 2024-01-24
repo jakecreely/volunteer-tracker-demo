@@ -1,10 +1,11 @@
 import { Controller } from "react-hook-form";
-import { FormControl, InputLabel, Select } from "@mui/material";
+import { FormControl, FormHelperText, InputLabel, Select } from "@mui/material";
 export const FormInputSelect = ({ id, name, control, label, disabled, readOnly, children }) => {
     const labelId = `${id}-label`;
 
     return (
-        <FormControl fullWidth>
+        // Add error for FormControl based on error state in field
+        <FormControl fullWidth> 
             <InputLabel id={labelId} size="small">{label}</InputLabel>
             <Controller
                 name={name}
@@ -12,7 +13,8 @@ export const FormInputSelect = ({ id, name, control, label, disabled, readOnly, 
                 render={({ field,
                     fieldState: { error },
                     formState, }) => (
-                    <Select required
+                    <>
+                    <Select
                         {...field}
                         id={id}
                         labelId={labelId}
@@ -29,6 +31,8 @@ export const FormInputSelect = ({ id, name, control, label, disabled, readOnly, 
                             children
                         }
                     </Select>
+                    <FormHelperText>{error ? error.message : null}</FormHelperText>
+                    </>
                 )}
             />
         </FormControl>
