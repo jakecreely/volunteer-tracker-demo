@@ -26,6 +26,11 @@ export const FormInputText = ({ name, control, label, disabled, readOnly, type, 
             readOnly: readOnly,
             ...InputProps
           }}
+          InputLabelProps={
+            type === "date" ? {
+              shrink: true,
+            } : null
+          }
           variant="outlined"
         />
       )}
