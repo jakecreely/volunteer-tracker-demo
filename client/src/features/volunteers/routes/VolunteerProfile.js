@@ -12,8 +12,11 @@ import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 
 const AwardSchema = z.object({
+    awardId: z.string().min(1, 'Award id is required'),
+    name: z.string().min(1, 'Name is required'),
     achievedDate: z.string().optional(),
-    givenDate: z.string().optional()
+    givenDate: z.string().optional(),
+    isGiven: z.boolean()
 }).refine(data => !(data.givenDate && !data.achievedDate), {
     message: 'Achieved date is required when given date is set',
     path: ['achievedDate']
@@ -23,12 +26,27 @@ const AwardSchema = z.object({
 })
 
 const TrainingSchema = z.object({
+    trainingId: z.string().min(1, 'Training id is required'),
+    name: z.string().min(1, 'Name is required'),
     completedOn: z.string().min(1, 'Completed on date is required'),
+    needsRetraining: z.boolean()
 });
 
-const DocumentSchema = z.object({
+const SelectedDocumentsSchema = z.object({
     name: z.string().min(1, 'Name is required'),
     isProvided: z.boolean(),
+})
+
+
+const DocumentSchema = z.object({
+    documentId: z.string().min(1, 'Document id is required'),
+    name: z.string().min(1, 'Name is required'),
+    isProvided: z.boolean(),
+})
+
+const RoleSchema = z.object({
+    roleId: z.string().min(1, 'Role id is required'),
+    name: z.string().min(1, 'Name is required')
 })
 
 const schema = z.object({
@@ -37,11 +55,14 @@ const schema = z.object({
     startDate: z.string().min(1, 'Start date is required'),
     breakDuration: z.number().min(0, 'Break duration cannot be negative or empty'),
     selectedRoles: z.array(z.string()).min(1, 'At least one role is required'),
+    roles: z.array(RoleSchema).optional(),
     selectedAwards: z.array(z.string()).optional(),
     awards: z.array(AwardSchema).optional(),
     selectedTraining: z.array(z.string()).optional(),
     training: z.array(TrainingSchema).optional(),
-    selectedDocuments: z.array(DocumentSchema).optional(),
+    selectedDocuments: z.array(SelectedDocumentsSchema).optional(),
+    documents: z.array(DocumentSchema).optional(),
+    isArchived: z.boolean().optional()
 });
 
 export function VolunteerProfile(props) {
