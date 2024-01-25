@@ -1,7 +1,7 @@
 import { Checkbox, FormControlLabel } from '@mui/material';
 import { Controller } from 'react-hook-form';
 
-export function FormInputCheckbox({ name, control, label, isEditing }) {
+export function FormInputCheckbox({ name, control, label, canEdit }) {
     return (
         <Controller
             name={name}
@@ -12,7 +12,7 @@ export function FormInputCheckbox({ name, control, label, isEditing }) {
                     control={
                         <Checkbox
                             onChange={(e) => {
-                                if (isEditing) {
+                                if (canEdit) {
                                     field.onChange(e.target.checked);
                                 }
                             }}

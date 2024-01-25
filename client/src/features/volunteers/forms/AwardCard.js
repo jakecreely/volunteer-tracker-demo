@@ -21,7 +21,7 @@ export function AwardCard(props) {
                             control={props.control}
                             label="Achieved Date"
                             disabled={false}
-                            readOnly={!props.isEditing}
+                            readOnly={!props.isEditing || props.isArchived}
                             type="date"
                         />
                     </Grid>
@@ -31,7 +31,7 @@ export function AwardCard(props) {
                             control={props.control}
                             label="Given Date"
                             disabled={false}
-                            readOnly={!props.isEditing}
+                            readOnly={!props.isEditing || props.isArchived}
                             type="date"
                         />
                     </Grid>

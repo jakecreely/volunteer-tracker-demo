@@ -1,7 +1,7 @@
 import { Card, CardContent, Grid, Typography } from "@mui/material"
 import { FormInputText } from "./FormInputText"
 
-export function TrainingCard({ training, control, isEditing, index }) {
+export function TrainingCard({ training, control, isEditing, index, isArchived }) {
     return (
         <Card variant="outlined">
             <CardContent>
@@ -21,7 +21,7 @@ export function TrainingCard({ training, control, isEditing, index }) {
                             control={control}
                             label="Date Completed"
                             disabled={false}
-                            readOnly={!isEditing}
+                            readOnly={!isEditing || isArchived}
                             type="date"
                         />
                     </Grid>

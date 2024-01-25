@@ -1,7 +1,7 @@
 import { Grid, InputAdornment } from "@mui/material";
 import { FormInputText } from "./FormInputText";
 
-export function PersonalInformationSection({ control, isEditing }) {
+export function PersonalInformationSection({ control, isEditing, isArchived }) {
     return (
         <Grid container spacing={2}>
             <Grid item md={6} sm={12}>
@@ -10,7 +10,7 @@ export function PersonalInformationSection({ control, isEditing }) {
                     control={control}
                     label="Name"
                     disabled={false}
-                    readOnly={!isEditing}
+                    readOnly={!isEditing || isArchived}
                     type="text"
                 />
             </Grid>
@@ -21,7 +21,7 @@ export function PersonalInformationSection({ control, isEditing }) {
                     control={control}
                     label="Birthday"
                     disabled={false}
-                    readOnly={!isEditing}
+                    readOnly={!isEditing || isArchived}
                     type="date"
                 />
             </Grid>
@@ -32,7 +32,7 @@ export function PersonalInformationSection({ control, isEditing }) {
                     control={control}
                     label="Start Date"
                     disabled={false}
-                    readOnly={!isEditing}
+                    readOnly={!isEditing || isArchived}
                     type="date"
                 />
             </Grid>
@@ -43,7 +43,7 @@ export function PersonalInformationSection({ control, isEditing }) {
                     control={control}
                     label="Break Duration"
                     disabled={false}
-                    readOnly={!isEditing}
+                    readOnly={!isEditing || isArchived}
                     type="number"
                     InputProps={{
                         endAdornment: <InputAdornment position="end">Days</InputAdornment>

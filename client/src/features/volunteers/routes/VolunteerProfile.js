@@ -1,5 +1,5 @@
 import { useParams, useSearchParams } from "react-router-dom";
-import { useGetAwardsQuery, useGetDocumentsQuery, useGetRolesQuery, useGetTrainingQuery, useGetVolunteerByIdQuery } from "../../../lib/apiSlice";
+import { useDeleteVolunteerMutation, useGetAwardsQuery, useGetDocumentsQuery, useGetRolesQuery, useGetTrainingQuery, useGetVolunteerByIdQuery } from "../../../lib/apiSlice";
 import { useEffect, useState } from "react";
 import { useForm, useFieldArray } from 'react-hook-form'
 import { Box, Button, Card, CardContent, Grid } from "@mui/material";
@@ -13,6 +13,8 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { ArchivedBanner } from "../forms/ArchivedBanner";
 import { FormInputSwitch } from "../forms/FormInputSwitch";
 import { ArchiveSection } from "../forms/ArchiveSection";
+import { DeleteVolunteerSection } from "../forms/DeleteVolunteerSection";
+import { useDeleteFeedbackDisplay } from "../../../hooks/useDeleteFeedbackDisplay";
 
 const AwardSchema = z.object({
     awardId: z.string().min(1, 'Award id is required'),
@@ -116,6 +118,22 @@ export function VolunteerProfile(props) {
     const selectedRoles = watch('selectedRoles')
     const selectedTraining = watch('selectedTraining')
     const isArchived = watch('isArchived')
+
+    const [
+        deleteVolunteer,
+        {
+            isLoading: isDeleting,
+            isSuccess: deleteSuccess,
+            isError: deleteError,
+            error: deleteErrorData
+        }
+    ] = useDeleteVolunteerMutation()
+
+    const feedbackDisplay = useDeleteFeedbackDisplay("Volunteer", isDeleting, deleteSuccess, deleteError, deleteErrorData)
+
+    const handleDelete = () => {
+        deleteVolunteer(id)
+    }
 
     const {
         data: volunteer,
@@ -347,6 +365,7 @@ export function VolunteerProfile(props) {
                                     <PersonalInformationSection
                                         control={control}
                                         isEditing={isEditing}
+                                        isArchived={isArchived}
                                     />
                                 </Grid>
 
@@ -354,6 +373,7 @@ export function VolunteerProfile(props) {
                                     <RolesSection
                                         control={control}
                                         isEditing={isEditing}
+                                        isArchived={isArchived}
                                         rolesSuccess={rolesSuccess}
                                         roles={roles}
                                     />
@@ -364,6 +384,7 @@ export function VolunteerProfile(props) {
                                         selectedDocuments={getValues('selectedDocuments')}
                                         control={control}
                                         isEditing={isEditing}
+                                        isArchived={isArchived}
                                     />
                                 </Grid>
 
@@ -375,6 +396,7 @@ export function VolunteerProfile(props) {
                                         selectedAwards={selectedAwards}
                                         control={control}
                                         isEditing={isEditing}
+                                        isArchived={isArchived}
                                     />
                                 </Grid>
 
@@ -386,6 +408,7 @@ export function VolunteerProfile(props) {
                                         selectedTraining={selectedTraining}
                                         control={control}
                                         isEditing={isEditing}
+                                        isArchived={isArchived}
                                     />
                                 </Grid>
 
@@ -399,7 +422,11 @@ export function VolunteerProfile(props) {
 
                                 <Grid item>
                                     {isEditing && <Button variant="outlined" type='submit' disabled={!isDirty || isSubmitting}>Submit</Button>}
-                                    {<Button variant="outlined" type='button'>Delete Volunteer</Button>}
+                                    <DeleteVolunteerSection 
+                                        isEditing={isEditing} 
+                                        isArchived={isArchived}
+                                        handleDelete={handleDelete}
+                                    />
                                 </Grid>
                             </Grid>
                         </form>
@@ -417,6 +444,7 @@ export function VolunteerProfile(props) {
                     </CardContent>
                 </Card>
             </Box>
+            {feedbackDisplay}
         </>
     )
 

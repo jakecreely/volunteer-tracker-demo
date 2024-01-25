@@ -2,7 +2,7 @@ import { Grid, MenuItem } from "@mui/material"
 import { TrainingCard } from "./TrainingCard"
 import { FormInputSelect } from "./FormInputSelect"
 
-export function TrainingSection({ trainingFields, selectedTraining, control, fetchedTrainingSuccess, fetchedTraining, isEditing }) {
+export function TrainingSection({ trainingFields, selectedTraining, control, fetchedTrainingSuccess, fetchedTraining, isEditing, isArchived }) {
     const trainingCards = trainingFields.map((field, index) => {
         // filter out those that are not in the selected awards
         if (!selectedTraining.includes(field.name)) return null
@@ -15,6 +15,7 @@ export function TrainingSection({ trainingFields, selectedTraining, control, fet
                     index={index}
                     control={control}
                     isEditing={isEditing}
+                    isArchived={isArchived}
                 />
             </Grid>
         )
@@ -28,7 +29,7 @@ export function TrainingSection({ trainingFields, selectedTraining, control, fet
                 control={control}
                 label="Training"
                 disabled={false}
-                readOnly={!isEditing}
+                readOnly={!isEditing || isArchived}
             >
                 {
                     fetchedTrainingSuccess && fetchedTraining && fetchedTraining.map(training => {

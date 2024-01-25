@@ -46,7 +46,7 @@ export function ConfirmDialog({ title, content, open, onClose, onConfirm, onCanc
                 <Button onClick={handleCancel}>
                     Cancel
                 </Button>
-                <Button onClick={handleConfirm} autoFocus>
+                <Button onClick={handleConfirm}>
                     Confirm
                 </Button>
             </DialogActions>
