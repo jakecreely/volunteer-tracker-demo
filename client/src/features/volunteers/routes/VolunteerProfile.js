@@ -240,13 +240,18 @@ export function VolunteerProfile(props) {
                     return setValue('training', training)
                 }
                 if (key === 'documents') {
-                    // return an object with name field and isProvided field
                     const documents = fetchedDocuments.map(document => {
-                        // find the is provided value from the volunteer
-                        const isProvided = volunteer[key].some(volunteerDocument => volunteerDocument.name === document.name)
-                        return {
-                            name: document.name,
-                            isProvided
+                        const matchingDocument = volunteer[key].find(volunteerDocument => volunteerDocument.documentId === document._id)
+                        if (matchingDocument) {
+                            return {
+                                name: document.name,
+                                isProvided: matchingDocument.isProvided
+                            }
+                        } else {
+                            return {
+                                name: document.name,
+                                isProvided: false
+                            }
                         }
                     })
                     setValue('selectedDocuments', documents)
