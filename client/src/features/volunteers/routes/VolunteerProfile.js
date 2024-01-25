@@ -2,7 +2,7 @@ import { useParams, useSearchParams } from "react-router-dom";
 import { useGetAwardsQuery, useGetDocumentsQuery, useGetRolesQuery, useGetTrainingQuery, useGetVolunteerByIdQuery } from "../../../lib/apiSlice";
 import { useEffect, useState } from "react";
 import { useForm, useFieldArray } from 'react-hook-form'
-import { Box, Button, Card, CardContent } from "@mui/material";
+import { Box, Button, Card, CardContent, Grid } from "@mui/material";
 import { PersonalInformationSection } from "../forms/PersonalInformationSection";
 import { AwardsSection } from "../forms/AwardsSection";
 import { RolesSection } from "../forms/RolesSection";
@@ -10,6 +10,9 @@ import { DocumentsSection } from "../forms/DocumentsSection";
 import { TrainingSection } from "../forms/TrainingSection";
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { ArchivedBanner } from "../forms/ArchivedBanner";
+import { FormInputSwitch } from "../forms/FormInputSwitch";
+import { ArchiveSection } from "../forms/ArchiveSection";
 
 const AwardSchema = z.object({
     awardId: z.string().min(1, 'Award id is required'),
@@ -112,6 +115,7 @@ export function VolunteerProfile(props) {
     const selectedAwards = watch('selectedAwards')
     const selectedRoles = watch('selectedRoles')
     const selectedTraining = watch('selectedTraining')
+    const isArchived = watch('isArchived')
 
     const {
         data: volunteer,
@@ -332,48 +336,84 @@ export function VolunteerProfile(props) {
                 <Card>
                     <CardContent>
                         <form onSubmit={handleSubmit(onSubmit, onError)}> {/* onSubmit={passedVolunteer ? (e) => handleExternalSubmit(e) : (e) => handleSubmit(e)} */}
+                            <Grid container spacing={2}>
 
-                            <PersonalInformationSection
-                                control={control}
-                                isEditing={isEditing}
-                            />
+                                {/* Might need some more work - want to only show once value is confirmed (e.g. submitted) */}
+                                {isArchived && <Grid item xs={12}>
+                                    <ArchivedBanner />
+                                </Grid>}
 
-                            <RolesSection
-                                control={control}
-                                isEditing={isEditing}
-                                rolesSuccess={rolesSuccess}
-                                roles={roles}
-                            />
+                                <Grid item xs={12}>
+                                    <PersonalInformationSection
+                                        control={control}
+                                        isEditing={isEditing}
+                                    />
+                                </Grid>
 
-                            <DocumentsSection
-                                selectedDocuments={getValues('selectedDocuments')}
-                                control={control}
-                                isEditing={isEditing}
-                            />
+                                <Grid item xs={12}>
+                                    <RolesSection
+                                        control={control}
+                                        isEditing={isEditing}
+                                        rolesSuccess={rolesSuccess}
+                                        roles={roles}
+                                    />
+                                </Grid>
 
-                            <AwardsSection
-                                fetchedAwardsSuccess={fetchedAwardsSuccess}
-                                fetchedAwards={fetchedAwards}
-                                awardFields={awardFields}
-                                selectedAwards={selectedAwards}
-                                control={control}
-                                isEditing={isEditing}
-                            />
+                                <Grid item margin="auto">
+                                    <DocumentsSection
+                                        selectedDocuments={getValues('selectedDocuments')}
+                                        control={control}
+                                        isEditing={isEditing}
+                                    />
+                                </Grid>
 
-                            <TrainingSection
-                                fetchedTrainingSuccess={fetchedTrainingSuccess}
-                                fetchedTraining={fetchedTraining}
-                                trainingFields={trainingFields}
-                                selectedTraining={selectedTraining}
-                                control={control}
-                                isEditing={isEditing}
-                            />
+                                <Grid item xs={12}>
+                                    <AwardsSection
+                                        fetchedAwardsSuccess={fetchedAwardsSuccess}
+                                        fetchedAwards={fetchedAwards}
+                                        awardFields={awardFields}
+                                        selectedAwards={selectedAwards}
+                                        control={control}
+                                        isEditing={isEditing}
+                                    />
+                                </Grid>
 
-                            {isEditing && <Button variant="outlined" type='submit' disabled={!isDirty || isSubmitting}>Submit</Button>}
+                                <Grid item xs={12} sx={{ marginTop: 1 }}>
+                                    <TrainingSection
+                                        fetchedTrainingSuccess={fetchedTrainingSuccess}
+                                        fetchedTraining={fetchedTraining}
+                                        trainingFields={trainingFields}
+                                        selectedTraining={selectedTraining}
+                                        control={control}
+                                        isEditing={isEditing}
+                                    />
+                                </Grid>
+
+                                <Grid item>
+                                    <ArchiveSection
+                                        control={control}
+                                        isEditing={isEditing}
+                                        setValue={setValue}
+                                    />
+                                </Grid>
+
+                                <Grid item>
+                                    {isEditing && <Button variant="outlined" type='submit' disabled={!isDirty || isSubmitting}>Submit</Button>}
+                                    {<Button variant="outlined" type='button'>Delete Volunteer</Button>}
+                                </Grid>
+                            </Grid>
                         </form>
-                        {isEditing && <Button variant="outlined" type='button' onClick={handleCancel} disabled={!isDirty}>Discard Changes</Button>}
-                        {!isEditing && <Button variant="outlined" type='button' disabled={isDirty || isSubmitting} onClick={() => setIsEditing(true)}>{'Edit'}</Button>}
-                        {isEditing && !isDirty && <Button variant="outlined" type='button' disabled={isSubmitting} onClick={() => setIsEditing(false)}>{'Cancel'}</Button>}
+                        <Grid container sx={{ marginTop: 1 }}>
+                            <Grid item>
+                                {isEditing && <Button variant="outlined" type='button' onClick={handleCancel} disabled={!isDirty}>Discard Changes</Button>}
+                            </Grid>
+                            <Grid item>
+                                {!isEditing && <Button variant="outlined" type='button' disabled={isDirty || isSubmitting} onClick={() => setIsEditing(true)}>{'Edit'}</Button>}
+                            </Grid>
+                            <Grid item>
+                                {isEditing && !isDirty && <Button variant="outlined" type='button' disabled={isSubmitting} onClick={() => setIsEditing(false)}>{'Cancel'}</Button>}
+                            </Grid>
+                        </Grid>
                     </CardContent>
                 </Card>
             </Box>
