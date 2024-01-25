@@ -59,7 +59,12 @@ const schema = z.object({
     name: z.string().min(1, 'Name is required'),
     birthday: z.string().min(1, 'Birthday is required'),
     startDate: z.string().min(1, 'Start date is required'),
-    breakDuration: z.number().min(0, 'Break duration cannot be negative or empty'),
+    breakDuration: z.union([z.string(), z.number()]).refine(value => {
+        const numberValue = typeof value === 'string' ? Number(value) : value;
+        return !isNaN(numberValue) && numberValue >= 0;
+    }, {
+        message: 'Break duration must be a non-negative number',
+    }),
     selectedRoles: z.array(z.string()).min(1, 'At least one role is required'),
     roles: z.array(RoleSchema).optional(),
     selectedAwards: z.array(z.string()).optional(),
