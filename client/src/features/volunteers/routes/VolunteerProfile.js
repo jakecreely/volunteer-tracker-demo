@@ -1,5 +1,5 @@
 import { useParams, useSearchParams } from "react-router-dom";
-import { useDeleteVolunteerMutation, useGetAwardsQuery, useGetDocumentsQuery, useGetRolesQuery, useGetTrainingQuery, useGetVolunteerByIdQuery } from "../../../lib/apiSlice";
+import { useDeleteVolunteerMutation, useGetAwardsQuery, useGetDocumentsQuery, useGetRolesQuery, useGetTrainingQuery, useGetVolunteerByIdQuery, useUpdateVolunteerMutation } from "../../../lib/apiSlice";
 import { useEffect, useState } from "react";
 import { useForm, useFieldArray } from 'react-hook-form'
 import { Box, Button, Card, CardContent, Grid } from "@mui/material";
@@ -15,6 +15,7 @@ import { FormInputSwitch } from "../forms/FormInputSwitch";
 import { ArchiveSection } from "../forms/ArchiveSection";
 import { DeleteVolunteerSection } from "../forms/DeleteVolunteerSection";
 import { useDeleteFeedbackDisplay } from "../../../hooks/useDeleteFeedbackDisplay";
+import { useUpdateFeedbackDisplay } from "../../../hooks/useUpdateFeedbackDisplay";
 
 const AwardSchema = z.object({
     awardId: z.string().min(1, 'Award id is required'),
@@ -129,7 +130,19 @@ export function VolunteerProfile(props) {
         }
     ] = useDeleteVolunteerMutation()
 
-    const feedbackDisplay = useDeleteFeedbackDisplay("Volunteer", isDeleting, deleteSuccess, deleteError, deleteErrorData)
+    const [
+        updateVolunteer,
+        {
+            isLoading: isUpdating,
+            isSuccess: updateSuccess,
+            isError: updateError,
+            error: updateErrorData
+        }
+    ] = useUpdateVolunteerMutation()
+
+    const deleteFeedbackDisplay = useDeleteFeedbackDisplay("Volunteer", isDeleting, deleteSuccess, deleteError, deleteErrorData)
+
+    const updateFeedbackDisplay = useUpdateFeedbackDisplay("Volunteer", isUpdating, updateSuccess, updateError, updateErrorData)
 
     const handleDelete = () => {
         deleteVolunteer(id)
@@ -336,6 +349,8 @@ export function VolunteerProfile(props) {
         }
 
         console.log("Submitting", volunteerToSubmit)
+        setSearchParams({ editing: false })
+        updateVolunteer(volunteerToSubmit)
         // TODO: Add error checking
         // TODO: Filter out those not selected
         // TODO: Handle documents
@@ -344,6 +359,7 @@ export function VolunteerProfile(props) {
     const handleCancel = () => {
         console.log("Cancelling", initialState)
         reset(initialState)
+        setSearchParams({ editing: false })
     }
 
     const onError = (errors, e) => console.log(errors, e)
@@ -422,8 +438,8 @@ export function VolunteerProfile(props) {
 
                                 <Grid item>
                                     {isEditing && <Button variant="outlined" type='submit' disabled={!isDirty || isSubmitting}>Submit</Button>}
-                                    <DeleteVolunteerSection 
-                                        isEditing={isEditing} 
+                                    <DeleteVolunteerSection
+                                        isEditing={isEditing}
                                         isArchived={isArchived}
                                         handleDelete={handleDelete}
                                     />
@@ -435,16 +451,17 @@ export function VolunteerProfile(props) {
                                 {isEditing && <Button variant="outlined" type='button' onClick={handleCancel} disabled={!isDirty}>Discard Changes</Button>}
                             </Grid>
                             <Grid item>
-                                {!isEditing && <Button variant="outlined" type='button' disabled={isDirty || isSubmitting} onClick={() => setIsEditing(true)}>{'Edit'}</Button>}
+                                {!isEditing && <Button variant="outlined" type='button' disabled={(isDirty && !isSubmitted) || isSubmitting} onClick={() => setSearchParams({ editing: true })}>{'Edit'}</Button>}
                             </Grid>
                             <Grid item>
-                                {isEditing && !isDirty && <Button variant="outlined" type='button' disabled={isSubmitting} onClick={() => setIsEditing(false)}>{'Cancel'}</Button>}
+                                {isEditing && !isDirty && <Button variant="outlined" type='button' disabled={isSubmitting} onClick={() => setSearchParams({ editing: false })}>{'Cancel'}</Button>}
                             </Grid>
                         </Grid>
                     </CardContent>
                 </Card>
             </Box>
-            {feedbackDisplay}
+            {deleteFeedbackDisplay}
+            {updateFeedbackDisplay}
         </>
     )
 
