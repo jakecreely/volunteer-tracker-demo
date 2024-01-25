@@ -20,8 +20,8 @@ import { useUpdateFeedbackDisplay } from "../../../hooks/useUpdateFeedbackDispla
 const AwardSchema = z.object({
     awardId: z.string().min(1, 'Award id is required'),
     name: z.string().min(1, 'Name is required'),
-    achievedDate: z.string().optional(),
-    givenDate: z.string().optional(),
+    achievedDate: z.string().nullable().refine(value => value !== null && value !== '', 'Achieved date is required'),
+    givenDate: z.union([z.string(), z.null()]).optional(),
     isGiven: z.boolean()
 }).refine(data => !(data.givenDate && !data.achievedDate), {
     message: 'Achieved date is required when given date is set',
@@ -208,8 +208,8 @@ export function VolunteerProfile(props) {
                     setValue('selectedAwards', awardNames)
                     // format dates
                     const awards = volunteer[key].map(award => {
-                        let formattedAchievedDate = ""
-                        let formattedGivenDate = ""
+                        let formattedAchievedDate = null
+                        let formattedGivenDate = null
                         if (award.achievedDate) {
                             const achievedDate = new Date(award.achievedDate)
                             formattedAchievedDate = achievedDate.toISOString().split('T')[0]
