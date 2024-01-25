@@ -7,7 +7,7 @@ export function DocumentsSection({ control, selectedDocuments, isEditing, isArch
     }
 
     const documentCheckboxes = selectedDocuments.map((document, index) => (
-        <Grid item xs={6} md={4} lg={3} key={document._id}>
+        <Grid item xs={6} md={4} lg={3} key={document.name}>
             <FormInputCheckbox
                 key={document.name}
                 name={`selectedDocuments.${index}.isProvided`}
