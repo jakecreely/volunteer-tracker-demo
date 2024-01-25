@@ -203,10 +203,16 @@ export function VolunteerProfile(props) {
                     setValue('selectedAwards', awardNames)
                     // format dates
                     const awards = volunteer[key].map(award => {
-                        const achievedDate = new Date(award.achievedDate)
-                        const formattedAchievedDate = achievedDate.toISOString().split('T')[0]
-                        const givenDate = new Date(award.givenDate)
-                        const formattedGivenDate = givenDate.toISOString().split('T')[0]
+                        let formattedAchievedDate = ""
+                        let formattedGivenDate = ""
+                        if (award.achievedDate) {
+                            const achievedDate = new Date(award.achievedDate)
+                            formattedAchievedDate = achievedDate.toISOString().split('T')[0]
+                        }
+                        if (award.givenDate) {
+                            const givenDate = new Date(award.givenDate)
+                            formattedGivenDate = givenDate.toISOString().split('T')[0]
+                        }
                         return {
                             ...award,
                             achievedDate: formattedAchievedDate,
@@ -220,11 +226,15 @@ export function VolunteerProfile(props) {
                     setValue('selectedTraining', trainingNames)
                     // format dates
                     const training = volunteer[key].map(training => {
-                        const completedOn = new Date(training.completedOn)
-                        const formattedCompletedOn = completedOn.toISOString().split('T')[0]
-                        return {
-                            ...training,
-                            completedOn: formattedCompletedOn
+                        if (training.completedOn) {
+                            const completedOn = new Date(training.completedOn)
+                            const formattedCompletedOn = completedOn.toISOString().split('T')[0]
+                            return {
+                                ...training,
+                                completedOn: formattedCompletedOn
+                            }
+                        } else {
+                            return training
                         }
                     })
                     return setValue('training', training)
