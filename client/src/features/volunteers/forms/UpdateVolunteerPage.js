@@ -23,6 +23,10 @@ export function UpdateVolunteerPage() {
         setSearchParams({ editing: false })
     }
 
+    // TODO: onDelete - move up here
+
+    // TODO: onErrors - feedback display here
+
     return (
         <>
             <VolunteerProfile

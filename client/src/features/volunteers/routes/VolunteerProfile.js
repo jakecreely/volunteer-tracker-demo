@@ -1,80 +1,18 @@
 import { useParams, useSearchParams } from "react-router-dom";
-import { useDeleteVolunteerMutation, useGetAwardsQuery, useGetDocumentsQuery, useGetRolesQuery, useGetTrainingQuery, useGetVolunteerByIdQuery, useUpdateVolunteerMutation } from "../../../lib/apiSlice";
 import { useEffect, useState } from "react";
-import { useForm, useFieldArray } from 'react-hook-form'
 import { Box, Button, Card, CardContent, Grid } from "@mui/material";
+import { useDeleteVolunteerMutation} from "../../../lib/apiSlice";
 import { PersonalInformationSection } from "../forms/PersonalInformationSection";
 import { AwardsSection } from "../forms/AwardsSection";
 import { RolesSection } from "../forms/RolesSection";
 import { DocumentsSection } from "../forms/DocumentsSection";
 import { TrainingSection } from "../forms/TrainingSection";
-import { z } from 'zod';
-import { zodResolver } from '@hookform/resolvers/zod';
 import { ArchivedBanner } from "../forms/ArchivedBanner";
 import { ArchiveSection } from "../forms/ArchiveSection";
 import { DeleteVolunteerSection } from "../forms/DeleteVolunteerSection";
 import { useDeleteFeedbackDisplay } from "../../../hooks/useDeleteFeedbackDisplay";
-import { useUpdateFeedbackDisplay } from "../../../hooks/useUpdateFeedbackDisplay";
-
-const AwardSchema = z.object({
-    awardId: z.string().min(1, 'Award id is required'),
-    name: z.string().min(1, 'Name is required'),
-    achievedDate: z.string().nullable().refine(value => value !== null && value !== '', 'Achieved date is required'),
-    givenDate: z.union([z.string(), z.null()]).optional(),
-    isGiven: z.boolean()
-}).refine(data => !(data.givenDate && !data.achievedDate), {
-    message: 'Achieved date is required when given date is set',
-    path: ['achievedDate']
-}).refine(data => !(data.achievedDate && data.givenDate && new Date(data.givenDate) < new Date(data.achievedDate)), {
-    message: 'Given date must be after achieved date',
-    path: ['givenDate']
-})
-
-const TrainingSchema = z.object({
-    trainingId: z.string().min(1, 'Training id is required'),
-    name: z.string().min(1, 'Name is required'),
-    completedOn: z.string().min(1, 'Completed on date is required'),
-    needsRetraining: z.boolean()
-});
-
-const SelectedDocumentsSchema = z.object({
-    name: z.string().min(1, 'Name is required'),
-    isProvided: z.boolean(),
-})
-
-
-const DocumentSchema = z.object({
-    documentId: z.string().min(1, 'Document id is required'),
-    name: z.string().min(1, 'Name is required'),
-    isProvided: z.boolean(),
-})
-
-const RoleSchema = z.object({
-    roleId: z.string().min(1, 'Role id is required'),
-    name: z.string().min(1, 'Name is required')
-})
-
-const schema = z.object({
-    name: z.string().min(1, 'Name is required'),
-    birthday: z.string().min(1, 'Birthday is required'),
-    startDate: z.string().min(1, 'Start date is required'),
-    breakDuration: z.union([z.string(), z.number()]).refine(value => {
-        if (value === '') return false;
-        const numberValue = typeof value === 'string' ? Number(value) : value;
-        return !isNaN(numberValue) && numberValue >= 0;
-    }, {
-        message: 'Break duration must be a non-negative number',
-    }),
-    selectedRoles: z.array(z.string()).min(1, 'At least one role is required'),
-    roles: z.array(RoleSchema).optional(),
-    selectedAwards: z.array(z.string()).optional(),
-    awards: z.array(AwardSchema).optional(),
-    selectedTraining: z.array(z.string()).optional(),
-    training: z.array(TrainingSchema).optional(),
-    selectedDocuments: z.array(SelectedDocumentsSchema).optional(),
-    documents: z.array(DocumentSchema).optional(),
-    isArchived: z.boolean().optional()
-});
+import { useFormHandling } from "../hooks/useFormHandling";
+import { useVolunteerData } from "../hooks/useVolunteerData";
 
 export function VolunteerProfile(props) {
     // Can either be passed a volunteer or an id
@@ -86,48 +24,14 @@ export function VolunteerProfile(props) {
     const { control, handleSubmit, setValue, reset, watch, getValues, trigger, formState: {
         isDirty,
         isSubmitting,
-        isSubmitted,
-        isValid,
-        errors
-    } } = useForm({
-        defaultValues: {
-            name: '', // Set the initial value to an empty string
-            birthday: '', // Set the initial value to an empty string
-            startDate: '', // Set the initial value to an empty string
-            breakDuration: '', // Set the initial value to an empty string
-            selectedAwards: [], // Set the initial value to an empty string
-            awards: [], // Set the initial value to an empty string
-            selectedTraining: [], // Set the initial value to an empty string
-            training: [], // Set the initial value to an empty string
-            selectedDocuments: [], // Set the initial value to an empty string
-            documents: [], // Set the initial value to an empty string
-            selectedRoles: [], // Set the initial value to an empty string
-            roles: [], // Set the initial value to an empty string
-            isArchived: false // Set the initial value to an empty string
-        },
-        resolver: zodResolver(schema)
-    })
+        isSubmitted
+    }, awardFields, appendAward, rolesFields, appendRole, trainingFields, appendTraining } = useFormHandling();
 
     useEffect(() => {
         const editModeFromProps = props.isEditing;
         const editModeFromUrl = searchParams.get('editing') === 'true';
         setIsEditing(editModeFromProps || editModeFromUrl);
     }, [props.isEditing, searchParams])
-
-    const { fields: awardFields, append: appendAward, remove: removeAward } = useFieldArray({
-        control,
-        name: 'awards'
-    })
-
-    const { fields: trainingFields, append: appendTraining, remove: removeTraining } = useFieldArray({
-        control,
-        name: 'training'
-    })
-
-    const { fields: rolesFields, append: appendRole, remove: removeRole } = useFieldArray({
-        control,
-        name: 'roles'
-    })
 
     const selectedAwards = watch('selectedAwards')
     const selectedRoles = watch('selectedRoles')
@@ -144,68 +48,16 @@ export function VolunteerProfile(props) {
         }
     ] = useDeleteVolunteerMutation()
 
-    const [
-        updateVolunteer,
-        {
-            isLoading: isUpdating,
-            isSuccess: updateSuccess,
-            isError: updateError,
-            error: updateErrorData
-        }
-    ] = useUpdateVolunteerMutation()
-
     const deleteFeedbackDisplay = useDeleteFeedbackDisplay("Volunteer", isDeleting, deleteSuccess, deleteError, deleteErrorData)
-
-    const updateFeedbackDisplay = useUpdateFeedbackDisplay("Volunteer", isUpdating, updateSuccess, updateError, updateErrorData)
 
     const handleDelete = () => {
         deleteVolunteer(id)
     }
 
-    const {
-        data: volunteer,
-        isLoading: fetchingVolunteer,
-        isSuccess: fetchingVolunteerSuccess,
-        isError: fetchingVolunteerFailed,
-        error: volunteerErrorData
-    } = useGetVolunteerByIdQuery(id, {
-        skip: passedVolunteer || isCreateMode
-    })
-
-    const {
-        data: roles,
-        isLoading: fetchingRoles,
-        isSuccess: rolesSuccess,
-        isError: rolesFailed,
-        error: rolesErrorData
-    } = useGetRolesQuery()
-
-    const {
-        data: fetchedAwards,
-        isLoading: fetchingAwards,
-        isSuccess: fetchedAwardsSuccess,
-        isError: fetchedAwardsFailed,
-        error: fetchedAwardsErrorData
-    } = useGetAwardsQuery()
-
-    const {
-        data: fetchedTraining,
-        isLoading: fetchingTraining,
-        isSuccess: fetchedTrainingSuccess,
-        isError: fetchedTrainingFailed,
-        error: fetchedTrainingErrorData
-    } = useGetTrainingQuery()
-
-    const {
-        data: fetchedDocuments,
-        isLoading: fetchingDocuments,
-        isSuccess: fetchedDocumentsSuccess,
-        isError: fetchedDocumentsFailed,
-        error: fetchedDocumentsErrorData
-    } = useGetDocumentsQuery()
+    const { awards, documents, roles, training, volunteer, isLoading } = useVolunteerData(id, (passedVolunteer || isCreateMode));
 
     useEffect(() => {
-        if (fetchingVolunteerSuccess && fetchedDocumentsSuccess) {
+        if (!isLoading && !isCreateMode) {
             Object.keys(volunteer).forEach(key => {
                 if (key === '_id') return
                 if (key === 'roles') {
@@ -216,7 +68,7 @@ export function VolunteerProfile(props) {
                     const awardNames = volunteer[key].map(award => award.name)
                     setValue('selectedAwards', awardNames)
                     // format dates
-                    const awards = volunteer[key].map(award => {
+                    const formattedAwards = volunteer[key].map(award => {
                         let formattedAchievedDate = null
                         let formattedGivenDate = null
                         if (award.achievedDate) {
@@ -233,13 +85,13 @@ export function VolunteerProfile(props) {
                             givenDate: formattedGivenDate
                         }
                     })
-                    return setValue('awards', awards)
+                    return setValue('awards', formattedAwards)
                 }
                 if (key === 'training') {
                     const trainingNames = volunteer[key].map(training => training.name)
                     setValue('selectedTraining', trainingNames)
                     // format dates
-                    const training = volunteer[key].map(training => {
+                    const formattedTraining = volunteer[key].map(training => {
                         if (training.completedOn) {
                             const completedOn = new Date(training.completedOn)
                             const formattedCompletedOn = completedOn.toISOString().split('T')[0]
@@ -251,10 +103,10 @@ export function VolunteerProfile(props) {
                             return training
                         }
                     })
-                    return setValue('training', training)
+                    return setValue('training', formattedTraining)
                 }
                 if (key === 'documents') {
-                    const documents = fetchedDocuments.map(document => {
+                    const formattedDocuments = documents.map(document => {
                         const matchingDocument = volunteer[key].find(volunteerDocument => volunteerDocument.documentId === document._id)
                         if (matchingDocument) {
                             return {
@@ -268,7 +120,7 @@ export function VolunteerProfile(props) {
                             }
                         }
                     })
-                    setValue('selectedDocuments', documents)
+                    setValue('selectedDocuments', formattedDocuments)
                 }
                 if (key === 'birthday') {
                     // format date - remove time
@@ -289,11 +141,11 @@ export function VolunteerProfile(props) {
                 setInitialState(getValues())
             }
         }
-    }, [fetchingVolunteerSuccess, volunteer, setValue, getValues, fetchedDocumentsSuccess, fetchedDocuments, initialState])
+    }, [volunteer, setValue, getValues, initialState, isLoading, documents, isCreateMode])
 
     useEffect(() => {
-        if (isCreateMode && fetchedDocumentsSuccess) {
-            setValue('selectedDocuments', fetchedDocuments.map(document => {
+        if (isCreateMode && !isLoading) {
+            setValue('selectedDocuments', documents.map(document => {
                 return {
                     name: document.name,
                     isProvided: false
@@ -301,16 +153,16 @@ export function VolunteerProfile(props) {
             }))
             trigger('selectedDocuments')
         }
-    }, [fetchedDocuments, fetchedDocumentsSuccess, isCreateMode, setValue, trigger])
+    }, [documents, isCreateMode, isLoading, setValue, trigger])
 
     useEffect(() => {
-        if (selectedAwards && fetchedAwardsSuccess && awardFields) {
+        if (selectedAwards && !isLoading && awardFields) {
             // go through the awards in the form if it does not appear in the list then add it
             selectedAwards.forEach(award => {
                 const awardExists = awardFields.some(field => field.name === award)
                 if (!awardExists) {
                     // find the award in the list of fetched awards
-                    const awardData = fetchedAwards.find(fetchedAward => fetchedAward.name === award)
+                    const awardData = awards.find(fetchedAward => fetchedAward.name === award)
                     appendAward({
                         awardId: awardData._id,
                         name: awardData.name,
@@ -321,16 +173,16 @@ export function VolunteerProfile(props) {
                 }
             })
         }
-    }, [appendAward, awardFields, fetchedAwards, fetchedAwardsSuccess, selectedAwards])
+    }, [appendAward, awardFields, awards, isLoading, selectedAwards])
 
     useEffect(() => {
-        if (selectedTraining && fetchedTrainingSuccess && trainingFields) {
+        if (selectedTraining && !isLoading && trainingFields) {
             // go through the awards in the form if it does not appear in the list then add it
             selectedTraining.forEach(training => {
                 const trainingExists = trainingFields.some(field => field.name === training)
                 if (!trainingExists) {
                     // find the award in the list of fetched awards
-                    const trainingData = fetchedTraining.find(fetchedTraining => fetchedTraining.name === training)
+                    const trainingData = training.find(fetchedTraining => fetchedTraining.name === training)
                     appendTraining({
                         trainingId: trainingData._id,
                         name: trainingData.name,
@@ -340,10 +192,10 @@ export function VolunteerProfile(props) {
                 }
             })
         }
-    }, [appendTraining, fetchedTraining, fetchedTrainingSuccess, selectedTraining, trainingFields])
+    }, [appendTraining, isLoading, selectedTraining, trainingFields])
 
     useEffect(() => {
-        if (selectedRoles && rolesSuccess && rolesFields) {
+        if (selectedRoles && !isLoading && rolesFields) {
             // go through the awards in the form if it does not appear in the list then add it
             selectedRoles.forEach(role => {
                 const roleExists = rolesFields.some(field => field.name === role)
@@ -357,7 +209,7 @@ export function VolunteerProfile(props) {
                 }
             })
         }
-    }, [appendRole, roles, rolesFields, rolesSuccess, selectedRoles])
+    }, [appendRole, isLoading, roles, rolesFields, selectedRoles])
 
     const onSubmit = async (data) => {
         console.log("starting submit")
@@ -368,7 +220,7 @@ export function VolunteerProfile(props) {
 
         // docmuents is a bit different, go through selected documents find that same one int he fetched docmunt, then add the id etc
         const filteredDocuments = data.selectedDocuments.map(document => {
-            const fetchedDocument = fetchedDocuments.find(fetchedDocument => fetchedDocument.name === document.name)
+            const fetchedDocument = documents.find(fetchedDocument => fetchedDocument.name === document.name)
             return {
                 documentId: fetchedDocument._id,
                 name: fetchedDocument.name,
@@ -461,7 +313,7 @@ export function VolunteerProfile(props) {
                                         isEditing={isEditing}
                                         isArchived={isArchived}
                                         isCreateMode={isCreateMode}
-                                        rolesSuccess={rolesSuccess}
+                                        rolesSuccess={!isLoading}
                                         roles={roles}
                                     />
                                 </Grid>
@@ -478,8 +330,8 @@ export function VolunteerProfile(props) {
 
                                 <Grid item xs={12}>
                                     <AwardsSection
-                                        fetchedAwardsSuccess={fetchedAwardsSuccess}
-                                        fetchedAwards={fetchedAwards}
+                                        fetchedAwardsSuccess={!isLoading}
+                                        fetchedAwards={awards}
                                         awardFields={awardFields}
                                         selectedAwards={selectedAwards}
                                         control={control}
@@ -491,8 +343,8 @@ export function VolunteerProfile(props) {
 
                                 <Grid item xs={12} sx={{ marginTop: 1 }}>
                                     <TrainingSection
-                                        fetchedTrainingSuccess={fetchedTrainingSuccess}
-                                        fetchedTraining={fetchedTraining}
+                                        fetchedTrainingSuccess={!isLoading}
+                                        fetchedTraining={training}
                                         trainingFields={trainingFields}
                                         selectedTraining={selectedTraining}
                                         control={control}
@@ -538,7 +390,6 @@ export function VolunteerProfile(props) {
                 </Card>
             </Box>
             {deleteFeedbackDisplay}
-            {updateFeedbackDisplay}
         </>
     )
 
