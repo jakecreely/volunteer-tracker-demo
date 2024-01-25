@@ -369,8 +369,15 @@ export function VolunteerProfile(props) {
         }
 
         console.log("Submitting", volunteerToSubmit)
-        setSearchParams({ editing: false })
-        updateVolunteer(volunteerToSubmit)
+        try {
+            const updatedVolunteer = await updateVolunteer(volunteerToSubmit)
+            reset(data) // if successful, reset the form with the new values
+            setInitialState(data) // 
+            setSearchParams({ editing: false })
+        } catch (e) {
+            console.log(e)
+        }
+
         // TODO: Add error checking
         // TODO: Filter out those not selected
         // TODO: Handle documents
