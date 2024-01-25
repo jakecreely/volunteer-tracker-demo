@@ -1,8 +1,11 @@
 import { useAddVolunteerMutation } from "../../../lib/apiSlice"
 import { VolunteerProfile } from "../routes/VolunteerProfile"
 import { useCreateFeedbackDisplay } from "../../../hooks/useCreateFeedbackDisplay"
+import { useNavigate } from "react-router-dom"
 
 export function CreateVolunteerPage() {
+    
+    const navigate = useNavigate()
 
     const [
         createVolunteer,
@@ -19,7 +22,8 @@ export function CreateVolunteerPage() {
     const onSubmit = async (volunteer) => {
         const createdVolunteer = await createVolunteer(volunteer)
         console.log(createdVolunteer)
-        // redirect to new profile
+        const createdVolunteerId = createdVolunteer.data._id
+        navigate(`/dashboard/volunteers/${createdVolunteerId}`)
     }
 
     return (
