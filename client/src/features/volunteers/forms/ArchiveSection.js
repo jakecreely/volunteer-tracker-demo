@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { ConfirmDialog } from './ConfirmDialog';
 import { FormInputSwitch } from './FormInputSwitch';
 
-export function ArchiveSection({ control, isEditing, isCreateMode, setValue }) {
+export function ArchiveSection({ control, setValue, canEdit }) {
     const [open, setOpen] = useState(false);
 
     const handleSwitchToggle = (value) => {
@@ -31,7 +31,7 @@ export function ArchiveSection({ control, isEditing, isCreateMode, setValue }) {
             <FormInputSwitch
                 name="isArchived"
                 control={control}
-                canEdit={isEditing || isCreateMode}
+                canEdit={canEdit}
                 label="Archived"
                 onToggle={handleSwitchToggle}
             />

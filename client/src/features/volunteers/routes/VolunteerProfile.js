@@ -1,7 +1,6 @@
 import { useParams, useSearchParams } from "react-router-dom";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Box, Button, Card, CardContent, Grid } from "@mui/material";
-import { useDeleteVolunteerMutation} from "../../../lib/apiSlice";
 import { PersonalInformationSection } from "../forms/PersonalInformationSection";
 import { AwardsSection } from "../forms/AwardsSection";
 import { RolesSection } from "../forms/RolesSection";
@@ -10,7 +9,6 @@ import { TrainingSection } from "../forms/TrainingSection";
 import { ArchivedBanner } from "../forms/ArchivedBanner";
 import { ArchiveSection } from "../forms/ArchiveSection";
 import { DeleteVolunteerSection } from "../forms/DeleteVolunteerSection";
-import { useDeleteFeedbackDisplay } from "../../../hooks/useDeleteFeedbackDisplay";
 import { useFormHandling } from "../hooks/useFormHandling";
 import { useVolunteerData } from "../hooks/useVolunteerData";
 
@@ -21,11 +19,18 @@ export function VolunteerProfile(props) {
     const [searchParams, setSearchParams] = useSearchParams();
     const [isEditing, setIsEditing] = useState(false)
     const [initialState, setInitialState] = useState(null)
+
     const { control, handleSubmit, setValue, reset, watch, getValues, trigger, formState: {
         isDirty,
-        isSubmitting,
-        isSubmitted
+        isSubmitting
     }, awardFields, appendAward, rolesFields, appendRole, trainingFields, appendTraining } = useFormHandling();
+
+    const { awards, documents, roles, training, volunteer, isLoading } = useVolunteerData(id, (passedVolunteer || isCreateMode));
+
+    const selectedAwards = watch('selectedAwards')
+    const selectedRoles = watch('selectedRoles')
+    const selectedTraining = watch('selectedTraining')
+    const isArchived = watch('isArchived')
 
     useEffect(() => {
         const editModeFromProps = props.isEditing;
@@ -33,118 +38,113 @@ export function VolunteerProfile(props) {
         setIsEditing(editModeFromProps || editModeFromUrl);
     }, [props.isEditing, searchParams])
 
-    const selectedAwards = watch('selectedAwards')
-    const selectedRoles = watch('selectedRoles')
-    const selectedTraining = watch('selectedTraining')
-    const isArchived = watch('isArchived')
-
-    const [
-        deleteVolunteer,
-        {
-            isLoading: isDeleting,
-            isSuccess: deleteSuccess,
-            isError: deleteError,
-            error: deleteErrorData
-        }
-    ] = useDeleteVolunteerMutation()
-
-    const deleteFeedbackDisplay = useDeleteFeedbackDisplay("Volunteer", isDeleting, deleteSuccess, deleteError, deleteErrorData)
-
-    const handleDelete = () => {
-        deleteVolunteer(id)
-    }
-
-    const { awards, documents, roles, training, volunteer, isLoading } = useVolunteerData(id, (passedVolunteer || isCreateMode));
-
-    useEffect(() => {
-        if (!isLoading && !isCreateMode) {
-            Object.keys(volunteer).forEach(key => {
-                if (key === '_id') return
-                if (key === 'roles') {
-                    const roleNames = volunteer[key].map(role => role.name)
-                    setValue('selectedRoles', roleNames)
-                }
-                if (key === 'awards') {
-                    const awardNames = volunteer[key].map(award => award.name)
-                    setValue('selectedAwards', awardNames)
-                    // format dates
-                    const formattedAwards = volunteer[key].map(award => {
-                        let formattedAchievedDate = null
-                        let formattedGivenDate = null
-                        if (award.achievedDate) {
-                            const achievedDate = new Date(award.achievedDate)
-                            formattedAchievedDate = achievedDate.toISOString().split('T')[0]
-                        }
-                        if (award.givenDate) {
-                            const givenDate = new Date(award.givenDate)
-                            formattedGivenDate = givenDate.toISOString().split('T')[0]
-                        }
-                        return {
-                            ...award,
-                            achievedDate: formattedAchievedDate,
-                            givenDate: formattedGivenDate
-                        }
-                    })
-                    return setValue('awards', formattedAwards)
-                }
-                if (key === 'training') {
-                    const trainingNames = volunteer[key].map(training => training.name)
-                    setValue('selectedTraining', trainingNames)
-                    // format dates
-                    const formattedTraining = volunteer[key].map(training => {
-                        if (training.completedOn) {
-                            const completedOn = new Date(training.completedOn)
-                            const formattedCompletedOn = completedOn.toISOString().split('T')[0]
-                            return {
-                                ...training,
-                                completedOn: formattedCompletedOn
-                            }
-                        } else {
-                            return training
-                        }
-                    })
-                    return setValue('training', formattedTraining)
-                }
-                if (key === 'documents') {
-                    const formattedDocuments = documents.map(document => {
-                        const matchingDocument = volunteer[key].find(volunteerDocument => volunteerDocument.documentId === document._id)
-                        if (matchingDocument) {
-                            return {
-                                name: document.name,
-                                isProvided: matchingDocument.isProvided
-                            }
-                        } else {
-                            return {
-                                name: document.name,
-                                isProvided: false
-                            }
-                        }
-                    })
-                    setValue('selectedDocuments', formattedDocuments)
-                }
-                if (key === 'birthday') {
-                    // format date - remove time
-                    const date = new Date(volunteer[key])
-                    const formattedDate = date.toISOString().split('T')[0]
-                    return setValue('birthday', formattedDate)
-                }
-                if (key === 'startDate') {
-                    // format date - remove time
-                    const date = new Date(volunteer[key])
-                    const formattedDate = date.toISOString().split('T')[0]
-                    return setValue('startDate', formattedDate)
-                }
-                setValue(key, volunteer[key])
-            })
-
-            if (!initialState) {
-                setInitialState(getValues())
+    const handlers = useMemo(() => ({
+        roles: (value) => {
+            const roleNames = value.map(role => role.name)
+            return { 
+                selectedRoles: roleNames,
+                roles: value
             }
+        },
+        awards: (value) => {
+            const awardNames = value.map(award => award.name)
+            // format dates
+            const formattedAwards = value.map(award => {
+                let formattedAchievedDate = null
+                let formattedGivenDate = null
+                if (award.achievedDate) {
+                    const achievedDate = new Date(award.achievedDate)
+                    formattedAchievedDate = achievedDate.toISOString().split('T')[0]
+                }
+                if (award.givenDate) {
+                    const givenDate = new Date(award.givenDate)
+                    formattedGivenDate = givenDate.toISOString().split('T')[0]
+                }
+                return {
+                    ...award,
+                    achievedDate: formattedAchievedDate,
+                    givenDate: formattedGivenDate
+                }
+            })
+            return {
+                selectedAwards: awardNames,
+                awards: formattedAwards
+            }
+        },
+        training: (value) => {
+            const trainingNames = value.map(training => training.name)
+            const formattedTraining = value.map(training => {
+                if (training.completedOn) {
+                    const completedOn = new Date(training.completedOn)
+                    const formattedCompletedOn = completedOn.toISOString().split('T')[0]
+                    return {
+                        ...training,
+                        completedOn: formattedCompletedOn
+                    }
+                } else {
+                    return training
+                }
+            })
+            return {
+                selectedTraining: trainingNames,
+                training: formattedTraining
+            }
+        },
+        documents: (value) => {
+            const formattedDocuments = documents.map(document => {
+                const matchingDocument = value.find(volunteerDocument => volunteerDocument.documentId === document._id)
+                if (matchingDocument) {
+                    return {
+                        name: document.name,
+                        isProvided: matchingDocument.isProvided
+                    }
+                } else {
+                    return {
+                        name: document.name,
+                        isProvided: false
+                    }
+                }
+            })
+            return {
+                selectedDocuments: formattedDocuments
+            }
+        },
+        birthday: (value) => {
+            const date = new Date(value)
+            const formattedDate = date.toISOString().split('T')[0]
+            return { birthday: formattedDate }
+        },
+        startDate: (value) => {
+            const date = new Date(value)
+            const formattedDate = date.toISOString().split('T')[0]
+            return { startDate: formattedDate }
+        },
+        default: (key, value) => {
+            return { [key]: value }
         }
-    }, [volunteer, setValue, getValues, initialState, isLoading, documents, isCreateMode])
+    }), [documents])
 
     useEffect(() => {
-        if (isCreateMode && !isLoading) {
+        if (!isLoading && !isCreateMode && volunteer) {
+            const initialValues = Object.keys(volunteer).reduce((values, key) => {
+                if (key === '_id') return values
+                if (handlers[key]) {
+                    return { ...values, ...handlers[key](volunteer[key]) }
+                } else {
+                    return { ...values, [key]: volunteer[key] }
+                }
+            }, {})
+    
+            if (!initialState) {
+                setInitialState(initialValues)
+            }
+    
+            reset(initialValues)
+        }
+    }, [handlers, initialState, isCreateMode, isLoading, reset, volunteer])
+
+    useEffect(() => {
+        if (isCreateMode && documents) {
             setValue('selectedDocuments', documents.map(document => {
                 return {
                     name: document.name,
@@ -153,72 +153,56 @@ export function VolunteerProfile(props) {
             }))
             trigger('selectedDocuments')
         }
-    }, [documents, isCreateMode, isLoading, setValue, trigger])
+    }, [documents, isCreateMode, setValue, trigger])
 
-    useEffect(() => {
-        if (selectedAwards && !isLoading && awardFields) {
-            // go through the awards in the form if it does not appear in the list then add it
-            selectedAwards.forEach(award => {
-                const awardExists = awardFields.some(field => field.name === award)
-                if (!awardExists) {
-                    // find the award in the list of fetched awards
-                    const awardData = awards.find(fetchedAward => fetchedAward.name === award)
-                    appendAward({
-                        awardId: awardData._id,
-                        name: awardData.name,
-                        achievedDate: null,
-                        givenDate: null,
-                        isGiven: false
-                    })
-                }
-            })
+    useAppendItems({
+        selectedItems: selectedAwards,
+        items: awards,
+        itemFields: awardFields,
+        appendItem: appendAward,
+        mapItem: (award) => {
+            return {
+                awardId: award._id,
+                name: award.name,
+                achievedDate: null,
+                givenDate: null,
+                isGiven: false
+            }
         }
-    }, [appendAward, awardFields, awards, isLoading, selectedAwards])
+    })
 
-    useEffect(() => {
-        if (selectedTraining && !isLoading && trainingFields) {
-            // go through the awards in the form if it does not appear in the list then add it
-            selectedTraining.forEach(training => {
-                const trainingExists = trainingFields.some(field => field.name === training)
-                if (!trainingExists) {
-                    // find the award in the list of fetched awards
-                    const trainingData = training.find(fetchedTraining => fetchedTraining.name === training)
-                    appendTraining({
-                        trainingId: trainingData._id,
-                        name: trainingData.name,
-                        completedOn: null,
-                        needsRetraining: false
-                    })
-                }
-            })
+    useAppendItems({
+        selectedItems: selectedTraining,
+        items: training,
+        itemFields: trainingFields,
+        appendItem: appendTraining,
+        mapItem: (training) => {
+            return {
+                trainingId: training._id,
+                name: training.name,
+                completedOn: null,
+                needsRetraining: false
+            }
         }
-    }, [appendTraining, isLoading, selectedTraining, trainingFields])
+    })
 
-    useEffect(() => {
-        if (selectedRoles && !isLoading && rolesFields) {
-            // go through the awards in the form if it does not appear in the list then add it
-            selectedRoles.forEach(role => {
-                const roleExists = rolesFields.some(field => field.name === role)
-                if (!roleExists) {
-                    // find the award in the list of fetched awards
-                    const roleData = roles.find(fetchedRole => fetchedRole.name === role)
-                    appendRole({
-                        roleId: roleData._id,
-                        name: roleData.name
-                    })
-                }
-            })
+    useAppendItems({
+        selectedItems: selectedRoles,
+        items: roles,
+        itemFields: rolesFields,
+        appendItem: appendRole,
+        mapItem: (role) => {
+            return {
+                roleId: role._id,
+                name: role.name
+            }
         }
-    }, [appendRole, isLoading, roles, rolesFields, selectedRoles])
+    })
 
     const onSubmit = async (data) => {
-        console.log("starting submit")
-
         const filteredAwards = data.awards.filter(award => selectedAwards.includes(award.name))
         const filteredTraining = data.training.filter(training => selectedTraining.includes(training.name))
         const filteredRoles = data.roles.filter(role => selectedRoles.includes(role.name))
-
-        // docmuents is a bit different, go through selected documents find that same one int he fetched docmunt, then add the id etc
         const filteredDocuments = data.selectedDocuments.map(document => {
             const fetchedDocument = documents.find(fetchedDocument => fetchedDocument.name === document.name)
             return {
@@ -243,7 +227,6 @@ export function VolunteerProfile(props) {
 
         if (props.onSubmit) {
             try {
-                console.log('calling props.onSubmit')
                 props.onSubmit(volunteerToSubmit)
                 reset(data) // if successful, reset the form with the new values
                 setInitialState(data) // 
@@ -253,43 +236,36 @@ export function VolunteerProfile(props) {
         }
     }
 
-    // const onSubmit = async (data) => {
-
-    //     console.log("Submitting", volunteerToSubmit)
-    //     try {
-    //         const updatedVolunteer = await updateVolunteer(volunteerToSubmit)
-    //         reset(data) // if successful, reset the form with the new values
-    //         setInitialState(data) // 
-    //         setSearchParams({ editing: false })
-    //     } catch (e) {
-    //         console.log(e)
-    //     }
-
-    //     // TODO: Add error checking
-    //     // TODO: Filter out those not selected
-    //     // TODO: Handle documents
-    // }
-
-    const handleCancel = () => {
-        console.log("Cancelling", initialState)
-        reset(initialState)
-        setSearchParams({ editing: false })
-    }
-
     const onError = (errors, e) => {
         console.log(errors)
         if (props.onError) {
             props.onError(errors, e)
-            console.log('calling props.onError')
         }
     }
+
+    const handleCancel = () => {
+        console.log("cancel", initialState)
+        reset(initialState)
+        setSearchParams({ editing: false })
+    }
+
+    const handleDelete = () => {
+        if (props.onDelete) {
+            props.onDelete(id)
+        }
+    }
+
+    const handleEdit = () => {
+        setSearchParams({ editing: true })
+    }
+
+    const canEdit = (isEditing || isCreateMode) && !isArchived
 
     return (
         <>
             <Box maxWidth="md" sx={{ m: 2, p: 3, margin: "auto" }}>
                 <Card>
                     <CardContent>
-                        {/* TODO: Check these props exist */}
                         <form onSubmit={handleSubmit(onSubmit, onError)}> {/* onSubmit={passedVolunteer ? (e) => handleExternalSubmit(e) : (e) => handleSubmit(e)} */}
                             <Grid container spacing={2}>
 
@@ -301,19 +277,14 @@ export function VolunteerProfile(props) {
                                 <Grid item xs={12}>
                                     <PersonalInformationSection
                                         control={control}
-                                        isEditing={isEditing}
-                                        isArchived={isArchived}
-                                        isCreateMode={isCreateMode}
+                                        canEdit={canEdit}
                                     />
                                 </Grid>
 
                                 <Grid item xs={12}>
                                     <RolesSection
                                         control={control}
-                                        isEditing={isEditing}
-                                        isArchived={isArchived}
-                                        isCreateMode={isCreateMode}
-                                        rolesSuccess={!isLoading}
+                                        canEdit={canEdit}
                                         roles={roles}
                                     />
                                 </Grid>
@@ -322,51 +293,45 @@ export function VolunteerProfile(props) {
                                     <DocumentsSection
                                         selectedDocuments={getValues('selectedDocuments')}
                                         control={control}
-                                        isEditing={isEditing}
-                                        isArchived={isArchived}
-                                        isCreateMode={isCreateMode}
+                                        canEdit={canEdit}
                                     />
                                 </Grid>
 
                                 <Grid item xs={12}>
                                     <AwardsSection
-                                        fetchedAwardsSuccess={!isLoading}
                                         fetchedAwards={awards}
                                         awardFields={awardFields}
                                         selectedAwards={selectedAwards}
                                         control={control}
-                                        isEditing={isEditing}
-                                        isArchived={isArchived}
-                                        isCreateMode={isCreateMode}
+                                        canEdit={canEdit}
                                     />
                                 </Grid>
 
                                 <Grid item xs={12} sx={{ marginTop: 1 }}>
                                     <TrainingSection
-                                        fetchedTrainingSuccess={!isLoading}
                                         fetchedTraining={training}
                                         trainingFields={trainingFields}
                                         selectedTraining={selectedTraining}
                                         control={control}
-                                        isEditing={isEditing}
-                                        isArchived={isArchived}
-                                        isCreateMode={isCreateMode}
+                                        canEdit={canEdit}
                                     />
                                 </Grid>
 
                                 <Grid item>
                                     <ArchiveSection
                                         control={control}
-                                        isEditing={isEditing}
-                                        isCreateMode={isCreateMode}
                                         setValue={setValue}
+                                        canEdit={isEditing || isCreateMode}
                                     />
                                 </Grid>
 
                                 <Grid item>
-                                    {(isEditing || isCreateMode) && <Button variant="outlined" type='submit' disabled={!isDirty || isSubmitting}>
-                                        { isCreateMode ? 'Create' : 'Save' }
-                                    </Button>}
+                                    <SubmitButton
+                                        isEditing={isEditing}
+                                        isCreateMode={isCreateMode}
+                                        isDirty={isDirty}
+                                        isSubmitting={isSubmitting}
+                                    />
                                     <DeleteVolunteerSection
                                         isEditing={isEditing}
                                         isArchived={isArchived}
@@ -377,20 +342,91 @@ export function VolunteerProfile(props) {
                         </form>
                         <Grid container sx={{ marginTop: 1 }}>
                             <Grid item>
-                                {(isEditing || isCreateMode) && <Button variant="outlined" type='button' onClick={handleCancel} disabled={!isDirty}>Discard Changes</Button>}
+                                <CancelButton
+                                    isEditing={isEditing}
+                                    isCreateMode={isCreateMode}
+                                    isDirty={isDirty}
+                                    isSubmitting={isSubmitting}
+                                    handleCancel={handleCancel}
+                                />
                             </Grid>
                             <Grid item>
-                                {(!isEditing && !isCreateMode) && <Button variant="outlined" type='button' disabled={(isDirty && !isSubmitted) || isSubmitting} onClick={() => setSearchParams({ editing: true })}>{'Edit'}</Button>}
-                            </Grid>
-                            <Grid item>
-                                {(isEditing && !isCreateMode) && !isDirty && <Button variant="outlined" type='button' disabled={isSubmitting} onClick={() => setSearchParams({ editing: false })}>{'Cancel'}</Button>}
+                                <EditButton
+                                    isEditing={isEditing}
+                                    isCreateMode={isCreateMode}
+                                    isDirty={isDirty}
+                                    isSubmitting={isSubmitting}
+                                    handleEdit={handleEdit}
+                                />
                             </Grid>
                         </Grid>
                     </CardContent>
                 </Card>
             </Box>
-            {deleteFeedbackDisplay}
         </>
     )
+}
 
+function SubmitButton({ isEditing, isCreateMode, isDirty, isSubmitting }) {
+    if (isEditing || isCreateMode) {
+        return (
+            <Button
+                type='submit'
+                variant="outlined"
+                disabled={!isDirty || isSubmitting}
+            >
+                {isCreateMode ? 'Create' : 'Save'}
+            </Button>
+        )
+    } else {
+        return null
+    }
+}
+
+function CancelButton({ isEditing, isCreateMode, isDirty, isSubmitting, handleCancel }) {
+    if (isEditing || (isCreateMode && isDirty)) {
+        return (
+            <Button
+                type='button'
+                variant="outlined"
+                disabled={isSubmitting}
+                onClick={handleCancel}
+            >
+                {isDirty ? 'Discard Changes' : 'Cancel'}
+            </Button>
+        )
+    } else {
+        return null
+    }
+}
+
+function EditButton({ isEditing, isCreateMode, isDirty, isSubmitting, handleEdit }) {
+    if (!isEditing && !isCreateMode) {
+        return (
+            <Button
+                type='button'
+                variant="outlined"
+                disabled={(isDirty && !isSubmitting) || isSubmitting}
+                onClick={handleEdit}
+            >
+                Edit
+            </Button>
+        )
+    } else {
+        return null
+    }
+}
+
+function useAppendItems({ selectedItems, items, itemFields, appendItem, mapItem }) {
+    useEffect(() => {
+        if (selectedItems && itemFields && items) {
+            selectedItems.forEach(itemName => {
+                const itemExists = itemFields.some(field => field.name === itemName)
+                if (!itemExists) {
+                    const itemData = items.find(fetchedItem => fetchedItem.name === itemName)
+                    appendItem(mapItem(itemData))
+                }
+            })
+        }
+    }, [appendItem, itemFields, items, selectedItems, mapItem])
 }

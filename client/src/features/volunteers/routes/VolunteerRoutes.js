@@ -2,7 +2,6 @@ import { Route, Routes } from "react-router-dom";
 import { Volunteers } from "./Volunteers";
 import { Volunteer } from "./Volunteer";
 import { CreateVolunteer } from "../components/CreateVolunteer";
-import { VolunteerProfile } from "./VolunteerProfile";
 import { UpdateVolunteerPage } from "../forms/UpdateVolunteerPage";
 import { CreateVolunteerPage } from "../forms/CreateVolunteerPage";
 

@@ -1,7 +1,7 @@
 import { Card, CardContent, Grid, Typography } from "@mui/material"
 import { FormInputText } from "./FormInputText"
 
-export function AwardCard(props) {
+export function AwardCard({ award, index, control, canEdit }) {
     return (
         <Card variant="outlined">
             <CardContent>
@@ -10,28 +10,28 @@ export function AwardCard(props) {
                         <Grid container spacing={1}>
                             <Grid item>
                                 <Typography gutterBottom variant="h6" component="div">
-                                    {props.award.name}
+                                    {award.name}
                                 </Typography>
                             </Grid>
                         </Grid>
                     </Grid>
                     <Grid item xs={12}>
                         <FormInputText
-                            name={`awards.${props.index}.achievedDate`}
-                            control={props.control}
+                            name={`awards.${index}.achievedDate`}
+                            control={control}
                             label="Achieved Date"
                             disabled={false}
-                            readOnly={(!props.isEditing && !props.isCreateMode) || props.isArchived}
+                            readOnly={!canEdit}
                             type="date"
                         />
                     </Grid>
                     <Grid item>
                         <FormInputText
-                            name={`awards.${props.index}.givenDate`}
-                            control={props.control}
+                            name={`awards.${index}.givenDate`}
+                            control={control}
                             label="Given Date"
                             disabled={false}
-                            readOnly={(!props.isEditing && !props.isCreateMode) || props.isArchived}
+                            readOnly={!canEdit}
                             type="date"
                         />
                     </Grid>

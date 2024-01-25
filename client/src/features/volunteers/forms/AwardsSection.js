@@ -2,10 +2,14 @@ import { Grid, MenuItem } from "@mui/material"
 import { AwardCard } from "./AwardCard"
 import { FormInputSelect } from "./FormInputSelect"
 
-export function AwardsSection({ fetchedAwardsSuccess, fetchedAwards, register, ...props }) {
-    const awardCards = props.awardFields.map((field, index) => {
+export function AwardsSection({ awardFields, selectedAwards, fetchedAwards, control, canEdit }) {
+    if (!awardFields) return null
+    if (!selectedAwards) return null
+    if (!fetchedAwards) return null
+
+    const awardCards = awardFields.map((field, index) => {
         // filter out those that are not in the selected awards
-        if (!props.selectedAwards.includes(field.name)) return null
+        if (!selectedAwards.includes(field.name)) return null
 
         return (
             <Grid item xs={12} sm={6} md={4} lg={4} key={field.awardId}>
@@ -13,10 +17,8 @@ export function AwardsSection({ fetchedAwardsSuccess, fetchedAwards, register, .
                     key={field.awardId}
                     award={field}
                     index={index}
-                    control={props.control}
-                    isEditing={props.isEditing}
-                    isArchived={props.isArchived}
-                    isCreateMode={props.isCreateMode}
+                    control={control}
+                    canEdit={canEdit}
                 />
             </Grid>
         )
@@ -27,12 +29,12 @@ export function AwardsSection({ fetchedAwardsSuccess, fetchedAwards, register, .
             <FormInputSelect
                 id="selectedAwards"
                 name="selectedAwards"
-                control={props.control}
+                control={control}
                 label="Awards"
-                readOnly={(!props.isEditing && !props.isCreateMode) || props.isArchived}
+                readOnly={!canEdit}
             >
                 {
-                    fetchedAwardsSuccess && fetchedAwards && fetchedAwards.map(award => {
+                    fetchedAwards.map(award => {
                         return <MenuItem key={award.name} value={award.name}>{award.name}</MenuItem>
                     })
                 }

@@ -1,7 +1,7 @@
 import { Grid, InputAdornment } from "@mui/material";
 import { FormInputText } from "./FormInputText";
 
-export function PersonalInformationSection({ control, isEditing, isArchived, isCreateMode }) {
+export function PersonalInformationSection({ control, canEdit }) {
     return (
         <Grid container spacing={2}>
             <Grid item md={6} sm={12}>
@@ -9,7 +9,7 @@ export function PersonalInformationSection({ control, isEditing, isArchived, isC
                     name="name"
                     control={control}
                     label="Name"
-                    readOnly={(!isEditing && !isCreateMode) || isArchived}
+                    readOnly={!canEdit}
                     type="text"
                 />
             </Grid>
@@ -19,7 +19,7 @@ export function PersonalInformationSection({ control, isEditing, isArchived, isC
                     name="birthday"
                     control={control}
                     label="Birthday"
-                    readOnly={(!isEditing && !isCreateMode) || isArchived}
+                    readOnly={!canEdit}
                     type="date"
                 />
             </Grid>
@@ -30,7 +30,7 @@ export function PersonalInformationSection({ control, isEditing, isArchived, isC
                     control={control}
                     label="Start Date"
                     disabled={false}
-                    readOnly={(!isEditing && !isCreateMode) || isArchived}
+                    readOnly={!canEdit}
                     type="date"
                 />
             </Grid>
@@ -41,7 +41,7 @@ export function PersonalInformationSection({ control, isEditing, isArchived, isC
                     control={control}
                     label="Break Duration"
                     disabled={false}
-                    readOnly={(!isEditing && !isCreateMode) || isArchived}
+                    readOnly={!canEdit}
                     type="number"
                     InputProps={{
                         endAdornment: <InputAdornment position="end">Days</InputAdornment>
