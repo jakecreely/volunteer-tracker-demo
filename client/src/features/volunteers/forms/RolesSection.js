@@ -1,7 +1,7 @@
 import { MenuItem } from "@mui/material"
 import { FormInputSelect } from "./FormInputSelect"
 
-export function RolesSection({ control, rolesSuccess, roles, isEditing, isArchived }) {
+export function RolesSection({ control, rolesSuccess, roles, isEditing, isArchived, isCreateMode }) {
     return (
         <FormInputSelect
             id="selectedRoles"
@@ -9,7 +9,7 @@ export function RolesSection({ control, rolesSuccess, roles, isEditing, isArchiv
             control={control}
             label="Roles"
             disabled={false}
-            readOnly={!isEditing || isArchived}
+            readOnly={(!isEditing && !isCreateMode)|| isArchived}
         >
             {
                 rolesSuccess && roles && roles.map(role => {

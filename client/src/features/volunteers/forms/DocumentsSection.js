@@ -1,7 +1,7 @@
 import { Grid } from '@mui/material';
 import { FormInputCheckbox } from './FormInputCheckbox';
 
-export function DocumentsSection({ control, selectedDocuments, isEditing, isArchived }) {
+export function DocumentsSection({ control, selectedDocuments, isEditing, isArchived, isCreateMode }) {
     if (!selectedDocuments) {
         return null
     }
@@ -13,7 +13,7 @@ export function DocumentsSection({ control, selectedDocuments, isEditing, isArch
                 name={`selectedDocuments.${index}.isProvided`}
                 control={control}
                 label={document.name}
-                canEdit={isEditing && !isArchived}
+                canEdit={(isEditing || isCreateMode) && !isArchived}
             />
         </Grid>
     ))

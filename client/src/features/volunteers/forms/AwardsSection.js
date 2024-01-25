@@ -16,6 +16,7 @@ export function AwardsSection({ fetchedAwardsSuccess, fetchedAwards, register, .
                     control={props.control}
                     isEditing={props.isEditing}
                     isArchived={props.isArchived}
+                    isCreateMode={props.isCreateMode}
                 />
             </Grid>
         )
@@ -28,7 +29,7 @@ export function AwardsSection({ fetchedAwardsSuccess, fetchedAwards, register, .
                 name="selectedAwards"
                 control={props.control}
                 label="Awards"
-                readOnly={!props.isEditing || props.isArchived}
+                readOnly={(!props.isEditing && !props.isCreateMode) || props.isArchived}
             >
                 {
                     fetchedAwardsSuccess && fetchedAwards && fetchedAwards.map(award => {

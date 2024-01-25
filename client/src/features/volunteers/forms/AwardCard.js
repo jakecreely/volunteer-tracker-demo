@@ -6,7 +6,7 @@ export function AwardCard(props) {
         <Card variant="outlined">
             <CardContent>
                 <Grid container direction="column" alignItems="center" spacing={1}>
-                    <Grid item>
+                    <Grid item xs={12}>
                         <Grid container spacing={1}>
                             <Grid item>
                                 <Typography gutterBottom variant="h6" component="div">
@@ -15,13 +15,13 @@ export function AwardCard(props) {
                             </Grid>
                         </Grid>
                     </Grid>
-                    <Grid item>
+                    <Grid item xs={12}>
                         <FormInputText
                             name={`awards.${props.index}.achievedDate`}
                             control={props.control}
                             label="Achieved Date"
                             disabled={false}
-                            readOnly={!props.isEditing || props.isArchived}
+                            readOnly={(!props.isEditing && !props.isCreateMode) || props.isArchived}
                             type="date"
                         />
                     </Grid>
@@ -31,7 +31,7 @@ export function AwardCard(props) {
                             control={props.control}
                             label="Given Date"
                             disabled={false}
-                            readOnly={!props.isEditing || props.isArchived}
+                            readOnly={(!props.isEditing && !props.isCreateMode) || props.isArchived}
                             type="date"
                         />
                     </Grid>

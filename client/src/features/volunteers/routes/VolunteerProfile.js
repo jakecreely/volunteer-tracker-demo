@@ -11,7 +11,6 @@ import { TrainingSection } from "../forms/TrainingSection";
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { ArchivedBanner } from "../forms/ArchivedBanner";
-import { FormInputSwitch } from "../forms/FormInputSwitch";
 import { ArchiveSection } from "../forms/ArchiveSection";
 import { DeleteVolunteerSection } from "../forms/DeleteVolunteerSection";
 import { useDeleteFeedbackDisplay } from "../../../hooks/useDeleteFeedbackDisplay";
@@ -60,6 +59,7 @@ const schema = z.object({
     birthday: z.string().min(1, 'Birthday is required'),
     startDate: z.string().min(1, 'Start date is required'),
     breakDuration: z.union([z.string(), z.number()]).refine(value => {
+        if (value === '') return false;
         const numberValue = typeof value === 'string' ? Number(value) : value;
         return !isNaN(numberValue) && numberValue >= 0;
     }, {
@@ -78,12 +78,12 @@ const schema = z.object({
 
 export function VolunteerProfile(props) {
     // Can either be passed a volunteer or an id
-    const { passedVolunteer } = props;
+    const { passedVolunteer, isCreateMode } = props;
     const { id } = useParams()
     const [searchParams, setSearchParams] = useSearchParams();
     const [isEditing, setIsEditing] = useState(false)
     const [initialState, setInitialState] = useState(null)
-    const { control, handleSubmit, setValue, reset, watch, getValues, formState: {
+    const { control, handleSubmit, setValue, reset, watch, getValues, trigger, formState: {
         isDirty,
         isSubmitting,
         isSubmitted,
@@ -91,10 +91,19 @@ export function VolunteerProfile(props) {
         errors
     } } = useForm({
         defaultValues: {
+            name: '', // Set the initial value to an empty string
+            birthday: '', // Set the initial value to an empty string
+            startDate: '', // Set the initial value to an empty string
+            breakDuration: '', // Set the initial value to an empty string
             selectedAwards: [], // Set the initial value to an empty string
+            awards: [], // Set the initial value to an empty string
             selectedTraining: [], // Set the initial value to an empty string
+            training: [], // Set the initial value to an empty string
             selectedDocuments: [], // Set the initial value to an empty string
+            documents: [], // Set the initial value to an empty string
             selectedRoles: [], // Set the initial value to an empty string
+            roles: [], // Set the initial value to an empty string
+            isArchived: false // Set the initial value to an empty string
         },
         resolver: zodResolver(schema)
     })
@@ -160,7 +169,7 @@ export function VolunteerProfile(props) {
         isError: fetchingVolunteerFailed,
         error: volunteerErrorData
     } = useGetVolunteerByIdQuery(id, {
-        skip: passedVolunteer
+        skip: passedVolunteer || isCreateMode
     })
 
     const {
@@ -283,6 +292,18 @@ export function VolunteerProfile(props) {
     }, [fetchingVolunteerSuccess, volunteer, setValue, getValues, fetchedDocumentsSuccess, fetchedDocuments, initialState])
 
     useEffect(() => {
+        if (isCreateMode && fetchedDocumentsSuccess) {
+            setValue('selectedDocuments', fetchedDocuments.map(document => {
+                return {
+                    name: document.name,
+                    isProvided: false
+                }
+            }))
+            trigger('selectedDocuments')
+        }
+    }, [fetchedDocuments, fetchedDocumentsSuccess, isCreateMode, setValue, trigger])
+
+    useEffect(() => {
         if (selectedAwards && fetchedAwardsSuccess && awardFields) {
             // go through the awards in the form if it does not appear in the list then add it
             selectedAwards.forEach(award => {
@@ -368,20 +389,34 @@ export function VolunteerProfile(props) {
             isArchived: data.isArchived
         }
 
-        console.log("Submitting", volunteerToSubmit)
-        try {
-            const updatedVolunteer = await updateVolunteer(volunteerToSubmit)
-            reset(data) // if successful, reset the form with the new values
-            setInitialState(data) // 
-            setSearchParams({ editing: false })
-        } catch (e) {
-            console.log(e)
+        if (props.onSubmit) {
+            try {
+                console.log('calling props.onSubmit')
+                props.onSubmit(volunteerToSubmit)
+                reset(data) // if successful, reset the form with the new values
+                setInitialState(data) // 
+            } catch (e) {
+                console.log(e)
+            }
         }
-
-        // TODO: Add error checking
-        // TODO: Filter out those not selected
-        // TODO: Handle documents
     }
+
+    // const onSubmit = async (data) => {
+
+    //     console.log("Submitting", volunteerToSubmit)
+    //     try {
+    //         const updatedVolunteer = await updateVolunteer(volunteerToSubmit)
+    //         reset(data) // if successful, reset the form with the new values
+    //         setInitialState(data) // 
+    //         setSearchParams({ editing: false })
+    //     } catch (e) {
+    //         console.log(e)
+    //     }
+
+    //     // TODO: Add error checking
+    //     // TODO: Filter out those not selected
+    //     // TODO: Handle documents
+    // }
 
     const handleCancel = () => {
         console.log("Cancelling", initialState)
@@ -389,13 +424,20 @@ export function VolunteerProfile(props) {
         setSearchParams({ editing: false })
     }
 
-    const onError = (errors, e) => console.log(errors, e)
+    const onError = (errors, e) => {
+        console.log(errors)
+        if (props.onError) {
+            props.onError(errors, e)
+            console.log('calling props.onError')
+        }
+    }
 
     return (
         <>
             <Box maxWidth="md" sx={{ m: 2, p: 3, margin: "auto" }}>
                 <Card>
                     <CardContent>
+                        {/* TODO: Check these props exist */}
                         <form onSubmit={handleSubmit(onSubmit, onError)}> {/* onSubmit={passedVolunteer ? (e) => handleExternalSubmit(e) : (e) => handleSubmit(e)} */}
                             <Grid container spacing={2}>
 
@@ -409,6 +451,7 @@ export function VolunteerProfile(props) {
                                         control={control}
                                         isEditing={isEditing}
                                         isArchived={isArchived}
+                                        isCreateMode={isCreateMode}
                                     />
                                 </Grid>
 
@@ -417,6 +460,7 @@ export function VolunteerProfile(props) {
                                         control={control}
                                         isEditing={isEditing}
                                         isArchived={isArchived}
+                                        isCreateMode={isCreateMode}
                                         rolesSuccess={rolesSuccess}
                                         roles={roles}
                                     />
@@ -428,6 +472,7 @@ export function VolunteerProfile(props) {
                                         control={control}
                                         isEditing={isEditing}
                                         isArchived={isArchived}
+                                        isCreateMode={isCreateMode}
                                     />
                                 </Grid>
 
@@ -440,6 +485,7 @@ export function VolunteerProfile(props) {
                                         control={control}
                                         isEditing={isEditing}
                                         isArchived={isArchived}
+                                        isCreateMode={isCreateMode}
                                     />
                                 </Grid>
 
@@ -452,6 +498,7 @@ export function VolunteerProfile(props) {
                                         control={control}
                                         isEditing={isEditing}
                                         isArchived={isArchived}
+                                        isCreateMode={isCreateMode}
                                     />
                                 </Grid>
 
@@ -459,12 +506,15 @@ export function VolunteerProfile(props) {
                                     <ArchiveSection
                                         control={control}
                                         isEditing={isEditing}
+                                        isCreateMode={isCreateMode}
                                         setValue={setValue}
                                     />
                                 </Grid>
 
                                 <Grid item>
-                                    {isEditing && <Button variant="outlined" type='submit' disabled={!isDirty || isSubmitting}>Submit</Button>}
+                                    {(isEditing || isCreateMode) && <Button variant="outlined" type='submit' disabled={!isDirty || isSubmitting}>
+                                        { isCreateMode ? 'Create' : 'Save' }
+                                    </Button>}
                                     <DeleteVolunteerSection
                                         isEditing={isEditing}
                                         isArchived={isArchived}
@@ -475,13 +525,13 @@ export function VolunteerProfile(props) {
                         </form>
                         <Grid container sx={{ marginTop: 1 }}>
                             <Grid item>
-                                {isEditing && <Button variant="outlined" type='button' onClick={handleCancel} disabled={!isDirty}>Discard Changes</Button>}
+                                {(isEditing || isCreateMode) && <Button variant="outlined" type='button' onClick={handleCancel} disabled={!isDirty}>Discard Changes</Button>}
                             </Grid>
                             <Grid item>
-                                {!isEditing && <Button variant="outlined" type='button' disabled={(isDirty && !isSubmitted) || isSubmitting} onClick={() => setSearchParams({ editing: true })}>{'Edit'}</Button>}
+                                {(!isEditing && !isCreateMode) && <Button variant="outlined" type='button' disabled={(isDirty && !isSubmitted) || isSubmitting} onClick={() => setSearchParams({ editing: true })}>{'Edit'}</Button>}
                             </Grid>
                             <Grid item>
-                                {isEditing && !isDirty && <Button variant="outlined" type='button' disabled={isSubmitting} onClick={() => setSearchParams({ editing: false })}>{'Cancel'}</Button>}
+                                {(isEditing && !isCreateMode) && !isDirty && <Button variant="outlined" type='button' disabled={isSubmitting} onClick={() => setSearchParams({ editing: false })}>{'Cancel'}</Button>}
                             </Grid>
                         </Grid>
                     </CardContent>

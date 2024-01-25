@@ -3,6 +3,8 @@ import { Volunteers } from "./Volunteers";
 import { Volunteer } from "./Volunteer";
 import { CreateVolunteer } from "../components/CreateVolunteer";
 import { VolunteerProfile } from "./VolunteerProfile";
+import { UpdateVolunteerPage } from "../forms/UpdateVolunteerPage";
+import { CreateVolunteerPage } from "../forms/CreateVolunteerPage";
 
 export function VolunteerRoutes() {
     return (
@@ -10,7 +12,8 @@ export function VolunteerRoutes() {
             <Route path="/" element={<Volunteers />} />
             <Route path="/:id" element={<Volunteer />} />
             <Route path="/create" element={<CreateVolunteer />} />
-            <Route path="/new/:id" element={<VolunteerProfile />} />
+            <Route path="/create-new" element={<CreateVolunteerPage />} />
+            <Route path="/new/:id" element={<UpdateVolunteerPage />} />
         </Routes>
     )
 }

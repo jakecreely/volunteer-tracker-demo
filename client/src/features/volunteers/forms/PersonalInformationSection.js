@@ -1,7 +1,7 @@
 import { Grid, InputAdornment } from "@mui/material";
 import { FormInputText } from "./FormInputText";
 
-export function PersonalInformationSection({ control, isEditing, isArchived }) {
+export function PersonalInformationSection({ control, isEditing, isArchived, isCreateMode }) {
     return (
         <Grid container spacing={2}>
             <Grid item md={6} sm={12}>
@@ -9,8 +9,7 @@ export function PersonalInformationSection({ control, isEditing, isArchived }) {
                     name="name"
                     control={control}
                     label="Name"
-                    disabled={false}
-                    readOnly={!isEditing || isArchived}
+                    readOnly={(!isEditing && !isCreateMode) || isArchived}
                     type="text"
                 />
             </Grid>
@@ -20,8 +19,7 @@ export function PersonalInformationSection({ control, isEditing, isArchived }) {
                     name="birthday"
                     control={control}
                     label="Birthday"
-                    disabled={false}
-                    readOnly={!isEditing || isArchived}
+                    readOnly={(!isEditing && !isCreateMode) || isArchived}
                     type="date"
                 />
             </Grid>
@@ -32,7 +30,7 @@ export function PersonalInformationSection({ control, isEditing, isArchived }) {
                     control={control}
                     label="Start Date"
                     disabled={false}
-                    readOnly={!isEditing || isArchived}
+                    readOnly={(!isEditing && !isCreateMode) || isArchived}
                     type="date"
                 />
             </Grid>
@@ -43,7 +41,7 @@ export function PersonalInformationSection({ control, isEditing, isArchived }) {
                     control={control}
                     label="Break Duration"
                     disabled={false}
-                    readOnly={!isEditing || isArchived}
+                    readOnly={(!isEditing && !isCreateMode) || isArchived}
                     type="number"
                     InputProps={{
                         endAdornment: <InputAdornment position="end">Days</InputAdornment>

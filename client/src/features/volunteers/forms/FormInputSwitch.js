@@ -1,6 +1,6 @@
 import { Controller } from "react-hook-form";
 import { FormControlLabel, Switch } from "@mui/material";
-export const FormInputSwitch = ({ name, control, label, isEditing, onToggle }) => {
+export const FormInputSwitch = ({ name, control, label, canEdit, onToggle }) => {
     return (
         <Controller
             name={name}
@@ -13,7 +13,7 @@ export const FormInputSwitch = ({ name, control, label, isEditing, onToggle }) =
                     <FormControlLabel control={
                         <Switch
                             onChange={(e) => {
-                                if (isEditing) {
+                                if (canEdit) {
                                     field.onChange(e.target.checked);
                                     if (onToggle) {
                                         onToggle(e.target.checked);
