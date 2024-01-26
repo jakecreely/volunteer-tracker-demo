@@ -156,6 +156,7 @@ export function VolunteerProfile(props) {
             const currentValues = getValues()
             currentValues.selectedDocuments = initialDocuments
             reset(currentValues) // might be able to reset field instead
+            setInitialState(currentValues)
         }
     }, [documents, getValues, isCreateMode, reset, resetField])
 
