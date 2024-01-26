@@ -4,7 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { VolunteerProfileSchema } from '../forms/schemas';
 
 export const useFormHandling = () => {
-    const { control, handleSubmit, setValue, reset, watch, getValues, trigger, formState } = useForm({
+    const { control, handleSubmit, setValue, reset, watch, getValues, resetField, trigger, formState } = useForm({
         defaultValues: {
             name: '', // Set the initial value to an empty string
             birthday: '', // Set the initial value to an empty string
@@ -45,6 +45,7 @@ export const useFormHandling = () => {
         reset,
         watch,
         getValues,
+        resetField,
         trigger,
         formState,
         awardFields,

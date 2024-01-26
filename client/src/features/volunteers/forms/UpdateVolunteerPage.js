@@ -33,6 +33,9 @@ export function UpdateVolunteerPage() {
         setSearchParams({ editing: false })
     }
 
+    const onCancel = () => {
+        setSearchParams({ editing: false })
+    }
 
     const onSubmit = async (volunteer) => {
         await updateVolunteer(volunteer)
@@ -53,6 +56,7 @@ export function UpdateVolunteerPage() {
                 onDelete={onDelete}
                 onSubmit={onSubmit}
                 onErrors={onError}
+                onCancel={onCancel}
                 isCreateMode={false}
             />
             {updateFeedbackDisplay}

@@ -3,8 +3,7 @@ import { VolunteerProfile } from "../routes/VolunteerProfile"
 import { useCreateFeedbackDisplay } from "../../../hooks/useCreateFeedbackDisplay"
 import { useNavigate } from "react-router-dom"
 
-export function CreateVolunteerPage() {
-    
+export function CreateVolunteerPage() {    
     const navigate = useNavigate()
 
     const [
@@ -25,11 +24,16 @@ export function CreateVolunteerPage() {
         const createdVolunteerId = createdVolunteer.data._id
         navigate(`/dashboard/volunteers/${createdVolunteerId}`)
     }
+    
+    const onCancel = () => {
+        console.log('cancel in create')
+    }
 
     return (
         <>
             <VolunteerProfile
                 onSubmit={onSubmit}
+                onCancel={onCancel}
                 isCreateMode={true}
             />
             {createFeedbackDisplay}
