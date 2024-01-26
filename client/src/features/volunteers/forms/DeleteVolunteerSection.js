@@ -1,7 +1,7 @@
 import { Button } from "@mui/material";
 import { useState } from "react";
-import { ConfirmDialog } from "./ConfirmDialog";
 import DeleteIcon from '@mui/icons-material/Delete';
+import { ConfirmDialog } from "./ConfirmDialog";
 
 export function DeleteVolunteerSection({ isEditing, isArchived, handleDelete }) {
     const [open, setOpen] = useState(false);
@@ -15,7 +15,6 @@ export function DeleteVolunteerSection({ isEditing, isArchived, handleDelete }) 
     };
 
     const onConfirm = () => {
-        console.log('Deleting volunteer')
         if (handleDelete) {
             handleDelete()
         }
@@ -33,8 +32,8 @@ export function DeleteVolunteerSection({ isEditing, isArchived, handleDelete }) 
     return (
         <>
             {(isEditing && isArchived) && <Button
-                variant="outlined"
-                color="warning"
+                variant="contained"
+                color="error"
                 type='button'
                 onClick={handleClick}
                 startIcon={<DeleteIcon />}

@@ -13,7 +13,6 @@ import { useFormHandling } from "../hooks/useFormHandling";
 import { useVolunteerData } from "../hooks/useVolunteerData";
 
 export function VolunteerProfile(props) {
-    // Can either be passed a volunteer or an id
     const { passedVolunteer, isCreateMode } = props;
     const { id } = useParams()
     const [searchParams, setSearchParams] = useSearchParams();
@@ -23,7 +22,7 @@ export function VolunteerProfile(props) {
     const { control, handleSubmit, setValue, reset, watch, getValues, trigger, formState: {
         isDirty,
         isSubmitting
-    }, awardFields, appendAward, rolesFields, appendRole, trainingFields, appendTraining } = useFormHandling();
+    }, awardFields, appendAward, removeAward, rolesFields, appendRole, removeRole, trainingFields, appendTraining, removeTraining } = useFormHandling();
 
     const { awards, documents, roles, training, volunteer, isLoading } = useVolunteerData(id, (passedVolunteer || isCreateMode));
 
@@ -41,7 +40,7 @@ export function VolunteerProfile(props) {
     const handlers = useMemo(() => ({
         roles: (value) => {
             const roleNames = value.map(role => role.name)
-            return { 
+            return {
                 selectedRoles: roleNames,
                 roles: value
             }
@@ -134,11 +133,11 @@ export function VolunteerProfile(props) {
                     return { ...values, [key]: volunteer[key] }
                 }
             }, {})
-    
+
             if (!initialState) {
                 setInitialState(initialValues)
             }
-    
+
             reset(initialValues)
         }
     }, [handlers, initialState, isCreateMode, isLoading, reset, volunteer])
@@ -155,48 +154,54 @@ export function VolunteerProfile(props) {
         }
     }, [documents, isCreateMode, setValue, trigger])
 
-    useAppendItems({
+    useSynchronizeItems({
         selectedItems: selectedAwards,
         items: awards,
         itemFields: awardFields,
         appendItem: appendAward,
+        removeItem: removeAward,
         mapItem: (award) => {
             return {
                 awardId: award._id,
                 name: award.name,
-                achievedDate: null,
-                givenDate: null,
-                isGiven: false
+                achievedDate: award.achievedDate || null,
+                givenDate: award.givenDate || null,
+                isGiven: award.isGiven || false
             }
-        }
+        },
+        initialState: initialState?.awards
     })
 
-    useAppendItems({
+    useSynchronizeItems({
         selectedItems: selectedTraining,
         items: training,
         itemFields: trainingFields,
         appendItem: appendTraining,
+        removeItem: removeTraining,
         mapItem: (training) => {
             return {
                 trainingId: training._id,
                 name: training.name,
-                completedOn: null,
-                needsRetraining: false
+                completedOn: training.completedOn || null,
+                needsRetraining: training.needsRetraining || false
             }
-        }
+        },
+        initialState: initialState?.training
     })
 
-    useAppendItems({
+    useSynchronizeItems({
         selectedItems: selectedRoles,
         items: roles,
         itemFields: rolesFields,
         appendItem: appendRole,
+        removeItem: removeRole,
         mapItem: (role) => {
             return {
                 roleId: role._id,
                 name: role.name
             }
-        }
+        },
+        initialState: initialState?.roles
     })
 
     const onSubmit = async (data) => {
@@ -269,7 +274,6 @@ export function VolunteerProfile(props) {
                         <form onSubmit={handleSubmit(onSubmit, onError)}> {/* onSubmit={passedVolunteer ? (e) => handleExternalSubmit(e) : (e) => handleSubmit(e)} */}
                             <Grid container spacing={2}>
 
-                                {/* Might need some more work - want to only show once value is confirmed (e.g. submitted) */}
                                 {isArchived && <Grid item xs={12}>
                                     <ArchivedBanner />
                                 </Grid>}
@@ -317,7 +321,7 @@ export function VolunteerProfile(props) {
                                     />
                                 </Grid>
 
-                                <Grid item>
+                                <Grid item xs={12}>
                                     <ArchiveSection
                                         control={control}
                                         setValue={setValue}
@@ -325,41 +329,49 @@ export function VolunteerProfile(props) {
                                     />
                                 </Grid>
 
-                                <Grid item>
-                                    <SubmitButton
-                                        isEditing={isEditing}
-                                        isCreateMode={isCreateMode}
-                                        isDirty={isDirty}
-                                        isSubmitting={isSubmitting}
-                                    />
-                                    <DeleteVolunteerSection
-                                        isEditing={isEditing}
-                                        isArchived={isArchived}
-                                        handleDelete={handleDelete}
-                                    />
+                                <Grid item xs={12}>
+                                    <Grid container justifyContent='space-between'>
+                                        <Grid item>
+                                            <DeleteVolunteerSection
+                                                isEditing={isEditing}
+                                                isArchived={isArchived}
+                                                handleDelete={handleDelete}
+                                            />
+                                        </Grid>
+                                        <Grid item>
+                                            <Grid container spacing={1}>
+                                                <Grid item>
+                                                    <CancelButton
+                                                        isEditing={isEditing}
+                                                        isCreateMode={isCreateMode}
+                                                        isDirty={isDirty}
+                                                        isSubmitting={isSubmitting}
+                                                        handleCancel={handleCancel}
+                                                    />
+                                                </Grid>
+                                                <Grid item>
+                                                    <EditButton
+                                                        isEditing={isEditing}
+                                                        isCreateMode={isCreateMode}
+                                                        isDirty={isDirty}
+                                                        isSubmitting={isSubmitting}
+                                                        handleEdit={handleEdit}
+                                                    />
+                                                </Grid>
+                                                <Grid item>
+                                                    <SubmitButton
+                                                        isEditing={isEditing}
+                                                        isCreateMode={isCreateMode}
+                                                        isDirty={isDirty}
+                                                        isSubmitting={isSubmitting}
+                                                    />
+                                                </Grid>
+                                            </Grid>
+                                        </Grid>
+                                    </Grid>
                                 </Grid>
                             </Grid>
                         </form>
-                        <Grid container sx={{ marginTop: 1 }}>
-                            <Grid item>
-                                <CancelButton
-                                    isEditing={isEditing}
-                                    isCreateMode={isCreateMode}
-                                    isDirty={isDirty}
-                                    isSubmitting={isSubmitting}
-                                    handleCancel={handleCancel}
-                                />
-                            </Grid>
-                            <Grid item>
-                                <EditButton
-                                    isEditing={isEditing}
-                                    isCreateMode={isCreateMode}
-                                    isDirty={isDirty}
-                                    isSubmitting={isSubmitting}
-                                    handleEdit={handleEdit}
-                                />
-                            </Grid>
-                        </Grid>
                     </CardContent>
                 </Card>
             </Box>
@@ -372,7 +384,7 @@ function SubmitButton({ isEditing, isCreateMode, isDirty, isSubmitting }) {
         return (
             <Button
                 type='submit'
-                variant="outlined"
+                variant="contained"
                 disabled={!isDirty || isSubmitting}
             >
                 {isCreateMode ? 'Create' : 'Save'}
@@ -417,16 +429,27 @@ function EditButton({ isEditing, isCreateMode, isDirty, isSubmitting, handleEdit
     }
 }
 
-function useAppendItems({ selectedItems, items, itemFields, appendItem, mapItem }) {
+function useSynchronizeItems({ selectedItems, items, itemFields, appendItem, removeItem, mapItem, initialState }) {
     useEffect(() => {
-        if (selectedItems && itemFields && items) {
+        if (selectedItems && itemFields && items && initialState) {
             selectedItems.forEach(itemName => {
                 const itemExists = itemFields.some(field => field.name === itemName)
                 if (!itemExists) {
-                    const itemData = items.find(fetchedItem => fetchedItem.name === itemName)
-                    appendItem(mapItem(itemData))
+                    const itemInInitialState = initialState.find(item => item.name === itemName)
+                    if (itemInInitialState) {
+                        appendItem(mapItem(itemInInitialState))
+                    } else {
+                        const itemData = items.find(fetchedItem => fetchedItem.name === itemName)
+                        appendItem(mapItem(itemData))
+                    }
+                }
+            })
+
+            itemFields.forEach((field, index) => {
+                if (!selectedItems.includes(field.name)) {
+                    removeItem(index);
                 }
             })
         }
-    }, [appendItem, itemFields, items, selectedItems, mapItem])
+    }, [appendItem, itemFields, items, selectedItems, mapItem, initialState, removeItem])
 }

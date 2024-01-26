@@ -9,10 +9,10 @@ export function VolunteerRoutes() {
     return (
         <Routes>
             <Route path="/" element={<Volunteers />} />
-            <Route path="/:id" element={<Volunteer />} />
-            <Route path="/create" element={<CreateVolunteer />} />
-            <Route path="/create-new" element={<CreateVolunteerPage />} />
-            <Route path="/new/:id" element={<UpdateVolunteerPage />} />
+            {/* <Route path="/:id" element={<Volunteer />} /> */}
+            {/* <Route path="/create" element={<CreateVolunteer />} /> */}
+            <Route path="/create" element={<CreateVolunteerPage />} />
+            <Route path="/:id" element={<UpdateVolunteerPage />} />
         </Routes>
     )
 }
