@@ -19,7 +19,7 @@ export function VolunteerProfile(props) {
     const [isEditing, setIsEditing] = useState(false)
     const [initialState, setInitialState] = useState(null)
 
-    const { control, handleSubmit, setValue, reset, watch, getValues, trigger, formState: {
+    const { control, handleSubmit, setValue, reset, watch, getValues, trigger, resetField, formState: {
         isDirty,
         isSubmitting
     }, awardFields, appendAward, removeAward, rolesFields, appendRole, removeRole, trainingFields, appendTraining, removeTraining } = useFormHandling();
@@ -29,6 +29,7 @@ export function VolunteerProfile(props) {
     const selectedAwards = watch('selectedAwards')
     const selectedRoles = watch('selectedRoles')
     const selectedTraining = watch('selectedTraining')
+    const selectedDocuments = watch('selectedDocuments')
     const isArchived = watch('isArchived')
 
     useEffect(() => {
@@ -144,15 +145,19 @@ export function VolunteerProfile(props) {
 
     useEffect(() => {
         if (isCreateMode && documents) {
-            setValue('selectedDocuments', documents.map(document => {
+            const initialDocuments = documents.map(document => {
                 return {
                     name: document.name,
                     isProvided: false
                 }
-            }))
-            trigger('selectedDocuments')
+            })
+
+            console.log(initialDocuments)
+            const currentValues = getValues()
+            currentValues.selectedDocuments = initialDocuments
+            reset(currentValues) // might be able to reset field instead
         }
-    }, [documents, isCreateMode, setValue, trigger])
+    }, [documents, getValues, isCreateMode, reset, resetField])
 
     useSynchronizeItems({
         selectedItems: selectedAwards,
@@ -251,7 +256,9 @@ export function VolunteerProfile(props) {
     const handleCancel = () => {
         console.log("cancel", initialState)
         reset(initialState)
-        setSearchParams({ editing: false })
+        if (props.onCancel) {
+            props.onCancel()
+        }
     }
 
     const handleDelete = () => {
@@ -295,7 +302,7 @@ export function VolunteerProfile(props) {
 
                                 <Grid item margin="auto">
                                     <DocumentsSection
-                                        selectedDocuments={getValues('selectedDocuments')}
+                                        selectedDocuments={selectedDocuments}
                                         control={control}
                                         canEdit={canEdit}
                                     />
