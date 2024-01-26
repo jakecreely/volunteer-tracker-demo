@@ -1,5 +1,6 @@
 import { Alert, AlertTitle, Box, Button, Grid } from "@mui/material"
 import { ImportedVolunteersList } from "./ImportedVolunteersList"
+import { useState } from "react"
 
 export function ImportedVolunteersContainer(props) {
 
@@ -10,6 +11,15 @@ export function ImportedVolunteersContainer(props) {
     const numberOfVolunteersWithErrors = props.editedVolunteers.filter((elem) => {
         return elem.errors.length > 0
     }).length
+    
+    const [submitDisabled, setSubmitDisabled] = useState(false)
+
+    const handleClick = (e) => {
+        setSubmitDisabled(true)
+        if (props.handleSaveFixed) {
+            props.handleSaveFixed(e)
+        }
+    }
 
     return (
         <Grid container direction="column" spacing={2}>
@@ -29,7 +39,7 @@ export function ImportedVolunteersContainer(props) {
                     <Grid container justifyContent="right">
                         {
                             numberOfFixedVolunteers > 0 ?
-                            <Button variant="contained" component="label" pt={3} onClick={(e) => props.handleSaveFixed(e)}>
+                            <Button variant="contained" disabled={submitDisabled} component="label" pt={3} onClick={handleClick}>
                                 Create {numberOfFixedVolunteers} Fixed Volunteers
                             </Button> :
                             <Button variant="contained" component="label" pt={3} disabled>
