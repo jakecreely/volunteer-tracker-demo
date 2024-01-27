@@ -16,14 +16,18 @@ export function UpcomingAwardCard({ award, canEdit, handleUpcoming }) {
                     <Grid item xs={12}>
                         <Grid container spacing={1}>
                             <Grid item>
-                                <Typography gutterBottom variant="h6" component="div">
-                                    {award.name}
-                                    <Button variant="outlined" size="small" onClick={handleClick}>
-                                        Add
-                                    </Button>
-                                </Typography>
-                                {
-                                }
+                                <Grid container spacing={2}>
+                                    <Grid item>
+                                        <Typography gutterBotom variant="h6" component="div">
+                                            {award.name}
+                                        </Typography>
+                                    </Grid>
+                                    <Grid item>
+                                        <Button variant="outlined" size="small" onClick={handleClick}>
+                                            Add
+                                        </Button>
+                                    </Grid>
+                                </Grid>
                             </Grid>
                         </Grid>
                     </Grid>
