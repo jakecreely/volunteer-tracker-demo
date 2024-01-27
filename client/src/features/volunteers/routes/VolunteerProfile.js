@@ -12,6 +12,7 @@ import { DeleteVolunteerSection } from "../forms/DeleteVolunteerSection";
 import { useFormHandling } from "../hooks/useFormHandling";
 import { useVolunteerData } from "../hooks/useVolunteerData";
 import moment from "moment";
+import { ProfileSkeleton } from "../components/ProfileSkeleton";
 
 export function VolunteerProfile(props) {
     const { passedVolunteer, isCreateMode } = props;
@@ -187,7 +188,7 @@ export function VolunteerProfile(props) {
                 }
             })
         }
-        
+
         if (formattedUpcomingAwards && formattedOverdueTraining && missingTraining) {
             setInitialState(prev => {
                 return {
@@ -361,6 +362,12 @@ export function VolunteerProfile(props) {
 
     const canEdit = (isEditing || isCreateMode) && !isArchived
 
+    if (isLoading) {
+        return <Box maxWidth="md" sx={{ m: 2, p: 3, margin: "auto" }}>
+            <ProfileSkeleton />
+        </Box>
+    }
+
     return (
         <>
             <Box maxWidth="md" sx={{ m: 2, p: 3, margin: "auto" }}>
@@ -393,6 +400,7 @@ export function VolunteerProfile(props) {
                                         selectedDocuments={selectedDocuments}
                                         control={control}
                                         canEdit={canEdit}
+                                        isLoading={isLoading}
                                     />
                                 </Grid>
 

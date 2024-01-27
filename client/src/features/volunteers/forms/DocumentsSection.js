@@ -2,10 +2,6 @@ import { Grid } from '@mui/material';
 import { FormInputCheckbox } from './FormInputCheckbox';
 
 export function DocumentsSection({ control, selectedDocuments, canEdit }) {
-    if (!selectedDocuments) {
-        return null
-    }
-
     const documentCheckboxes = selectedDocuments.map((document, index) => (
         <Grid item xs={6} md={4} lg={3} key={document.name}>
             <FormInputCheckbox

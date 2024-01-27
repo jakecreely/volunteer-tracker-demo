@@ -1,6 +1,6 @@
 import { Button, Card, CardContent, Grid, TextField, Typography } from "@mui/material"
 
-export function MissingTrainingCard({ training, handleMissing }) {
+export function MissingTrainingCard({ training, handleMissing, canEdit }) {
 
     const handleClick = () => {
         console.log('clicked')
@@ -23,7 +23,7 @@ export function MissingTrainingCard({ training, handleMissing }) {
                                         </Typography>
                                     </Grid>
                                     <Grid item>
-                                        <Button variant="outlined" size="small" onClick={handleClick}>
+                                        <Button variant="outlined" disabled={!canEdit} size="small" onClick={handleClick}>
                                             Add Missing
                                         </Button>
                                     </Grid>

@@ -23,7 +23,7 @@ export function UpcomingAwardCard({ award, canEdit, handleUpcoming }) {
                                         </Typography>
                                     </Grid>
                                     <Grid item>
-                                        <Button variant="outlined" size="small" onClick={handleClick}>
+                                        <Button variant="outlined" size="small" disabled={!canEdit} onClick={handleClick}>
                                             Add
                                         </Button>
                                     </Grid>

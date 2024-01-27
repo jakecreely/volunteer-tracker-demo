@@ -1,7 +1,11 @@
-import { Checkbox, FormControlLabel } from '@mui/material';
+import { Checkbox, FormControlLabel, Skeleton } from '@mui/material';
 import { Controller } from 'react-hook-form';
 
-export function FormInputCheckbox({ name, control, label, canEdit }) {
+export function FormInputCheckbox({ name, control, label, canEdit, isLoading }) {
+    if (isLoading) {
+        return <Skeleton variant="text" width={100} height={30} />
+    }
+
     return (
         <Controller
             name={name}

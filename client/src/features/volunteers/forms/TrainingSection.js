@@ -73,10 +73,7 @@ export function TrainingSection({ trainingFields, selectedTraining, control, fet
                     <MissingTrainingCard
                         key={field.trainingId}
                         training={field}
-                        index={index}
-                        control={control}
                         canEdit={canEdit}
-                        daysOverdue={null}
                         handleMissing={handleMissing}
                     />
                 </Grid>
