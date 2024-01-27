@@ -24,7 +24,7 @@ export function VolunteerProfile(props) {
         isSubmitting
     }, awardFields, appendAward, removeAward, rolesFields, appendRole, removeRole, trainingFields, appendTraining, removeTraining } = useFormHandling();
 
-    const { awards, documents, roles, training, volunteer, isLoading } = useVolunteerData(id, (passedVolunteer || isCreateMode));
+    const { awards, documents, roles, training, volunteer, upcomingAwards, awardsNotGiven, missingTraining, overdueTraining, isLoading } = useVolunteerData(id, (passedVolunteer || isCreateMode));
 
     const selectedAwards = watch('selectedAwards')
     const selectedRoles = watch('selectedRoles')
@@ -136,12 +136,44 @@ export function VolunteerProfile(props) {
             }, {})
 
             if (!initialState) {
+                // initial values and upcoming awards/training are only set on first load
                 setInitialState(initialValues)
+                reset(initialValues)
             }
 
-            reset(initialValues)
         }
     }, [handlers, initialState, isCreateMode, isLoading, reset, volunteer])
+
+    useEffect(() => {
+        if (upcomingAwards && initialState) {
+            // format dates
+            const formattedUpcomingAwards = upcomingAwards.map(award => {
+                let formattedAchievedDate = null
+                let formattedGivenDate = null
+                if (award.achievedDate) {
+                    const achievedDate = new Date(award.achievedDate)
+                    formattedAchievedDate = achievedDate.toISOString().split('T')[0]
+                }
+                if (award.givenDate) {
+                    const givenDate = new Date(award.givenDate)
+                    formattedGivenDate = givenDate.toISOString().split('T')[0]
+                }
+                return {
+                    ...award,
+                    achievedDate: formattedAchievedDate,
+                    givenDate: formattedGivenDate
+                }
+            })
+
+            // currentValues.upcomingTraining = upcomingTraining
+            setInitialState(prev => {
+                return {
+                    ...prev,
+                    upcomingAwards: formattedUpcomingAwards
+                }
+            })
+        }
+    }, [initialState, upcomingAwards])
 
     useEffect(() => {
         if (isCreateMode && documents) {
@@ -152,7 +184,6 @@ export function VolunteerProfile(props) {
                 }
             })
 
-            console.log(initialDocuments)
             const currentValues = getValues()
             currentValues.selectedDocuments = initialDocuments
             reset(currentValues) // might be able to reset field instead
@@ -272,6 +303,22 @@ export function VolunteerProfile(props) {
         setSearchParams({ editing: true })
     }
 
+    const handleUpcoming = (award) => {
+        const currentSelectedAwards = getValues('selectedAwards')
+        const updatedSelectedAwards = [...currentSelectedAwards, award.name]
+        setValue('selectedAwards', updatedSelectedAwards)
+
+        appendAward({
+            awardId: award.awardId,
+            name: award.name,
+            achievedDate: award.achievedDate || null,
+            givenDate: award.givenDate || null,
+            isGiven: award.isGiven || false
+        })
+
+        setSearchParams({ editing: true })
+    }
+
     const canEdit = (isEditing || isCreateMode) && !isArchived
 
     return (
@@ -314,6 +361,9 @@ export function VolunteerProfile(props) {
                                         fetchedAwards={awards}
                                         awardFields={awardFields}
                                         selectedAwards={selectedAwards}
+                                        upcomingAwards={initialState?.upcomingAwards}
+                                        initialAwards={initialState?.awards}
+                                        handleUpcoming={handleUpcoming}
                                         control={control}
                                         canEdit={canEdit}
                                     />

@@ -1,7 +1,15 @@
-import { Card, CardContent, Grid, Typography } from "@mui/material"
+import { Button, Card, CardContent, Grid, Typography } from "@mui/material"
 import { FormInputText } from "./FormInputText"
 
-export function AwardCard({ award, index, control, canEdit }) {
+export function AwardCard({ award, index, control, canEdit, isUpcoming, handleUpcoming }) {
+
+    const handleClick = () => {
+        console.log('clicked')
+        if (handleUpcoming) {
+            handleUpcoming(award)
+        }
+    }
+
     return (
         <Card variant="outlined">
             <CardContent>
@@ -11,7 +19,13 @@ export function AwardCard({ award, index, control, canEdit }) {
                             <Grid item>
                                 <Typography gutterBottom variant="h6" component="div">
                                     {award.name}
+                                    {isUpcoming &&
+                                        <Button variant="outlined" size="small" onClick={handleClick}>
+                                            Add
+                                        </Button>}
                                 </Typography>
+                                {
+                                }
                             </Grid>
                         </Grid>
                     </Grid>

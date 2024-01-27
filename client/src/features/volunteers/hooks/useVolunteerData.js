@@ -1,4 +1,4 @@
-import { useGetAwardsQuery, useGetDocumentsQuery, useGetRolesQuery, useGetTrainingQuery, useGetVolunteerByIdQuery } from "../../../lib/apiSlice";
+import { useGetAwardsQuery, useGetDocumentsQuery, useGetRolesQuery, useGetTrainingQuery, useGetUpcomingAwardsByVolunteerQuery, useGetUpcomingTrainingByVolunteerQuery, useGetVolunteerByIdQuery } from "../../../lib/apiSlice";
 
 export const useVolunteerData = (id, skipVolunteer) => {
     const { data: awards, isLoading: isLoadingAwards } = useGetAwardsQuery(id);
@@ -8,6 +8,12 @@ export const useVolunteerData = (id, skipVolunteer) => {
     const { data: volunteer, isLoading: isLoadingVolunteer } = useGetVolunteerByIdQuery(id, {
         skip: skipVolunteer
     });
+    const { data: upcomingAwardsResponse, isLoading: isLoadingUpcomingAwards } = useGetUpcomingAwardsByVolunteerQuery({id: id, days: 0}, {
+        skip: skipVolunteer
+    })
+    const { data: upcomingTrainingResponse, isLoading: isLoadingUpcomingTraining } = useGetUpcomingTrainingByVolunteerQuery({id: id, days: 0}, {
+        skip: skipVolunteer
+    })
 
     return {
         awards,
@@ -15,6 +21,10 @@ export const useVolunteerData = (id, skipVolunteer) => {
         roles,
         training,
         volunteer,
-        isLoading: isLoadingAwards || isLoadingDocuments || isLoadingRoles || isLoadingTraining || isLoadingVolunteer
+        upcomingAwards: upcomingAwardsResponse?.upcomingAwards,
+        awardsNotGiven: upcomingAwardsResponse?.awardsNotGiven,
+        missingTraining: upcomingTrainingResponse?.missingTraining,
+        overdueTraining: upcomingTrainingResponse?.overdueTraining,
+        isLoading: isLoadingAwards || isLoadingDocuments || isLoadingRoles || isLoadingTraining || isLoadingVolunteer || isLoadingUpcomingAwards || isLoadingUpcomingTraining
     };
 };
