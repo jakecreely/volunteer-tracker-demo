@@ -1,5 +1,5 @@
 import { useParams, useSearchParams } from "react-router-dom";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Box, Button, Card, CardContent, Grid } from "@mui/material";
 import { PersonalInformationSection } from "../forms/PersonalInformationSection";
 import { AwardsSection } from "../forms/AwardsSection";
@@ -31,6 +31,8 @@ export function VolunteerProfile(props) {
     const selectedTraining = watch('selectedTraining')
     const selectedDocuments = watch('selectedDocuments')
     const isArchived = watch('isArchived')
+
+    const previousSelectedAwardsRef = useRef()
 
     useEffect(() => {
         const editModeFromProps = props.isEditing;
@@ -363,7 +365,11 @@ export function VolunteerProfile(props) {
                                         selectedAwards={selectedAwards}
                                         upcomingAwards={initialState?.upcomingAwards}
                                         initialAwards={initialState?.awards}
+                                        initialSelectedAwards={initialState?.selectedAwards}
+                                        initialState={initialState}
                                         handleUpcoming={handleUpcoming}
+                                        setValue={setValue}
+                                        previousSelectedAwardRef={previousSelectedAwardsRef}
                                         control={control}
                                         canEdit={canEdit}
                                     />

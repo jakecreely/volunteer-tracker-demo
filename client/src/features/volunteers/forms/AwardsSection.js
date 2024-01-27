@@ -2,8 +2,43 @@ import { Box, Grid, MenuItem } from "@mui/material"
 import { AwardCard } from "./AwardCard"
 import { FormInputSelect } from "./FormInputSelect"
 import { UpcomingAwardCard } from "./UpcomingAwardCard"
+import { useEffect, useState } from "react";
+import { ConfirmDialog } from "./ConfirmDialog";
 
-export function AwardsSection({ awardFields, selectedAwards, upcomingAwards, initialAwards, fetchedAwards, control, canEdit, handleUpcoming }) {
+export function AwardsSection({ awardFields, selectedAwards, upcomingAwards, initialAwards, initialSelectedAwards, fetchedAwards, control, canEdit, handleUpcoming, previousSelectedAwardRef, setValue }) {
+    const [open, setOpen] = useState(false);
+
+    const handleClose = () => {
+        setOpen(false);
+    };
+
+    // just continue
+    const onConfirm = () => {
+        previousSelectedAwardRef.current = selectedAwards
+        handleClose();
+    }
+
+    // reset selected awards to include the initial award that was removed
+    const onCancel = () => {
+        if (!previousSelectedAwardRef.current && initialSelectedAwards) {
+            setValue('selectedAwards', initialSelectedAwards, { shouldDirty: true })
+        } else {
+            setValue('selectedAwards', previousSelectedAwardRef.current, { shouldDirty: true })
+        }
+        handleClose();
+    }
+
+    // if selected awards is missing a given award - dialog to confirm adding given award
+    useEffect(() => {
+        if (!initialSelectedAwards) return
+        
+        const isMissingGivenAward = initialSelectedAwards.some(awardName => !selectedAwards.includes(awardName))
+    
+        if (isMissingGivenAward) {
+            setOpen(true)
+        }
+    }, [initialSelectedAwards, selectedAwards])
+
     if (!awardFields) return null
     if (!selectedAwards) return null
     if (!fetchedAwards) return null
@@ -43,32 +78,6 @@ export function AwardsSection({ awardFields, selectedAwards, upcomingAwards, ini
         )
     })
 
-    // if not in selected awards but in initial awards - show (add due)
-    const initialAwardCards = initialAwards.map((award, index) => {
-        if (selectedAwards.includes(award.name)) return null
-
-        return (
-            <Grid item xs={12} sm={6} md={4} lg={4} key={award.awardId}>
-                <Box award={award}>
-                    {award.name + " (was given but not selected)"}
-                </Box>
-            </Grid>
-        )
-    })
-
-    // // combine and sort awardCards, initialAwardCards and upcomingAwardCards by requiredServiceLength (fetchedAwards) in ascending order
-    // const sortedAwardCards = [...awardCards, ...initialAwardCards, ...upcomingAwardCards].sort((a, b) => {
-    //     console.log('a', a.props.award.name || a.props.children.props.award.name)
-    //     console.log('b', b.props.award.name || b.props.children.props.award.name)
-    //     const awardA = fetchedAwards.find(award => award.name === a.props.award.name)
-    //     const awardB = fetchedAwards.find(award => award.name === b.props.award.name)
-
-    //     if (!awardA) return 1
-    //     if (!awardB) return -1
-
-    //     return awardA.requiredServiceLength - awardB.requiredServiceLength
-    // })
-
     return (
         <>
             <FormInputSelect
@@ -87,8 +96,14 @@ export function AwardsSection({ awardFields, selectedAwards, upcomingAwards, ini
             <Grid container spacing={3} sx={{ marginTop: -1 }}>
                 {awardCards}
                 {upcomingAwardCards}
-                {initialAwardCards}
             </Grid>
+            <ConfirmDialog
+                title="Remove Achieved Award"
+                content="Looks like this award has already been achieved by this volunteer. Are you sure you want to remove it?"
+                open={open}
+                onConfirm={onConfirm}
+                onCancel={onCancel}
+            />
         </>
     )
 }
