@@ -11,6 +11,7 @@ import { ArchiveSection } from "../forms/ArchiveSection";
 import { DeleteVolunteerSection } from "../forms/DeleteVolunteerSection";
 import { useFormHandling } from "../hooks/useFormHandling";
 import { useVolunteerData } from "../hooks/useVolunteerData";
+import moment from "moment";
 
 export function VolunteerProfile(props) {
     const { passedVolunteer, isCreateMode } = props;
@@ -33,6 +34,7 @@ export function VolunteerProfile(props) {
     const isArchived = watch('isArchived')
 
     const previousSelectedAwardsRef = useRef()
+    const previousSelectedTrainingRef = useRef()
 
     useEffect(() => {
         const editModeFromProps = props.isEditing;
@@ -147,9 +149,11 @@ export function VolunteerProfile(props) {
     }, [handlers, initialState, isCreateMode, isLoading, reset, volunteer])
 
     useEffect(() => {
+        let formattedUpcomingAwards = null
+        let formattedOverdueTraining = null
         if (upcomingAwards && initialState) {
             // format dates
-            const formattedUpcomingAwards = upcomingAwards.map(award => {
+            formattedUpcomingAwards = upcomingAwards.map(award => {
                 let formattedAchievedDate = null
                 let formattedGivenDate = null
                 if (award.achievedDate) {
@@ -166,16 +170,35 @@ export function VolunteerProfile(props) {
                     givenDate: formattedGivenDate
                 }
             })
+        }
 
-            // currentValues.upcomingTraining = upcomingTraining
-            setInitialState(prev => {
+        if (overdueTraining && initialState) {
+            formattedOverdueTraining = overdueTraining.map(training => {
+                // training.name
+                // training.completedOn
+                // training.dateDue
+                // calculate days overdue
+                const today = moment();
+                const dueDate = moment(training.dateDue);
+                const daysOverdue = today.diff(dueDate, 'days');
                 return {
-                    ...prev,
-                    upcomingAwards: formattedUpcomingAwards
+                    ...training,
+                    daysOverdue
                 }
             })
         }
-    }, [initialState, upcomingAwards])
+        
+        if (formattedUpcomingAwards && formattedOverdueTraining && missingTraining) {
+            setInitialState(prev => {
+                return {
+                    ...prev,
+                    upcomingAwards: formattedUpcomingAwards,
+                    overdueTraining: formattedOverdueTraining,
+                    missingTraining: missingTraining
+                }
+            })
+        }
+    }, [initialState, missingTraining, overdueTraining, upcomingAwards])
 
     useEffect(() => {
         if (isCreateMode && documents) {
@@ -321,6 +344,21 @@ export function VolunteerProfile(props) {
         setSearchParams({ editing: true })
     }
 
+    const handleMissing = (training) => {
+        const currentSelectedTraining = getValues('selectedTraining')
+        const updatedSelectedTraining = [...currentSelectedTraining, training.name]
+        setValue('selectedTraining', updatedSelectedTraining)
+
+        appendTraining({
+            trainingId: training.trainingId,
+            name: training.name,
+            completedOn: training.completedOn || null,
+            needsRetraining: training.needsRetraining || false
+        })
+
+        setSearchParams({ editing: true })
+    }
+
     const canEdit = (isEditing || isCreateMode) && !isArchived
 
     return (
@@ -364,7 +402,6 @@ export function VolunteerProfile(props) {
                                         awardFields={awardFields}
                                         selectedAwards={selectedAwards}
                                         upcomingAwards={initialState?.upcomingAwards}
-                                        initialAwards={initialState?.awards}
                                         initialSelectedAwards={initialState?.selectedAwards}
                                         initialState={initialState}
                                         handleUpcoming={handleUpcoming}
@@ -382,6 +419,12 @@ export function VolunteerProfile(props) {
                                         selectedTraining={selectedTraining}
                                         control={control}
                                         canEdit={canEdit}
+                                        initialSelectedTraining={initialState?.selectedTraining}
+                                        previousSelectedTrainingRef={previousSelectedTrainingRef}
+                                        handleMissing={handleMissing}
+                                        setValue={setValue}
+                                        overdueTraining={initialState?.overdueTraining}
+                                        missingTraining={initialState?.missingTraining}
                                     />
                                 </Grid>
 

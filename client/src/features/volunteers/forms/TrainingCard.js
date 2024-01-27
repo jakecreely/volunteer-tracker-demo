@@ -1,7 +1,7 @@
 import { Card, CardContent, Grid, Typography } from "@mui/material"
 import { FormInputText } from "./FormInputText"
 
-export function TrainingCard({ training, control, index, canEdit }) {
+export function TrainingCard({ training, control, index, canEdit, daysOverdue }) {
     return (
         <Card variant="outlined">
             <CardContent>
@@ -23,6 +23,10 @@ export function TrainingCard({ training, control, index, canEdit }) {
                             readOnly={!canEdit}
                             type="date"
                         />
+                        {daysOverdue && 
+                            <Typography variant="caption" color="error">
+                                Overdue by {daysOverdue} days
+                            </Typography>}
                     </Grid>
                 </Grid>
             </CardContent>

@@ -5,7 +5,7 @@ import { UpcomingAwardCard } from "./UpcomingAwardCard"
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ConfirmDialog } from "./ConfirmDialog";
 
-export function AwardsSection({ awardFields, selectedAwards, upcomingAwards, initialAwards, initialSelectedAwards, fetchedAwards, control, canEdit, handleUpcoming, previousSelectedAwardRef, setValue }) {
+export function AwardsSection({ awardFields, selectedAwards, upcomingAwards, initialSelectedAwards, fetchedAwards, control, canEdit, handleUpcoming, previousSelectedAwardRef, setValue }) {
     const [open, setOpen] = useState(false);
     const [sortedCards, setSortedCards] = useState([])
 
@@ -68,19 +68,19 @@ export function AwardsSection({ awardFields, selectedAwards, upcomingAwards, ini
         if (!awardCards || !upcomingAwardCards || !fetchedAwards) {
             return;
         }
-    
+
         const combinedCards = [...awardCards, ...upcomingAwardCards];
-    
+
         combinedCards.sort((a, b) => {
             const aAward = fetchedAwards.find(award => award.name === a.props.children.props.award.name);
             const bAward = fetchedAwards.find(award => award.name === b.props.children.props.award.name);
-    
+
             const aLength = aAward ? aAward.requiredServiceLength : 0;
             const bLength = bAward ? bAward.requiredServiceLength : 0;
-    
+
             return aLength - bLength;
         });
-    
+
         setSortedCards(combinedCards);
     }, [awardCards, upcomingAwardCards, fetchedAwards]);
 
@@ -95,7 +95,7 @@ export function AwardsSection({ awardFields, selectedAwards, upcomingAwards, ini
         }
     }, [initialSelectedAwards, selectedAwards])
 
-    if (!awardFields || !selectedAwards || !fetchedAwards || !upcomingAwards || !initialAwards) {
+    if (!awardFields || !selectedAwards || !fetchedAwards || !upcomingAwards) {
         return <CircularProgress />;
     }
 
