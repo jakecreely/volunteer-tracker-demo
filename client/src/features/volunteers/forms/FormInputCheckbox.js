@@ -1,7 +1,7 @@
 import { Checkbox, FormControlLabel, Skeleton } from '@mui/material';
 import { Controller } from 'react-hook-form';
 
-export function FormInputCheckbox({ name, control, label, canEdit, isLoading }) {
+export function FormInputCheckbox({ name, control, label, canEdit, isLoading, onToggle }) {
     if (isLoading) {
         return <Skeleton variant="text" width={100} height={30} />
     }
@@ -18,6 +18,9 @@ export function FormInputCheckbox({ name, control, label, canEdit, isLoading }) 
                             onChange={(e) => {
                                 if (canEdit) {
                                     field.onChange(e.target.checked);
+                                    if (onToggle) {
+                                        onToggle(e.target.checked);
+                                    }
                                 }
                             }}
                             checked={field.value}

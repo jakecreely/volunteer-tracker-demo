@@ -5,26 +5,26 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { MissingTrainingCard } from "./MissingTrainingCard";
 
-export function TrainingSection({ trainingFields, selectedTraining, control, fetchedTraining, canEdit, previousSelectedTrainingRef, initialSelectedTraining, setValue, overdueTraining, missingTraining, handleMissing }) {
+export function TrainingSection({ trainingFields, selectedTraining, control, fetchedTraining, canEdit, previousSelectedTrainings, initialSelectedTraining, setValue, overdueTraining, missingTraining, handleMissing, handlePreviousSelectedTraining }) {
     const [open, setOpen] = useState(false);
+    const [sortedCards, setSortedCards] = useState([])
 
     const handleClose = useCallback(() => {
         setOpen(false);
     }, []);
 
     const onConfirm = useCallback(() => {
-        previousSelectedTrainingRef.current = selectedTraining
         handleClose();
-    }, [selectedTraining])
+    }, [handleClose])
 
     const onCancel = useCallback(() => {
-        if (!previousSelectedTrainingRef.current && initialSelectedTraining) {
+        if (!previousSelectedTrainings && initialSelectedTraining) {
             setValue('selectedTraining', initialSelectedTraining, { shouldDirty: true })
         } else {
-            setValue('selectedTraining', previousSelectedTrainingRef.current, { shouldDirty: true })
+            setValue('selectedTraining', previousSelectedTrainings, { shouldDirty: true })
         }
         handleClose();
-    }, [initialSelectedTraining, previousSelectedTrainingRef, setValue])
+    }, [handleClose, initialSelectedTraining, previousSelectedTrainings, setValue])
 
     // TODO: Bug Here
     useEffect(() => {
@@ -40,14 +40,12 @@ export function TrainingSection({ trainingFields, selectedTraining, control, fet
     const trainingCards = useMemo(() => {
         if (!trainingFields || !selectedTraining || !overdueTraining) return []
 
-        return trainingFields.map((field, index) => {
-            // filter out those that are not in the selected awards
-            if (!selectedTraining.includes(field.name)) return null
+        return trainingFields
+            .filter(training => selectedTraining.includes(training.name))
+            .map((field, index) => {
+                const foundOverdue = overdueTraining.find(overdueTraining => overdueTraining.name === field.name)
 
-            const foundOverdue = overdueTraining.find(overdueTraining => overdueTraining.name === field.name)
-
-            return (
-                <Grid item xs={12} sm={6} md={6} lg={6} key={field.trainingId}>
+                return (
                     <TrainingCard
                         key={field.trainingId}
                         training={field}
@@ -56,32 +54,62 @@ export function TrainingSection({ trainingFields, selectedTraining, control, fet
                         canEdit={canEdit}
                         daysOverdue={foundOverdue ? foundOverdue.daysOverdue : null}
                     />
-                </Grid>
-            )
-        })
+                )
+            })
     }, [canEdit, control, overdueTraining, selectedTraining, trainingFields])
 
     const missingTrainingCards = useMemo(() => {
         if (!trainingFields || !selectedTraining || !missingTraining) return []
 
-        return missingTraining.map((field, index) => {
-            // filter out those that are not in the selected awards
-            if (selectedTraining.includes(field.name)) return null
-
-            return (
-                <Grid item xs={12} sm={6} md={6} lg={6} key={field.trainingId}>
+        return missingTraining
+            .filter(award => !selectedTraining.includes(award.name))
+            .map((field, index) => {
+                return (
                     <MissingTrainingCard
                         key={field.trainingId}
                         training={field}
                         canEdit={canEdit}
                         handleMissing={handleMissing}
                     />
-                </Grid>
-            )
-        })
-    }, [trainingFields, selectedTraining, missingTraining, control, canEdit, handleMissing])
+                )
+            })
+    }, [trainingFields, selectedTraining, missingTraining, canEdit, handleMissing])
 
-    if (!trainingFields || !fetchedTraining || !selectedTraining) return (
+    useEffect(() => {
+        if (!trainingCards || !missingTrainingCards || !fetchedTraining) {
+            return;
+        }
+
+        // sort by name
+        trainingCards.sort((a, b) => {
+            const aAward = fetchedTraining.find(trainingName => trainingName === a.props.training.name);
+            const bAward = fetchedTraining.find(trainingName => trainingName === b.props.training.name);
+
+            if (aAward && bAward) {
+                return aAward.name.localeCompare(bAward.name);
+            }
+
+            return 0;
+        })
+
+        missingTrainingCards.sort((a, b) => {
+            const aAward = fetchedTraining.find(trainingName => trainingName === a.props.training.name);
+            const bAward = fetchedTraining.find(trainingName => trainingName === b.props.training.name);
+
+            if (aAward && bAward) {
+                return aAward.name.localeCompare(bAward.name);
+            }
+
+            return 0;
+        })
+
+        const combinedCards = [...trainingCards, ...missingTrainingCards];
+
+        setSortedCards(combinedCards);
+
+    }, [fetchedTraining, missingTrainingCards, trainingCards]);
+
+    if (!trainingFields || !fetchedTraining || !selectedTraining || !sortedCards) return (
         <CircularProgress />
     )
 
@@ -93,6 +121,7 @@ export function TrainingSection({ trainingFields, selectedTraining, control, fet
                 label="Training"
                 control={control}
                 readOnly={!canEdit}
+                handleValue={handlePreviousSelectedTraining}
             >
                 {
                     fetchedTraining.map(training => {
@@ -101,8 +130,13 @@ export function TrainingSection({ trainingFields, selectedTraining, control, fet
                 }
             </FormInputSelect >
             <Grid container spacing={3} sx={{ marginTop: -1 }}>
-                {trainingCards}
-                {missingTrainingCards}
+                {sortedCards.map((card, index) => {
+                    return (
+                        <Grid item xs={12} sm={6} md={6} lg={6} key={index}>
+                            {card}
+                        </Grid>
+                    )
+                })}
             </Grid>
             <ConfirmDialog
                 title="Remove Completed Training"

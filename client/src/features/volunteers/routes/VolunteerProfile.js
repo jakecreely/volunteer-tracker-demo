@@ -1,5 +1,6 @@
+import moment from "moment";
 import { useParams, useSearchParams } from "react-router-dom";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Box, Button, Card, CardContent, Grid } from "@mui/material";
 import { PersonalInformationSection } from "../forms/PersonalInformationSection";
 import { AwardsSection } from "../forms/AwardsSection";
@@ -11,7 +12,6 @@ import { ArchiveSection } from "../forms/ArchiveSection";
 import { DeleteVolunteerSection } from "../forms/DeleteVolunteerSection";
 import { useFormHandling } from "../hooks/useFormHandling";
 import { useVolunteerData } from "../hooks/useVolunteerData";
-import moment from "moment";
 import { ProfileSkeleton } from "../components/ProfileSkeleton";
 
 export function VolunteerProfile(props) {
@@ -21,12 +21,42 @@ export function VolunteerProfile(props) {
     const [isEditing, setIsEditing] = useState(false)
     const [initialState, setInitialState] = useState(null)
 
-    const { control, handleSubmit, setValue, reset, watch, getValues, trigger, resetField, formState: {
-        isDirty,
-        isSubmitting
-    }, awardFields, appendAward, removeAward, rolesFields, appendRole, removeRole, trainingFields, appendTraining, removeTraining } = useFormHandling();
+    const {
+        control,
+        handleSubmit,
+        setValue,
+        reset,
+        watch,
+        getValues,
+        trigger,
+        resetField,
+        formState: {
+            isDirty,
+            isSubmitting
+        },
+        awardFields,
+        appendAward,
+        removeAward,
+        rolesFields,
+        appendRole,
+        removeRole,
+        trainingFields,
+        appendTraining,
+        removeTraining
+    } = useFormHandling();
 
-    const { awards, documents, roles, training, volunteer, upcomingAwards, awardsNotGiven, missingTraining, overdueTraining, isLoading } = useVolunteerData(id, (passedVolunteer || isCreateMode));
+    const {
+        awards,
+        documents,
+        roles,
+        training,
+        volunteer,
+        upcomingAwards,
+        awardsNotGiven,
+        missingTraining,
+        overdueTraining,
+        isLoading
+    } = useVolunteerData(id, (passedVolunteer || isCreateMode));
 
     const selectedAwards = watch('selectedAwards')
     const selectedRoles = watch('selectedRoles')
@@ -34,8 +64,8 @@ export function VolunteerProfile(props) {
     const selectedDocuments = watch('selectedDocuments')
     const isArchived = watch('isArchived')
 
-    const previousSelectedAwardsRef = useRef()
-    const previousSelectedTrainingRef = useRef()
+    const [previousSelectedAwards, setPreviousSelectedAwards] = useState(null)
+    const [previousSelectedTrainings, setPreviousSelectedTrainings] = useState(null)
 
     useEffect(() => {
         const editModeFromProps = props.isEditing;
@@ -360,6 +390,14 @@ export function VolunteerProfile(props) {
         setSearchParams({ editing: true })
     }
 
+    const handlePreviousSelectedAward = useCallback((value) => {
+        setPreviousSelectedAwards(value)
+    }, [])
+
+    const handlePreviousSelectedTraining = useCallback((value) => {
+        setPreviousSelectedTrainings(value)
+    }, [])
+
     const canEdit = (isEditing || isCreateMode) && !isArchived
 
     if (isLoading) {
@@ -400,7 +438,6 @@ export function VolunteerProfile(props) {
                                         selectedDocuments={selectedDocuments}
                                         control={control}
                                         canEdit={canEdit}
-                                        isLoading={isLoading}
                                     />
                                 </Grid>
 
@@ -411,12 +448,12 @@ export function VolunteerProfile(props) {
                                         selectedAwards={selectedAwards}
                                         upcomingAwards={initialState?.upcomingAwards}
                                         initialSelectedAwards={initialState?.selectedAwards}
-                                        initialState={initialState}
-                                        handleUpcoming={handleUpcoming}
+                                        previousSelectedAwards={previousSelectedAwards}
+                                        handlePreviousSelectedAward={handlePreviousSelectedAward}
                                         setValue={setValue}
-                                        previousSelectedAwardRef={previousSelectedAwardsRef}
                                         control={control}
                                         canEdit={canEdit}
+                                        handleUpcoming={handleUpcoming}
                                     />
                                 </Grid>
 
@@ -427,12 +464,13 @@ export function VolunteerProfile(props) {
                                         selectedTraining={selectedTraining}
                                         control={control}
                                         canEdit={canEdit}
-                                        initialSelectedTraining={initialState?.selectedTraining}
-                                        previousSelectedTrainingRef={previousSelectedTrainingRef}
+                                        previousSelectedTrainings={previousSelectedTrainings}
+                                        handlePreviousSelectedTraining={handlePreviousSelectedTraining}
                                         handleMissing={handleMissing}
                                         setValue={setValue}
                                         overdueTraining={initialState?.overdueTraining}
                                         missingTraining={initialState?.missingTraining}
+                                        initialSelectedTraining={initialState?.selectedTraining}
                                     />
                                 </Grid>
 
@@ -533,7 +571,7 @@ function EditButton({ isEditing, isCreateMode, isDirty, isSubmitting, handleEdit
             <Button
                 type='button'
                 variant="outlined"
-                disabled={(isDirty && !isSubmitting) || isSubmitting}
+                disabled={isSubmitting}
                 onClick={handleEdit}
             >
                 Edit
