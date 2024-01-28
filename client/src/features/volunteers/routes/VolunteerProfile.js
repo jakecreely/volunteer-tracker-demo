@@ -225,7 +225,7 @@ export function VolunteerProfile(props) {
         removeItem: removeAward,
         mapItem: (award) => {
             return {
-                awardId: award._id,
+                awardId: award.awardId, //TODO: why is this not _id
                 name: award.name,
                 achievedDate: award.achievedDate || null,
                 givenDate: award.givenDate || null,
