@@ -444,6 +444,7 @@ volunteerSchema.methods.findAwardsNotGiven = async function (this: IVolunteer, a
       const award = getAwardById(awards, achievedAward.awardId)
       if (!award) {
         throw new Error('Award not found')
+        throw new Error(`Award (${achievedAward.name}) not found`)
       }
       const achievedDate = calculateAchievedDate(this.startDate, this.breakDuration, award.requiredServiceLength)
       notGivenAwards.push({
@@ -493,6 +494,7 @@ volunteerSchema.methods.updateUpcomingAwards = async function (this: IVolunteer,
         let correspondingAward = getAwardById(awards, achievedAward.awardId)
         if (!correspondingAward) {
           throw new Error('Award not found')
+          throw new Error(`Award (${achievedAward.name}) not found`)
         }
         const achievedDate = calculateAchievedDate(this.startDate, this.breakDuration, correspondingAward.requiredServiceLength)
         upcomingAwards.push({
@@ -529,6 +531,7 @@ volunteerSchema.methods.updateUpcomingAwards = async function (this: IVolunteer,
       let correspondingAward = getAwardById(awards, achievedAward.awardId)
       if (!correspondingAward) {
         throw new Error('Award not found')
+        throw new Error(`Award (${achievedAward.name}) not found`)
       }
       if (hasAchievedAward(this.awards, correspondingAward._id) && achievedAward.isGiven === true) {
         upcomingAwards.push({
