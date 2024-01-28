@@ -1,16 +1,41 @@
-import React, { useCallback, useEffect, useState } from "react";
-import { FilterVolunteers } from "../components/FilterVolunteers";
-import { useGetRolesQuery, useGetVolunteersQuery } from "../../../lib/apiSlice";
-import { ContentLayout } from "../../../components/ContentLayout";
-import { VolunteersList } from "../components/VolunteersList";
-import { useSearchParams } from "react-router-dom";
-import { StatusSnackbar } from "../../../components/StatusSnackbar";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { useForm } from "react-hook-form";
+import { useSearchParams } from "react-router-dom";
+import { ContentLayout } from "../../../components/ContentLayout";
+import { StatusSnackbar } from "../../../components/StatusSnackbar";
+import { useGetRolesQuery, useGetVolunteersQuery } from "../../../lib/apiSlice";
+import { FilterVolunteers } from "../components/FilterVolunteers";
+import { VolunteersList } from "../components/VolunteersList";
 
 export function Volunteers() {
     const [filteredVolunteerData, setFilteredVolunteerData] = useState([])
     const [searchParams, setSearchParams] = useSearchParams()
     const [feedbackDisplay, setFeedbackDisplay] = useState(null)
+    const [sortField, setSortField] = useState(null)
+    const [sortOrder, setSortOrder] = useState('asc')
+
+    const {
+        data: fetchedVolunteers,
+        isLoading: fetchingVolunteers,
+        isSuccess: volunteersSuccess,
+        isError: volunteersFailed,
+        error: volunteersErrorData
+    } = useGetVolunteersQuery()
+
+    const {
+        data: fetchedRoles,
+        isLoading: fetchingRoles,
+        isSuccess: rolesSuccess,
+        isError: rolesFailed,
+        error: rolesErrorData
+    } = useGetRolesQuery()
+
+    useEffect(() => {
+        // Once both queries are successful, set filtered data to all data
+        if (volunteersSuccess && rolesSuccess) {
+            setFilteredVolunteerData(fetchedVolunteers)
+        }
+    }, [volunteersSuccess, rolesSuccess, fetchedVolunteers])
 
     const { setValue, watch, reset, control, formState: { isDirty } } = useForm({
         defaultValues: {
@@ -40,32 +65,9 @@ export function Volunteers() {
         setSearchParams({
             name: name,
             roles: roles.join(','),
-            archived: archived 
+            archived: archived
         })
     }, [archived, name, roles, setSearchParams])
-
-    const {
-        data: fetchedVolunteers,
-        isLoading: fetchingVolunteers,
-        isSuccess: volunteersSuccess,
-        isError: volunteersFailed,
-        error: volunteersErrorData
-    } = useGetVolunteersQuery()
-
-    const {
-        data: fetchedRoles,
-        isLoading: fetchingRoles,
-        isSuccess: rolesSuccess,
-        isError: rolesFailed,
-        error: rolesErrorData
-    } = useGetRolesQuery()
-
-    useEffect(() => {
-        // Once both queries are successful, set filtered data to all data
-        if (volunteersSuccess && rolesSuccess) {
-            setFilteredVolunteerData(fetchedVolunteers)
-        }
-    }, [volunteersSuccess, rolesSuccess, fetchedVolunteers])
 
     useEffect(() => {
         if (searchParams.get('imported') === 'true') {
@@ -79,6 +81,26 @@ export function Volunteers() {
             setFeedbackDisplay(null)
         }
     }, [searchParams])
+
+    const handleSort = useCallback((field) => {
+        console.log('field', field)
+        setSortField(field);
+        setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc');
+    }, [sortOrder]);
+
+    const sortedVolunteers = useMemo(() => {
+        if (!sortField) return filteredVolunteerData
+        const sortedData = [...filteredVolunteerData].sort((a, b) => {
+            if (typeof a[sortField] === 'number' && typeof b[sortField] === 'number') {
+                return sortOrder === 'asc' ? a[sortField] - b[sortField] : b[sortField] - a[sortField];
+            } else {
+                if (a[sortField] < b[sortField]) return sortOrder === 'asc' ? -1 : 1;
+                if (a[sortField] > b[sortField]) return sortOrder === 'asc' ? 1 : -1;
+                return 0;
+            }
+        });
+        return sortedData;
+    }, [filteredVolunteerData, sortField, sortOrder]);
 
     const handleFilter = useCallback((selectedRoles, nameInput, showArchived) => {
         const filterRoles = async (volunteers) => {
@@ -137,6 +159,9 @@ export function Volunteers() {
     const handleReset = ((e) => {
         e.preventDefault()
         reset()
+        setSortField(null)
+        setSortOrder('asc')
+        setFilteredVolunteerData(fetchedVolunteers)
     })
 
     return (
@@ -150,13 +175,16 @@ export function Volunteers() {
                 isDirty={isDirty}
             />
             <VolunteersList
-                volunteers={filteredVolunteerData}
+                volunteers={sortedVolunteers}
                 fetchingVolunteers={fetchingVolunteers}
                 volunteersFailed={volunteersFailed}
                 volunteersErrorData={volunteersErrorData}
                 fetchingRoles={fetchingRoles}
                 rolesFailed={rolesFailed}
                 rolesErrorData={rolesErrorData}
+                sortField={sortField}
+                sortOrder={sortOrder}
+                handleSort={handleSort}
             />
             {feedbackDisplay}
         </ContentLayout>

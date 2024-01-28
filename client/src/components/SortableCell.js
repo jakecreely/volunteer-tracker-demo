@@ -2,7 +2,7 @@ import { TableCell, TableSortLabel } from '@mui/material'
 
 export function SortableCell(props) {
     return (
-        <TableCell onClick={() => props.handleSortChange(props.id)}>
+        <TableCell align={props.align || 'inherit'} onClick={() => props.handleSortChange(props.id)}>
             <TableSortLabel
                 active={props.sorting.columnToSort === props.id}
                 direction={props.sorting.columnToSort === props.id ? props.sorting.sortDirection : "asc"}
@@ -10,6 +10,5 @@ export function SortableCell(props) {
                 {props.label}
             </TableSortLabel>
         </TableCell>
-
     )
 }
