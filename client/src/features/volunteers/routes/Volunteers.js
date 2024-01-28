@@ -83,10 +83,14 @@ export function Volunteers() {
     }, [searchParams])
 
     const handleSort = useCallback((field) => {
-        console.log('field', field)
-        setSortField(field);
-        setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc');
-    }, [sortOrder]);
+        if (sortField === field) {
+            setSortField(field);
+            setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc');
+        } else {
+            setSortField(field);
+            setSortOrder('asc'); // default sort order
+        }
+    }, [sortField, sortOrder]);
 
     const sortedVolunteers = useMemo(() => {
         if (!sortField) return filteredVolunteerData
