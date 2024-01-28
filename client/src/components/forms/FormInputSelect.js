@@ -6,7 +6,6 @@ export const FormInputSelect = ({ id, name, control, label, disabled, readOnly, 
     return (
         // Add error for FormControl based on error state in field
         <FormControl fullWidth>
-            <InputLabel id={labelId} size="small">{label}</InputLabel>
             <Controller
                 name={name}
                 control={control} // control from useForm()
@@ -14,10 +13,11 @@ export const FormInputSelect = ({ id, name, control, label, disabled, readOnly, 
                     fieldState: { error, isDirty },
                     formState, }) => (
                     <>
+                        <InputLabel id={labelId} size="small">{isDirty ? `${label} * ` : label}</InputLabel>
                         <Select
                             id={id}
                             labelId={labelId}
-                            label={label}
+                            label={isDirty ? `${label} * ` : label}
                             size="small"
                             disabled={disabled}
                             displayEmpty
@@ -38,7 +38,6 @@ export const FormInputSelect = ({ id, name, control, label, disabled, readOnly, 
                             }
                         </Select>
                         <FormHelperText>{error ? error.message : null}</FormHelperText>
-                        {isDirty && <FormHelperText>* Field has been modified</FormHelperText>}
                     </>
                 )}
             />
