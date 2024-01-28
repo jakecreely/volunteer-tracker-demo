@@ -12,7 +12,7 @@ export function UpcomingAwardCard({ award, canEdit, handleUpcoming }) {
     return (
         <Card variant="outlined">
             <CardContent>
-                <Grid container direction="column" alignItems="center" spacing={1}>
+                <Grid container direction="column" disabled={!canEdit} sx={{ opacity: canEdit ? 1 : 0.7 }} alignItems="center" spacing={2}>
                     <Grid item xs={12}>
                         <Grid container spacing={1}>
                             <Grid item>
@@ -23,15 +23,15 @@ export function UpcomingAwardCard({ award, canEdit, handleUpcoming }) {
                                         </Typography>
                                     </Grid>
                                     <Grid item>
-                                        <Button variant="outlined" size="small" disabled={!canEdit} onClick={handleClick}>
-                                            Add
+                                        <Button variant="outlined" size="small" sx={{ color: canEdit ? '' : 'text.disabled' }} disabled={!canEdit} onClick={handleClick}>
+                                            Add Award
                                         </Button>
                                     </Grid>
                                 </Grid>
                             </Grid>
                         </Grid>
                     </Grid>
-                    <Grid item xs={12}>
+                    <Grid item>
                         <TextField
                             label="Achieved Date"
                             value={award.achievedDate}

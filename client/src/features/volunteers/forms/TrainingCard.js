@@ -8,14 +8,19 @@ export function TrainingCard({ training, control, index, canEdit, daysOverdue })
                 <Grid container justifyContent="space-between" direction="row">
                     <Grid item>
                         <Grid container spacing={1} direction='column'>
-                            <Grid item xs={12}>
+                            <Grid item>
                                 <Typography gutterBottom component="div">
                                     {training.name}
                                 </Typography>
                             </Grid>
+                            {daysOverdue && <Grid item>
+                                <Typography variant="caption" color="error">
+                                    Overdue by {daysOverdue} days
+                                </Typography>
+                            </Grid>}
                         </Grid>
                     </Grid>
-                    <Grid item xs={12}>
+                    <Grid item>
                         <FormInputText
                             name={`training.${index}.completedOn`}
                             control={control}
@@ -23,10 +28,6 @@ export function TrainingCard({ training, control, index, canEdit, daysOverdue })
                             readOnly={!canEdit}
                             type="date"
                         />
-                        {daysOverdue && 
-                            <Typography variant="caption" color="error">
-                                Overdue by {daysOverdue} days
-                            </Typography>}
                     </Grid>
                 </Grid>
             </CardContent>

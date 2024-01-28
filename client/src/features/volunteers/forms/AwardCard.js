@@ -13,16 +13,12 @@ export function AwardCard({ award, index, control, canEdit, isUpcoming, handleUp
     return (
         <Card variant="outlined">
             <CardContent>
-                <Grid container direction="column" alignItems="center" spacing={1}>
+                <Grid container direction="column" alignItems="center" spacing={2}>
                     <Grid item xs={12}>
                         <Grid container spacing={1}>
                             <Grid item>
                                 <Typography gutterBottom variant="h6" component="div">
                                     {award.name}
-                                    {isUpcoming &&
-                                        <Button variant="outlined" size="small" onClick={handleClick}>
-                                            Add
-                                        </Button>}
                                 </Typography>
                                 {
                                 }

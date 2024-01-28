@@ -10,44 +10,40 @@ export function MissingTrainingCard({ training, handleMissing, canEdit }) {
     }
 
     return (
-        <Card variant="outlined">
+        <Card variant="outlined" disabled={!canEdit} sx={{ opacity: canEdit ? 1 : 0.7 }}>
             <CardContent>
                 <Grid container justifyContent="space-between" direction="row">
                     <Grid item>
                         <Grid container spacing={1} direction='column'>
-                            <Grid item xs={12}>
-                                <Grid container spacing={4} direction='row' alignItems="center">
-                                    <Grid item>
-                                        <Typography gutterBottom component="div">
-                                            {training.name}
-                                        </Typography>
-                                    </Grid>
-                                    <Grid item>
-                                        <Button variant="outlined" disabled={!canEdit} size="small" onClick={handleClick}>
-                                            Add Missing
-                                        </Button>
-                                    </Grid>
-                                </Grid>
+                            <Grid item>
+                                <Typography gutterBottom component="div">
+                                    {training.name}
+                                </Typography>
+                            </Grid> 
+                            <Grid item>
+                                <Button variant="outlined" disabled={!canEdit} size="small" onClick={handleClick} sx={{ color: canEdit ? '' : 'text.disabled' }}>
+                                    Add Missing Training
+                                </Button>
                             </Grid>
                         </Grid>
                     </Grid>
-                    <Grid item xs={12}>
-                        <TextField
-                            label="Date Completed"
-                            value={null}
-                            type="date"
-                            fullWidth
-                            InputLabelProps={{
-                                shrink: true,
-                            }}
-                            InputProps={{
-                                readOnly: true
-                            }}
-                            size="small"
-                        />
-                    </Grid>
+                <Grid item>
+                    <TextField
+                        label="Date Completed"
+                        value={null}
+                        type="date"
+                        fullWidth
+                        InputLabelProps={{
+                            shrink: true,
+                        }}
+                        InputProps={{
+                            readOnly: true
+                        }}
+                        size="small"
+                    />
                 </Grid>
-            </CardContent>
-        </Card>
+            </Grid>
+        </CardContent>
+        </Card >
     )
 }
