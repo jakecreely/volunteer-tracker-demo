@@ -3,7 +3,7 @@ import { z } from 'zod';
 export const AwardSchema = z.object({
     awardId: z.string().min(1, 'Award id is required'),
     name: z.string().min(1, 'Name is required'),
-    achievedDate: z.string().nullable().refine(value => value !== null && value !== '', 'Achieved date is required'),
+    achievedDate: z.string().nullable().refine(value => value !== null && value !== '', 'Date Achieved is required'),
     givenDate: z.union([z.string(), z.null()]).optional(),
     isGiven: z.boolean()
 }).refine(data => !(data.givenDate && !data.achievedDate), {
@@ -17,7 +17,7 @@ export const AwardSchema = z.object({
 export const TrainingSchema = z.object({
     trainingId: z.string().min(1, 'Training id is required'),
     name: z.string().min(1, 'Name is required'),
-    completedOn: z.string().min(1, 'Completed on date is required'),
+    completedOn: z.string().nullable().refine(value => value !== null && value !== '', 'Date Completed is required'),
     needsRetraining: z.boolean()
 });
 
