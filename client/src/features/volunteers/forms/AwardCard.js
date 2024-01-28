@@ -1,14 +1,7 @@
-import { Button, Card, CardContent, Grid, Typography } from "@mui/material"
+import { Card, CardContent, Grid, Typography } from "@mui/material"
 import { FormInputText } from "./FormInputText"
 
-export function AwardCard({ award, index, control, canEdit, isUpcoming, handleUpcoming }) {
-
-    const handleClick = () => {
-        console.log('clicked')
-        if (handleUpcoming) {
-            handleUpcoming(award)
-        }
-    }
+export function AwardCard({ award, index, control, canEdit }) {
 
     return (
         <Card variant="outlined">

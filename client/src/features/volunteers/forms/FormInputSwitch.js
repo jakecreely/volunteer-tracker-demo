@@ -7,7 +7,7 @@ export const FormInputSwitch = ({ name, control, label, canEdit, onToggle }) => 
             control={control} // control from useForm()
             defaultValue={false}
             render={({ field,
-                fieldState: { error },
+                fieldState: { error, isDirty },
                 formState, }) => (
                 <>
                     <FormControlLabel control={
@@ -21,9 +21,10 @@ export const FormInputSwitch = ({ name, control, label, canEdit, onToggle }) => 
                                 }
                             }}
                             checked={field.value}
+                            isTouched={isDirty}
                         />
                     }
-                    label={label}
+                    label={isDirty ? `${label} *` : label}
                     />
                 </>
             )}

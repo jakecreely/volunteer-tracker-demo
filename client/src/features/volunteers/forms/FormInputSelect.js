@@ -11,7 +11,7 @@ export const FormInputSelect = ({ id, name, control, label, disabled, readOnly, 
                 name={name}
                 control={control} // control from useForm()
                 render={({ field: { onChange, value },
-                    fieldState: { error },
+                    fieldState: { error, isDirty },
                     formState, }) => (
                     <>
                         <Select
@@ -38,6 +38,7 @@ export const FormInputSelect = ({ id, name, control, label, disabled, readOnly, 
                             }
                         </Select>
                         <FormHelperText>{error ? error.message : null}</FormHelperText>
+                        {isDirty && <FormHelperText>* Field has been modified</FormHelperText>}
                     </>
                 )}
             />

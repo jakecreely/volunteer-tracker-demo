@@ -9,7 +9,9 @@ export const FormInputText = ({ name, control, label, disabled, readOnly, type, 
       defaultValue={""}
       render={({
         field: { onChange, value },
-        fieldState: { error },
+        fieldState: { error,
+        isDirty
+        },
         formState,
       }) => (
         <TextField
@@ -25,7 +27,7 @@ export const FormInputText = ({ name, control, label, disabled, readOnly, type, 
           }}
           value={value}
           fullWidth
-          label={label}
+          label={isDirty ? `${label} *` : label}
           disabled={disabled}
           InputProps={{
             readOnly: readOnly,

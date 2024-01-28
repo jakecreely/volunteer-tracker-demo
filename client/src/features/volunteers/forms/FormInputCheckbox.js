@@ -11,7 +11,12 @@ export function FormInputCheckbox({ name, control, label, canEdit, isLoading, on
             name={name}
             control={control}
             defaultValue={false}
-            render={({ field }) => (
+            render={({ field, fieldState: {
+                error,
+                isDirty
+            },
+                formState,
+            }) => (
                 <FormControlLabel
                     control={
                         <Checkbox
@@ -26,7 +31,7 @@ export function FormInputCheckbox({ name, control, label, canEdit, isLoading, on
                             checked={field.value}
                         />
                     }
-                    label={label}
+                    label={isDirty ? `${label} *` : label}
                 />
             )}
         />

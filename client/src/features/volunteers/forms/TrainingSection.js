@@ -38,12 +38,14 @@ export function TrainingSection({ trainingFields, selectedTraining, control, fet
     }, [initialSelectedTraining, selectedTraining])
 
     const trainingCards = useMemo(() => {
-        if (!trainingFields || !selectedTraining || !overdueTraining) return []
+        if (!trainingFields || !selectedTraining) return []
+
+        const overdueTrainingList = overdueTraining ? overdueTraining : []
 
         return trainingFields
             .filter(training => selectedTraining.includes(training.name))
             .map((field, index) => {
-                const foundOverdue = overdueTraining.find(overdueTraining => overdueTraining.name === field.name)
+                const foundOverdue = overdueTrainingList.find(overdueTraining => overdueTraining.name === field.name)
 
                 return (
                     <TrainingCard
