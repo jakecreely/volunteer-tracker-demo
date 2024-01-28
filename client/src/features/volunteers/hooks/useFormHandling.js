@@ -1,7 +1,7 @@
 // useFormHandling.js
-import { useForm, useFieldArray } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { VolunteerProfileSchema } from '../forms/schemas';
+import { useFieldArray, useForm } from 'react-hook-form';
+import { VolunteerProfileSchema } from '../components/schemas/VolunteerProfileSchema';
 
 export const useFormHandling = () => {
     const { control, handleSubmit, setValue, reset, watch, getValues, resetField, trigger, formState } = useForm({

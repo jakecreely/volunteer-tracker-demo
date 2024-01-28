@@ -1,5 +1,5 @@
 import { Button, Card, CardContent, Checkbox, FormControlLabel, Grid, TextField, Typography } from "@mui/material"
-import { formatDate } from "../../../utils/dateUtils";
+import { formatDate } from "../../../../utils/dateUtils";
 
 export function AwardCard(props) {
   const getEditProps = (edit) => {

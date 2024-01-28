@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { ConfirmDialog } from './ConfirmDialog';
-import { FormInputSwitch } from './FormInputSwitch';
+import { ConfirmDialog } from '../../../../components/ConfirmDialog';
+import { FormInputSwitch } from '../../../../components/forms/FormInputSwitch';
 
 export function ArchiveSection({ control, setValue, canEdit }) {
     const [open, setOpen] = useState(false);

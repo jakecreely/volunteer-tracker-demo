@@ -1,9 +1,9 @@
-import { Grid, MenuItem } from "@mui/material"
-import { AwardCard } from "./AwardCard"
-import { FormInputSelect } from "./FormInputSelect"
-import { UpcomingAwardCard } from "./UpcomingAwardCard"
+import { Grid, MenuItem } from "@mui/material";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { ConfirmDialog } from "./ConfirmDialog";
+import { FormInputSelect } from "../../../../components/forms/FormInputSelect";
+import { AwardCard } from "./AwardCard";
+import { ConfirmDialog } from "../../../../components/ConfirmDialog";
+import { UpcomingAwardCard } from "./UpcomingAwardCard";
 
 export function AwardsSection({ awardFields, selectedAwards, upcomingAwards, initialSelectedAwards, fetchedAwards, control, canEdit, handleUpcoming, setValue, handlePreviousSelectedAward, previousSelectedAwards }) {
     const [open, setOpen] = useState(false);

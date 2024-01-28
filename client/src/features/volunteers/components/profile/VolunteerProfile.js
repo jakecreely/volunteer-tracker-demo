@@ -2,17 +2,17 @@ import moment from "moment";
 import { useParams, useSearchParams } from "react-router-dom";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Box, Button, Card, CardContent, Grid } from "@mui/material";
-import { PersonalInformationSection } from "../forms/PersonalInformationSection";
-import { AwardsSection } from "../forms/AwardsSection";
-import { RolesSection } from "../forms/RolesSection";
-import { DocumentsSection } from "../forms/DocumentsSection";
-import { TrainingSection } from "../forms/TrainingSection";
-import { ArchivedBanner } from "../forms/ArchivedBanner";
-import { ArchiveSection } from "../forms/ArchiveSection";
-import { DeleteVolunteerSection } from "../forms/DeleteVolunteerSection";
-import { useFormHandling } from "../hooks/useFormHandling";
-import { useVolunteerData } from "../hooks/useVolunteerData";
-import { ProfileSkeleton } from "../components/ProfileSkeleton";
+import { PersonalInformationSection } from "./PersonalInformationSection";
+import { AwardsSection } from "./AwardsSection";
+import { RolesSection } from "./RolesSection";
+import { DocumentsSection } from "./DocumentsSection";
+import { TrainingSection } from "./TrainingSection";
+import { ArchivedBanner } from "./ArchivedBanner";
+import { ArchiveSection } from "./ArchiveSection";
+import { DeleteVolunteerSection } from "./DeleteVolunteerSection";
+import { useFormHandling } from "../../hooks/useFormHandling";
+import { useVolunteerData } from "../../hooks/useVolunteerData";
+import { ProfileSkeleton } from "./ProfileSkeleton";
 
 export function VolunteerProfile(props) {
     const { passedVolunteer, isCreateMode } = props;

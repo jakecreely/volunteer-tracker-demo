@@ -1,5 +1,5 @@
 import { Card, CardContent, Grid, Typography } from "@mui/material"
-import { FormInputText } from "./FormInputText"
+import { FormInputText } from "../../../../components/forms/FormInputText"
 
 export function AwardCard({ award, index, control, canEdit }) {
 

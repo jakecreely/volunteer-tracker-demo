@@ -1,5 +1,5 @@
 import { Grid, InputAdornment } from "@mui/material";
-import { FormInputText } from "./FormInputText";
+import { FormInputText } from "../../../../components/forms/FormInputText";
 
 export function PersonalInformationSection({ control, canEdit }) {
     return (

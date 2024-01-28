@@ -1,6 +1,6 @@
 import { Alert, Box, Button, Modal } from "@mui/material"
 import { CreateRoleModal } from "./CreateRoleModal"
-import { Volunteer } from "../../volunteers"
+import { OldVolunteerProfile } from "../../volunteers"
 
 export function VolunteerModal(props) {
 
@@ -49,7 +49,7 @@ export function VolunteerModal(props) {
                         })
                     }
                 </Box>
-                {props.data && <Volunteer
+                {props.data && <OldVolunteerProfile
                     isEditing={true}
                     passedVolunteer={props.data.volunteer}
                     handleAwardChange={props.handleAwardChange}

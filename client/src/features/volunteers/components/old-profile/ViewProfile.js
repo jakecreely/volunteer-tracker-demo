@@ -4,7 +4,7 @@ import React from 'react';
 import { AwardCard } from './AwardCard';
 import { TrainingCard } from './TrainingCard';
 import { DocumentCard } from './DocumentCard';
-import { formatDate } from '../../../utils/dateUtils';
+import { formatDate } from '../../../../utils/dateUtils';
 
 export function ViewProfile(props) {
     if (props.volunteer && props.fetchedAwards && props.fetchedDocuments && props.upcomingAwards) {

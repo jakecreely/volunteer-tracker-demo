@@ -1,9 +1,9 @@
-import { CircularProgress, Grid, MenuItem } from "@mui/material"
-import { TrainingCard } from "./TrainingCard"
-import { FormInputSelect } from "./FormInputSelect"
+import { CircularProgress, Grid, MenuItem } from "@mui/material";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { ConfirmDialog } from "./ConfirmDialog";
+import { FormInputSelect } from "../../../../components/forms/FormInputSelect";
+import { ConfirmDialog } from "../../../../components/ConfirmDialog";
 import { MissingTrainingCard } from "./MissingTrainingCard";
+import { TrainingCard } from "./TrainingCard";
 
 export function TrainingSection({ trainingFields, selectedTraining, control, fetchedTraining, canEdit, previousSelectedTrainings, initialSelectedTraining, setValue, overdueTraining, missingTraining, handleMissing, handlePreviousSelectedTraining }) {
     const [open, setOpen] = useState(false);

@@ -1,5 +1,5 @@
 import { Grid } from '@mui/material';
-import { FormInputCheckbox } from './FormInputCheckbox';
+import { FormInputCheckbox } from '../../../../components/forms/FormInputCheckbox';
 
 export function DocumentsSection({ control, selectedDocuments, canEdit }) {
     const documentCheckboxes = selectedDocuments.map((document, index) => (

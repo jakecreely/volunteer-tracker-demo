@@ -1,5 +1,5 @@
 import { MenuItem } from "@mui/material"
-import { FormInputSelect } from "./FormInputSelect"
+import { FormInputSelect } from "../../../../components/forms/FormInputSelect"
 
 export function RolesSection({ control, roles, canEdit }) {
     if (!roles) {

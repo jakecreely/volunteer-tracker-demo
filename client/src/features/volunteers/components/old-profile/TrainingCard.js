@@ -1,5 +1,5 @@
 import { Button, Card, CardContent, Checkbox, FormControlLabel, Grid, TextField, Typography } from "@mui/material"
-import { formatDate } from "../../../utils/dateUtils";
+import { formatDate } from "../../../../utils/dateUtils";
 
 export function TrainingCard(props) {
 
@@ -26,25 +26,25 @@ export function TrainingCard(props) {
                     <Grid item>
                         <Grid container spacing={1} direction='column'>
                             <Grid item>
-                        <Typography gutterBottom component="div" color={props.isMissing ? "gray" : "black"}>
-                            {props.training.name}
-                        </Typography>
-                        </Grid>
-                        {props.overdueTraining && <Grid item>
-                            <Typography variant="body2" color="error">Overdue by {moment().diff(moment(props.overdueTraining.dateDue), 'days')} days</Typography>
-                        </Grid>}
-                        {props.isMissing && <Grid item>
-                            <Button 
-                                variant="outlined" 
-                                size="small" 
-                                onClick={() => { 
-                                    props.handleAddingMissingTraining(props.training)
-                                }}
-                                disabled={props.isArchived}
+                                <Typography gutterBottom component="div" color={props.isMissing ? "gray" : "black"}>
+                                    {props.training.name}
+                                </Typography>
+                            </Grid>
+                            {props.overdueTraining && <Grid item>
+                                <Typography variant="body2" color="error">Overdue by {moment().diff(moment(props.overdueTraining.dateDue), 'days')} days</Typography>
+                            </Grid>}
+                            {props.isMissing && <Grid item>
+                                <Button
+                                    variant="outlined"
+                                    size="small"
+                                    onClick={() => {
+                                        props.handleAddingMissingTraining(props.training)
+                                    }}
+                                    disabled={props.isArchived}
                                 >
                                     Add Missing Training
                                 </Button>
-                        </Grid>}
+                            </Grid>}
                         </Grid>
                     </Grid>
                     <Grid item>

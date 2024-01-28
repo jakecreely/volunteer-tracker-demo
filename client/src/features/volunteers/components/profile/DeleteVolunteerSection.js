@@ -1,7 +1,7 @@
 import { Button } from "@mui/material";
 import { useState } from "react";
 import DeleteIcon from '@mui/icons-material/Delete';
-import { ConfirmDialog } from "./ConfirmDialog";
+import { ConfirmDialog } from "../../../../components/ConfirmDialog";
 
 export function DeleteVolunteerSection({ isEditing, isArchived, handleDelete }) {
     const [open, setOpen] = useState(false);

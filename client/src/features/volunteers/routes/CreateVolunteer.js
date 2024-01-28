@@ -1,9 +1,9 @@
 import { useAddVolunteerMutation } from "../../../lib/apiSlice"
-import { VolunteerProfile } from "../routes/VolunteerProfile"
+import { VolunteerProfile } from "../components/profile/VolunteerProfile"
 import { useCreateFeedbackDisplay } from "../../../hooks/useCreateFeedbackDisplay"
 import { useNavigate } from "react-router-dom"
 
-export function CreateVolunteerPage() {    
+export function CreateVolunteer() {    
     const navigate = useNavigate()
 
     const [
