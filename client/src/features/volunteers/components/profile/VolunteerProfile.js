@@ -255,7 +255,7 @@ export function VolunteerProfile(props) {
         removeItem: removeAward,
         mapItem: (award) => {
             return {
-                awardId: award.awardId, //TODO: why is this not _id
+                awardId: award.awardId || award._id, //TODO: why is this not _id
                 name: award.name,
                 achievedDate: award.achievedDate || null,
                 givenDate: award.givenDate || null,
@@ -273,7 +273,7 @@ export function VolunteerProfile(props) {
         removeItem: removeTraining,
         mapItem: (training) => {
             return {
-                trainingId: training._id,
+                trainingId: training._id || training.trainingId,
                 name: training.name,
                 completedOn: training.completedOn || null,
                 needsRetraining: training.needsRetraining || false
@@ -290,7 +290,7 @@ export function VolunteerProfile(props) {
         removeItem: removeRole,
         mapItem: (role) => {
             return {
-                roleId: role._id,
+                roleId: role._id || role.roleId,
                 name: role.name
             }
         },
