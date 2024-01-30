@@ -15,7 +15,7 @@ function App() {
         main: '#575797',
       },
       error: {
-        main: '#1F1F58',
+        main: '#f44336',
       },
     },
   });

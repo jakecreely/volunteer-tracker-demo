@@ -1,7 +1,7 @@
 import { Route, Routes } from "react-router-dom";
 import { Volunteers } from "./Volunteers";
-import { Volunteer } from "./Volunteer";
-import { CreateVolunteer } from "../components/CreateVolunteer";
+import { CreateVolunteer } from "./CreateVolunteer";
+import { Volunteer } from './Volunteer'
 
 export function VolunteerRoutes() {
     return (

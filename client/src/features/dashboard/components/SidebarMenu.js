@@ -5,42 +5,42 @@ import WorkIcon from '@mui/icons-material/Work';
 import AssignmentIcon from '@mui/icons-material/Assignment';
 import EmojiEventsIcon from '@mui/icons-material/EmojiEvents';
 import { Fragment } from 'react';
-import { MenuItem } from './MenuItem';
+import { SidebarItem } from './SidebarItem';
 
 export function SidebarMenu(props) {
   return (
     <Fragment>
-      <MenuItem
+      <SidebarItem
         isOpen={props.isOpen}
         title="Dashboard"
         icon={<DashboardIcon />}
         navigationUrl="/dashboard/overview"
       />
-      <MenuItem
+      <SidebarItem
         isOpen={props.isOpen}
         title="Training"
         icon={<SchoolIcon />}
         navigationUrl="/dashboard/training"
       />
-      <MenuItem
+      <SidebarItem
         isOpen={props.isOpen}
         title="Awards"
         icon={<EmojiEventsIcon />}
         navigationUrl="/dashboard/awards"
       />
-      <MenuItem
+      <SidebarItem
         isOpen={props.isOpen}
         title="Documents"
         icon={<AssignmentIcon />}
         navigationUrl="/dashboard/documents"
       />
-      <MenuItem
+      <SidebarItem
         isOpen={props.isOpen}
         title="Roles"
         icon={<WorkIcon />}
         navigationUrl="/dashboard/roles"
       />
-      <MenuItem
+      <SidebarItem
         isOpen={props.isOpen}
         title="Volunteers"
         icon={<PeopleIcon />}

@@ -1,0 +1,124 @@
+import { Grid, MenuItem } from "@mui/material";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { FormInputSelect } from "../../../../components/forms/FormInputSelect";
+import { AwardCard } from "./AwardCard";
+import { ConfirmDialog } from "../../../../components/ConfirmDialog";
+import { UpcomingAwardCard } from "./UpcomingAwardCard";
+
+export function AwardsSection({ awardFields, selectedAwards, upcomingAwards, initialSelectedAwards, fetchedAwards, control, canEdit, handleUpcoming, setValue, handlePreviousSelectedAward, previousSelectedAwards }) {
+    const [open, setOpen] = useState(false);
+    const [sortedCards, setSortedCards] = useState([])
+
+    const handleClose = useCallback(() => {
+        setOpen(false);
+    }, []);
+
+    // just continue
+    const onConfirm = useCallback(() => {
+        handleClose();
+    }, [handleClose])
+
+    // reset selected awards to include the initial award that was removed
+    const onCancel = useCallback(() => {
+        if (!previousSelectedAwards && initialSelectedAwards) {
+            setValue('selectedAwards', initialSelectedAwards, { shouldDirty: true })
+        } else {
+            setValue('selectedAwards', previousSelectedAwards, { shouldDirty: true })
+        }
+        handleClose();
+    }, [handleClose, initialSelectedAwards, previousSelectedAwards, setValue])
+
+    const awardCards = useMemo(() => {
+        if (!awardFields || !selectedAwards) return []
+        return awardFields
+            .filter(field => selectedAwards.includes(field.name))
+            .map((field, index) => (
+                <AwardCard
+                    key={field.awardId}
+                    award={field}
+                    index={index}
+                    control={control}
+                    canEdit={canEdit}
+                />
+            ))
+    }, [awardFields, canEdit, control, selectedAwards]);
+
+    const upcomingAwardCards = useMemo(() => {
+        if (!upcomingAwards || !selectedAwards) return []
+        return upcomingAwards
+            .filter(award => !selectedAwards.includes(award.name))
+            .map((award) => (
+                <UpcomingAwardCard
+                    key={award.awardId}
+                    award={award}
+                    canEdit={canEdit}
+                    handleUpcoming={handleUpcoming}
+                />
+            ))
+    }, [canEdit, handleUpcoming, selectedAwards, upcomingAwards]);
+
+    useEffect(() => {
+        if (!awardCards || !upcomingAwardCards || !fetchedAwards) {
+            return;
+        }
+
+        const combinedCards = [...awardCards, ...upcomingAwardCards];
+
+        combinedCards.sort((a, b) => {
+            const aAward = fetchedAwards.find(award => award.name === a.props.award.name);
+            const bAward = fetchedAwards.find(award => award.name === b.props.award.name);
+
+            const aLength = aAward ? aAward.requiredServiceLength : 0;
+            const bLength = bAward ? bAward.requiredServiceLength : 0;
+
+            return aLength - bLength;
+        });
+
+        setSortedCards(combinedCards);
+    }, [awardCards, upcomingAwardCards, fetchedAwards]);
+
+    useEffect(() => {
+        if (!initialSelectedAwards) return
+
+        const isMissingGivenAward = initialSelectedAwards.some(awardName => !selectedAwards.includes(awardName))
+
+        if (isMissingGivenAward) {
+            setOpen(true)
+        }
+    }, [initialSelectedAwards, selectedAwards])
+
+    return (
+        <>
+            <FormInputSelect
+                id="selectedAwards"
+                name="selectedAwards"
+                control={control}
+                label="Awards"
+                readOnly={!canEdit}
+                handleValue={handlePreviousSelectedAward}
+            >
+                {
+                    fetchedAwards.map(award => {
+                        return <MenuItem key={award.name} value={award.name}>{award.name}</MenuItem>
+                    })
+                }
+            </FormInputSelect >
+            <Grid container spacing={3} sx={{ marginTop: -1 }}>
+                {sortedCards.map((card, index) => {
+                    return (
+                        <Grid item xs={12} sm={6} md={4} lg={4} key={index}>
+                            {card}
+                        </Grid>
+                    )
+                })}
+            </Grid>
+            <ConfirmDialog
+                title="Remove Achieved Award"
+                content="Looks like this award has already been achieved by this volunteer. Are you sure you want to remove it?"
+                open={open}
+                onConfirm={onConfirm}
+                onCancel={onCancel}
+            />
+        </>
+    )
+}
