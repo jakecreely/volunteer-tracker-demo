@@ -3,9 +3,10 @@ import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
 import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp';
 import React, { useEffect, useState } from 'react';
 import { ProfileButton } from '../../../components/ProfileButton';
+import { SortableCell } from '../../../components/SortableCell';
 const moment = require('moment');
 
-export function VolunteerTable({ volunteers }) {
+export function VolunteerTable({ volunteers, handleSort, sortField, sortOrder }) {
   const [open, setOpen] = useState(false);
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(10);
@@ -35,10 +36,45 @@ export function VolunteerTable({ volunteers }) {
         <TableHead>
           <TableRow>
             <TableCell />
-            <TableCell>Name</TableCell>
-            <TableCell align="right">Birthday</TableCell>
-            <TableCell align="right">Start Date</TableCell>
-            <TableCell align="right">Break Duration</TableCell>
+            <SortableCell
+              id="name"
+              label="Name"
+              handleSortChange={handleSort}
+              sorting={{
+                columnToSort: sortField,
+                sortDirection: sortOrder
+              }}
+            />
+            <SortableCell
+              id="birthday"
+              label="Birthday"
+              handleSortChange={handleSort}
+              sorting={{
+                columnToSort: sortField,
+                sortDirection: sortOrder
+              }}
+              align="right"
+            />
+            <SortableCell
+              id="startDate"
+              label="Start Date"
+              handleSortChange={handleSort}
+              sorting={{
+                columnToSort: sortField,
+                sortDirection: sortOrder
+              }}
+              align="right"
+            />
+            <SortableCell
+              id="breakDuration"
+              label="Break Duration"
+              handleSortChange={handleSort}
+              sorting={{
+                columnToSort: sortField,
+                sortDirection: sortOrder
+              }}
+              align="right"
+            />
             <TableCell align="right"></TableCell>
           </TableRow>
         </TableHead>
@@ -60,7 +96,7 @@ export function VolunteerTable({ volunteers }) {
                       {open ? <KeyboardArrowUpIcon /> : <KeyboardArrowDownIcon />}
                     </IconButton>
                   </TableCell>
-                  <TableCell component="th" scope="row">
+                  <TableCell component="th" scope="row" onClick={() => handleSort('name')}>
                     {row.name}
                   </TableCell>
                   <TableCell align="right">
@@ -179,10 +215,10 @@ function TrainingSubTable({ training }) {
                 {trainingRow.name}
               </TableCell>
               <TableCell component="th" scope="row">
-                {moment(trainingRow.completedOn).format('DD-MM-YYYY')}
+                {trainingRow.completedOn ? moment(trainingRow.completedOn).format('DD-MM-YYYY') : 'Not Yet Completed'}
               </TableCell>
               <TableCell component="th" scope="row">
-                {trainingRow.needsRetraining ? 'Yes' : 'No'}
+                {trainingRow.needsRetraining ? 'Invalid, needs renewing' : 'Still Valid'}
               </TableCell>
             </TableRow>
           ))}
@@ -214,13 +250,13 @@ function AwardSubTable({ awards }) {
                 {awardRow.name}
               </TableCell>
               <TableCell component="th" scope="row">
-                {moment(awardRow.achievedDate).format("DD-MM-YYYY")}
+                {awardRow.achievedDate ? moment(awardRow.achievedDate).format("DD-MM-YYYY") : 'Not Yet Achieved'}
               </TableCell>
               <TableCell component="th" scope="row">
-                {moment(awardRow.givenDate).format("DD-MM-YYYY")}
+                {awardRow.givenDate ? moment(awardRow.givenDate).format("DD-MM-YYYY") : 'Not Given'}
               </TableCell>
               <TableCell component="th" scope="row">
-                {awardRow.isGiven ? 'Given' : 'Not Given'}
+                {awardRow.isGiven ? 'Already Given' : 'Not Given'}
               </TableCell>
             </TableRow>
           ))}

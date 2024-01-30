@@ -12,7 +12,12 @@ export function VolunteersList(props) {
     }
 
     if (props.volunteers.length > 0) {
-        return <VolunteerTable volunteers={props.volunteers} />
+        return <VolunteerTable 
+            volunteers={props.volunteers} 
+            handleSort={props.handleSort}
+            sortField={props.sortField}
+            sortOrder={props.sortOrder}
+        />
     } else {
         return <NoVolunteers />
     }

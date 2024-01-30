@@ -1,6 +1,6 @@
 import moment from "moment";
 import { useParams, useSearchParams } from "react-router-dom";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Box, Button, Card, CardContent, Grid } from "@mui/material";
 import { PersonalInformationSection } from "./PersonalInformationSection";
 import { AwardsSection } from "./AwardsSection";
