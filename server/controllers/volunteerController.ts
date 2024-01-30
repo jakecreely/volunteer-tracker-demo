@@ -12,7 +12,7 @@ type VolunteerControllerType = {
     findAll: () => Promise<IVolunteer[]>;
     findUpcomingTraining: (daysThreshold: number) => Promise<UpcomingTrainingResponse[]>;
     findUpcomingTrainingForVolunteer: (volunteerId: mongoose.Types.ObjectId, daysThreshold: number) => Promise<UpcomingTrainingResponse>;
-    findUpcomingBirthdays: (daysThreshold: number) => Promise<UpcomingBirthdayResponse[]>;
+    findUpcomingBirthdays: (daysThreshold: number, showArchived: boolean) => Promise<UpcomingBirthdayResponse[]>;
     findOutstandingDocuments: () => Promise<OutstandingDocumentsResponse[]>;
     findUpcomingAwards: (daysThreshold: number) => Promise<UpcomingAwardsResponse[]>;
     findUpcomingAwardsForVolunteer: (volunteerId: mongoose.Types.ObjectId, daysThreshold: number) => Promise<UpcomingAwardsResponse>;
@@ -126,14 +126,19 @@ type UpcomingBirthdayResponse = {
  * @returns A Promise that resolves to an array of UpcomingBirthdayResponse objects sorted by days remaining till birthday.
  * @throws {HttpError} If the daysThreshold is less than 0.
  */
-const findUpcomingBirthdays = async function (daysThreshold: number): Promise<UpcomingBirthdayResponse[]> {
+const findUpcomingBirthdays = async function (daysThreshold: number, showArchived: boolean): Promise<UpcomingBirthdayResponse[]> {
     if (daysThreshold < 0) {
         throw createHttpError(HttpStatusCode.BadRequest, "daysThreshold must be greater than or equal to 0")
     }
 
     const today = moment()
     const upcomingDate = moment().add(daysThreshold, 'days')
-    const volunteers = await Volunteer.find({}).select('_id name birthday')
+    let volunteers = null
+    if (showArchived) {
+        volunteers = await Volunteer.find({}).select('_id name birthday')
+    } else {
+        volunteers = await Volunteer.find({isArchived: false}).select('_id name birthday')
+    }
 
     // Filter volunteers to only include those with birthdays between today and upcomingDate
     const upcomingBirthdays = volunteers.filter(volunteer => {
@@ -441,22 +446,28 @@ const createVolunteerFromData = async function (volunteer: string[]): Promise<Cr
         }
     }
 
-    async function handleRole (role: string) {
-        const roleError = await validateRole(role)
-        if (roleError) {
-            errors.push(roleError)
+    async function handleRole(role: string) {
+        if (!newVolunteer.roles) {
+            newVolunteer.roles = []
         }
-    
-        if (!roleError) {
-            const foundRole = await Role.findOne({ name: role })
+
+        // Split roles by / and remove any empty strings from the array
+        const roles = role.split('/').map(role => role.trim()).filter(role => role !== '')
+
+        for (const extractedRole of roles) {
+
+            const roleError = await validateRole(extractedRole)
+            if (roleError) {
+                errors.push(roleError)
+            }
+
+            const foundRole = await Role.findOne({ name: extractedRole })
             if (foundRole) {
-                newVolunteer.roles = [{
+                newVolunteer.roles.push({
                     roleId: foundRole._id,
                     name: foundRole.name
-                }]
+                })
             }
-        } else {
-            newVolunteer.roles = []
         }
     }
 

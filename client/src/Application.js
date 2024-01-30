@@ -10,6 +10,7 @@ export function Application() {
 
   const { getAccessTokenSilently } = useAuth0();
   const [birthdayLength, setBirthdayLength] = useState(31)
+  const [showArchivedBirthdays, setShowArchivedBirthdays] = useState(false)
   const defaultFilterTime = 30
   const [filterTime, setFilterTime] = useState(defaultFilterTime)
   const { isAuthenticated, isLoading } = useAuth0();
@@ -21,11 +22,6 @@ export function Application() {
       setFilterTime(searchParams.get('daysAhead'))
     }
   }, [searchParams])
-
-  // This is the function that is called when the user changes the number of days to show in the birthday list
-  const handleBirthdaySubmit = (e) => {
-    e.preventDefault()
-  }
 
   const resetFilter = (e) => {
     setFilterTime(0)
@@ -50,10 +46,10 @@ export function Application() {
             <Dashboard
               setFilterTime={(value) => setFilterTime(value)}
               filterTime={filterTime}
-              //applyFilter={(e) => applyFilter(e)}
               setBirthdayLength={(length) => setBirthdayLength(length)}
               birthdayLength={birthdayLength}
-              handleBirthdaySubmit={(e) => handleBirthdaySubmit(e)}
+              showArchivedBirthdays={showArchivedBirthdays}
+              setShowArchivedBirthdays={(value) => setShowArchivedBirthdays(value)}
               resetFilter={(e) => resetFilter(e)}
             />}
         />

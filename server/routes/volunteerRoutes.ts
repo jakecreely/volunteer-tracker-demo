@@ -162,10 +162,11 @@ router.post('/', requiredScopes('write:volunteer'), async (req: Request, res: Re
     }
 })
 
-router.get('/birthdays/upcoming/:daysThreshold', requiredScopes('view:upcoming-birthdays'), async (req: Request<{ daysThreshold: string }>, res: Response) => {
+router.get('/birthdays/upcoming/:daysThreshold', requiredScopes('view:upcoming-birthdays'), async (req: Request<{ daysThreshold: string }, {}, {}, { showArchived: string }>, res: Response) => {
     try {
         const daysThreshold = parseInt(req.params.daysThreshold)
-        const upcomingBirthdays = await volunteerController.findUpcomingBirthdays(daysThreshold)
+        const showArchived = req.query.showArchived === 'true'
+        const upcomingBirthdays = await volunteerController.findUpcomingBirthdays(daysThreshold, showArchived)
         res.status(HttpStatusCode.Ok).send(upcomingBirthdays)
     } catch (err) {
         if (err instanceof HttpError) {

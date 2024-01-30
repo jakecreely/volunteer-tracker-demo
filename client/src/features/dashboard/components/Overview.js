@@ -38,17 +38,10 @@ export function Overview(props) {
             </UpcomingContainer>
           </Grid>
         </Grid>
+
         <Grid item xs={12} md={12} lg={4}>
           <Grid item xs={12}>
             <UpcomingBirthdayCard handleBirthdaySubmit={props.handleBirthdaySubmit} birthdayLength={props.birthdayLength} birthdays={props.birthdays} setBirthdayLength={props.setBirthdayLength} />
-            <Select
-                value={[]}
-                multiple
-                displayEmpty
-                size="small"
-            >
-              <SidebarItem key={'hello'} value={'hi'}>bye</SidebarItem>
-            </Select >
           </Grid>
         </Grid>
       </Grid>

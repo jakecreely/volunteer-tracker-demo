@@ -1,5 +1,5 @@
 import Title from '../../../components/Title.js';
-import { Grid, Paper, TableContainer, Typography } from '@mui/material';
+import { Checkbox, FormControlLabel, Grid, Paper, TableContainer, Typography } from '@mui/material';
 import { FormControl, MenuItem, Select } from '@mui/material'
 import { Box } from '@mui/system';
 import { useGetUpcomingVolunteerBirthdaysQuery } from '../../../lib/apiSlice.js';
@@ -7,8 +7,6 @@ import { UpcomingEmpty } from '../../../components/UpcomingEmpty.js';
 import { LoadingTableSkeleton } from '../../../components/LoadingTableSkeleton.js';
 import { UpcomingBirthdayTable } from './UpcomingBirthdayTable.js';
 import { BasicError } from '../../../components/BasicError.js';
-import { Fragment } from 'react';
-import { ContentLayout } from '../../../components/ContentLayout.js';
 
 export function UpcomingBirthdayCard(props) {
   const {
@@ -17,10 +15,17 @@ export function UpcomingBirthdayCard(props) {
     isSuccess: upcomingBirthdaysSuccess,
     isError: upcomingBirthdaysFailed,
     error: upcomingBirthdaysErrorData,
-  } = useGetUpcomingVolunteerBirthdaysQuery(props.birthdayLength)
+  } = useGetUpcomingVolunteerBirthdaysQuery({
+    days: props.birthdayLength,
+    showArchived: props.showArchived
+  })
 
   const handleInput = (e) => {
     props.setBirthdayLength(e.target.value)
+  }
+
+  const handleShowArchived = (e) => {
+    props.setShowArchived(e.target.checked)
   }
 
   if (props.birthdayLength) {
@@ -30,22 +35,37 @@ export function UpcomingBirthdayCard(props) {
         <Box>
           <FormControl fullWidth>
             <Grid alignItems="center" container spacing={2}>
-              <Grid item xs={12}>
-                <Select
-                  labelId="filter-label"
-                  id="filter-select"
-                  size="small"
-                  fullWidth
-                  value={props.birthdayLength}
-                  onChange={(e) => handleInput(e)}
-                >
-                  <MenuItem value={7}>Next 7 Days</MenuItem>
-                  <MenuItem value={14}>Two Weeks</MenuItem>
-                  <MenuItem value={31}>1 Month</MenuItem>
-                  <MenuItem value={93}>3 Months</MenuItem>
-                  <MenuItem value={186}>6 Months</MenuItem>
-                  <MenuItem value={365}>12 Months</MenuItem>
-                </Select>
+              <Grid container gap={2} item xs={12}>
+                <Grid item xs={6}>
+                  <Select
+                    labelId="filter-label"
+                    id="filter-select"
+                    size="small"
+                    fullWidth
+                    value={props.birthdayLength}
+                    onChange={(e) => handleInput(e)}
+                  >
+                    <MenuItem value={7}>Next 7 Days</MenuItem>
+                    <MenuItem value={14}>Two Weeks</MenuItem>
+                    <MenuItem value={31}>1 Month</MenuItem>
+                    <MenuItem value={93}>3 Months</MenuItem>
+                    <MenuItem value={186}>6 Months</MenuItem>
+                    <MenuItem value={365}>12 Months</MenuItem>
+                  </Select>
+                </Grid>
+                <Grid item xs={5}>
+                  <FormControlLabel control={<Checkbox
+                    id="showArchived"
+                    name="showArchived"
+                    size="small"
+                    checked={props.showArchived}
+                    onChange={(e) => handleShowArchived(e)}
+                  />}
+                    label="Show Archived"
+                    labelPlacement='start'
+                    style={{ marginLeft: 0 }}
+                  />
+                </Grid>
               </Grid>
             </Grid>
           </FormControl>
@@ -54,7 +74,7 @@ export function UpcomingBirthdayCard(props) {
           upcomingBirthdays={upcomingBirthdays}
           fetchingUpcomingBirthdays={fetchingUpcomingBirthdays}
           upcomingBirthdaysFailed={upcomingBirthdaysFailed}
-          upcomingBirthdaysErrorData={upcomingBirthdaysErrorData} 
+          upcomingBirthdaysErrorData={upcomingBirthdaysErrorData}
         />}
       </Paper>
     );
