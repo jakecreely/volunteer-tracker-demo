@@ -14,8 +14,8 @@ import { IExcludedRole, TrainingDocument } from "./Training";
  */
 export const calculateServiceTimeInMonths = (startDate: Date, breakDuration: number, daysThreshold: number) => {
     const currentDateMinusBreakDuration = moment().subtract(breakDuration, 'days')
-    const dateMinusDaysThreshold = currentDateMinusBreakDuration.subtract(daysThreshold, 'days')
-    const serviceTimeInMonths = dateMinusDaysThreshold.diff(startDate, 'months')
+    const datePlusDaysThreshold = currentDateMinusBreakDuration.add(daysThreshold, 'days')
+    const serviceTimeInMonths = datePlusDaysThreshold.diff(startDate, 'months')
     return serviceTimeInMonths
 }
 
