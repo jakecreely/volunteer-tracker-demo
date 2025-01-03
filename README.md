@@ -1,6 +1,6 @@
 # Volunteer Tracker Demo
 
-This demo showcases a project developed during my time as a volunteer for a [local charity](https://matthewshouse.org.uk/). It serves as a functional representation of the application, excluding user authentication and email notifications (which are in the production version). The backend is built with Express, Mongoose, and MongoDB, while the front end leverages React, Redux, and Material-UI.
+This demo showcases a project developed during my time at a [local charity](https://matthewshouse.org.uk/). It serves as a functional representation of the application, excluding user authentication and email notifications (which are in the production version). The backend is built with Express, Mongoose, and MongoDB, while the front end leverages React, Redux, and Material-UI.
 
 Have a play around with the [functional demo](https://volunteer-tracker-demo.up.railway.app)! *(Please note that the database is reset and seeded every 30 minutes)*
 
