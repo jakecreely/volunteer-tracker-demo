@@ -38,6 +38,7 @@ export const setupServer = () => {
     // Handle this so it is not a duplicate with startBackend
 
     app.use(cors());
+    app.options('*', cors());
     app.use(express.json());
     app.use(express.urlencoded({ extended: true }));
 
