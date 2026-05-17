@@ -5,13 +5,15 @@ import { Role } from '../models/Role';
 import { volunteerController } from './volunteerController';
 import { IVolunteer } from '../models/Volunteer';
  
-type VolunteerUsageResponse = IVolunteer & {
+type RoleUsageResponse = {
     _id: mongoose.Types.ObjectId;
+    name: string;
+    __v: number;
     isVolunteerUsingRole: boolean;
 }
 
 type RoleControllerType = {
-    getVolunteersUsage: (roleId: mongoose.Types.ObjectId) => Promise<VolunteerUsageResponse>;
+    getVolunteersUsage: (roleId: mongoose.Types.ObjectId) => Promise<RoleUsageResponse>;
 }
 
 /**
@@ -34,7 +36,7 @@ const isAnyVolunteerUsingRole = (volunteers: IVolunteer[], roleId: mongoose.Type
  * @returns A Promise that resolves to a VolunteerUsageResponse object.
  * @throws {HttpError} If the role is not found with the given ID.
  */
-const getVolunteersUsage = async function (roleId: mongoose.Types.ObjectId): Promise<VolunteerUsageResponse> {
+const getVolunteersUsage = async function (roleId: mongoose.Types.ObjectId): Promise<RoleUsageResponse> {
     const volunteers = await volunteerController.findAll()
 
     const role = await Role.findOne({ _id: roleId }).exec();
