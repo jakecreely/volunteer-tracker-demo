@@ -33,7 +33,7 @@ const isAnyVolunteerUsingRole = (volunteers: IVolunteer[], roleId: mongoose.Type
 /**
  * Retrieves the volunteer usage information for a specific role.
  * @param roleId - The ObjectID of the role.
- * @returns A Promise that resolves to a VolunteerUsageResponse object.
+ * @returns A Promise that resolves to a RolerUsageResponse object.
  * @throws {HttpError} If the role is not found with the given ID.
  */
 const getVolunteersUsage = async function (roleId: mongoose.Types.ObjectId): Promise<RoleUsageResponse> {
